@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yogesh Kumar — Resume</title>
+  <meta name="description" content="Resume of Yogesh Kumar — B.Tech CSE '27, Full-Stack Web Developer & AI Builder.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23ef4444' stroke-width='2.5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fafafa' font-family='monospace' font-weight='700' font-size='26'%3EYK%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --paper: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #d1d5db;
+      --accent: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+    .toolbar {
+      max-width: 820px;
+      margin: 0 auto 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(17, 17, 20, 0.85);
+      color: #fafafa;
+    }
+    .tool-btn--primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .sheet {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--paper);
+      border-radius: 10px;
+      padding: 40px 44px;
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.55);
+    }
+    @media (max-width: 640px) {
+      .sheet { padding: 24px 18px; }
+    }
+    header {
+      text-align: center;
+      padding-bottom: 14px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    h1 {
+      font-family: 'Space Grotesk', Georgia, serif;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .degree {
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .contact-row {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 10px;
+    }
+    .contact-row a {
+      color: #b91c1c;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .contact-row a:hover { text-decoration: underline; }
+    section { margin-top: 18px; }
+    h2 {
+      font-size: 0.92rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    p, li { font-size: 0.9rem; color: var(--ink); }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px 16px;
+    }
+    .row strong { font-weight: 700; }
+    .sub { color: var(--muted); font-size: 0.88rem; }
+    .stack { font-style: italic; color: var(--muted); font-size: 0.86rem; margin-bottom: 4px; }
+    ul { padding-left: 18px; margin-top: 4px; display: grid; gap: 3px; }
+    .skills-list { list-style: none; padding-left: 0; display: grid; gap: 4px; }
+    .project + .project { margin-top: 12px; }
+    .proj-links a {
+      color: #b91c1c;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .proj-links a:hover { text-decoration: underline; }
+    .certs-list { list-style: none; padding-left: 0; display: grid; gap: 4px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      .sheet { box-shadow: none; padding: 0; max-width: 100%; border-radius: 0; }
+      a { color: inherit !important; text-decoration: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a class="tool-btn" href="index.html">← BACK TO PORTFOLIO</a>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a class="tool-btn" href="Yogesh_Kumar_Resume.pdf" download="Yogesh_Kumar_Resume.pdf">DOWNLOAD PDF</a>
+      <button type="button" class="tool-btn tool-btn--primary" onclick="window.print()">PRINT / SAVE AS PDF</button>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <header>
+      <h1>Yogesh Kumar</h1>
+      <div class="degree">B.Tech – Computer Science and Engineering</div>
+      <div class="contact-row">
+        <span>Charkhi Dadri, Haryana, India</span>
+        <span>|</span>
+        <a href="tel:+919050200493">+91-9050200493</a>
+        <span>|</span>
+        <a href="mailto:yogesh000v@gmail.com">yogesh000v@gmail.com</a>
+        <span>|</span>
+        <a href="https://www.linkedin.com/in/yogesh-kumar-280a312b4" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <span>|</span>
+        <a href="https://github.com/yogesh000v" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>Career Objective</h2>
+      <p>Motivated B.Tech Computer Science and Engineering student seeking an entry-level Full Stack Developer role, with a strong interest in Web Development, Software Development, and Data Analytics. Skilled in building full-stack web applications, REST APIs, and data-driven solutions while continuously learning modern technologies.</p>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <div class="row">
+        <strong>Gateway Institute of Engineering and Technology</strong>
+        <span class="sub">Sonipat, Haryana, India</span>
+      </div>
+      <div class="row">
+        <span>Bachelor of Technology in Computer Science and Engineering</span>
+        <span class="sub">Expected 2027</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Technical Skills</h2>
+      <ul class="skills-list">
+        <li><strong>Languages:</strong> Python, C++, C#, Java, JavaScript, SQL</li>
+        <li><strong>Web &amp; Backend:</strong> HTML5, CSS3, React.js, Node.js, Express.js, FastAPI, REST APIs, EmailJS</li>
+        <li><strong>Databases:</strong> SQLite, PostgreSQL</li>
+        <li><strong>Data Analytics &amp; BI:</strong> Power BI, MS Office (Excel, Word, PowerPoint), Data Analysis</li>
+        <li><strong>Developer Tools:</strong> Git, GitHub, VS Code, Visual Studio 2022</li>
+        <li><strong>CS Fundamentals:</strong> Data Structures &amp; Algorithms (DSA), Object-Oriented Programming (OOP), Problem Solving</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Professional Experience</h2>
+      <div class="row">
+        <strong>Web Development Intern | Aarsh AI Technology</strong>
+        <span class="sub">June – July 2026</span>
+      </div>
+      <ul>
+        <li>Worked on web development tasks and gained practical experience in building and improving web-based applications.</li>
+        <li>Applied HTML and CSS to create structured and responsive web interfaces.</li>
+        <li>Strengthened programming, problem-solving, and development skills through practical project work.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <div class="project">
+        <div class="row">
+          <strong>1. AI Smart Agriculture Assistant</strong>
+          <span class="sub">Nov 2026</span>
+        </div>
+        <div class="row">
+          <span class="stack">Python (FastAPI), JavaScript, HTML, CSS, SQLite/PostgreSQL</span>
+          <span class="proj-links">
+            <a href="https://github.com/Yogesh000v/Ai-smart-Agriculture-Assistant" target="_blank" rel="noopener noreferrer">GitHub</a> |
+            <a href="https://yogesh000v.github.io/Ai-smart-Agriculture-Assistant/" target="_blank" rel="noopener noreferrer">Live Demo</a>
+          </span>
+        </div>
+        <ul>
+          <li>Built a full-stack farming web platform featuring crop recommendation, plant disease scanning (38 crops), 3-zone irrigation control, and a produce marketplace.</li>
+          <li>Developed a FastAPI backend with 50+ REST API endpoints, SQLite/PostgreSQL support, hashed passwords, and TOTP two-factor authentication for admins.</li>
+          <li>Integrated the Open-Meteo API for live weather and vision AI models for image-based crop disease analysis.</li>
+          <li>Added 9 language options (including Hindi and Punjabi) and a sensor dashboard with a simulated-data fallback.</li>
+        </ul>
+      </div>
+
+      <div class="project">
+        <div class="row">
+          <strong>2. Staff Room – Employee Management System</strong>
+          <span class="sub">Nov 2026</span>
+        </div>
+        <div class="row">
+          <span class="stack">JavaScript, HTML, CSS, EmailJS</span>
+          <span class="proj-links">
+            <a href="https://github.com/Yogesh000v/staffroom000v" target="_blank" rel="noopener noreferrer">GitHub</a> |
+            <a href="https://yogesh000v.github.io/staffroom000v/" target="_blank" rel="noopener noreferrer">Live Demo</a>
+          </span>
+        </div>
+        <ul>
+          <li>Built a responsive web application featuring 4 modules (dashboard, employees, departments, login history) and full CRUD operations for employee records.</li>
+          <li>Implemented email OTP verification and role-based access control for 3 user roles: Admin, HR, and Employee.</li>
+          <li>Added search, filtering, CSV export, dark/light themes, and client-side data persistence.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Certifications</h2>
+      <ul class="certs-list">
+        <li class="row">
+          <span>Getting Started with Full Stack Java Development – Simplilearn SkillUp (Code: 10610714)</span>
+          <span class="sub">17 Aug 2026</span>
+        </li>
+        <li class="row">
+          <span>Chegg Certified Expert – Chegg</span>
+          <span class="sub">02 Nov 2025</span>
+        </li>
+        <li class="row">
+          <span>Working with Computers and Devices – LinkedIn Learning</span>
+          <span class="sub">05 Nov 2024</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Yogesh Kumar — Interactive AI &amp; Developer Command Center</title>
+  <meta name="description" content="Interactive AI & Developer Command Center portfolio of Yogesh Kumar — Full-Stack Web Developer, AI & FastAPI Builder, and B.Tech CSE '27 undergraduate in India.">
+  <meta name="theme-color" content="#09090b">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Yogesh">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:title" content="Yogesh Kumar — Interactive AI &amp; Developer Command Center">
+  <meta property="og:description" content="Full-Stack Web Developer, AI &amp; FastAPI Builder, Data &amp; SQL Enthusiast. Explore missions, technical arsenal, engineering journey, and interactive terminal.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:image" content="/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Yogesh Kumar — Interactive AI &amp; Developer Command Center">
+  <meta name="twitter:description" content="Full-Stack Web Developer, AI &amp; FastAPI Builder, Data &amp; SQL Enthusiast.">
+  <meta name="twitter:image" content="/assets/og.png">
+  <link rel="canonical" href="[FILL: domain]">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23ef4444' stroke-width='2.5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fafafa' font-family='monospace' font-weight='700' font-size='26'%3EYK%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..700&family=Space+Grotesk:wght@500..700&display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Yogesh Kumar",
+    "jobTitle": "Full-Stack Web Developer & AI Builder",
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "Gateway Institute of Engineering and Technology"
+    },
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Charkhi Dadri",
+      "addressRegion": "Haryana",
+      "addressCountry": "IN"
+    },
+    "sameAs": [
+      "https://github.com/yogesh000v",
+      "https://www.linkedin.com/in/yogesh-kumar-280a312b4"
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css?v=26">
+</head>
+<body>
+  <noscript>
+    <div style="background:#111114;color:#fafafa;padding:16px;border-bottom:1px solid #ef4444;font-family:system-ui,sans-serif;text-align:center;">
+      <strong>Yogesh Kumar</strong> — Full-Stack Web Developer &amp; AI Builder (B.Tech CSE '27).
+      Links: <a href="https://github.com/yogesh000v" style="color:#ef4444">GitHub</a> ·
+      <a href="https://www.linkedin.com/in/yogesh-kumar-280a312b4" style="color:#ef4444">LinkedIn</a> ·
+      <a href="resume.html" style="color:#ef4444">Resume</a>
+    </div>
+  </noscript>
+
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="bg-grid" id="bgGrid" aria-hidden="true"></div>
+  <div class="bg-glow" id="bgGlow" aria-hidden="true"></div>
+  <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true">
+    <span class="cursor-ring-label" id="cursorRingLabel"></span>
+  </div>
+  <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- 0. Boot Loader -->
+  <div class="boot-loader" id="bootLoader" role="status" aria-label="System initialization">
+    <div class="boot-panel">
+      <div class="boot-header">
+        <span>YOGESH.OS // BOOT SEQUENCE</span>
+        <button type="button" class="boot-skip" id="bootSkip">SKIP [ESC]</button>
+      </div>
+      <div class="boot-lines" id="bootLines">
+        <div class="boot-line" data-step="0">&gt; INITIALIZING YOGESH.OS...</div>
+        <div class="boot-line" data-step="1">&gt; LOADING MODULES...</div>
+        <div class="boot-line boot-line--accent" data-step="2">&gt; SYSTEM ONLINE</div>
+      </div>
+      <div class="boot-bar-track">
+        <div class="boot-bar-fill" id="bootBarFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-shell">
+    <!-- 1. Navbar -->
+    <header class="navbar-wrap">
+      <nav class="navbar glass" aria-label="Primary navigation">
+        <button type="button" class="nav-brand" id="logoBtn" aria-label="Yogesh Kumar home and logo">
+          <span class="logo-mark" id="navMonogram">YK</span>
+        </button>
+
+        <div class="nav-links-wrap">
+          <ul class="nav-links" id="navLinks"></ul>
+          <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+        </div>
+
+        <div class="nav-meta">
+          <div class="availability-pill">
+            <span class="blink-dot" aria-hidden="true"></span>
+            <span class="avail-desktop" id="navAvailability">AVAILABLE FOR OPPORTUNITIES · INDIA</span>
+            <span class="avail-mobile">OPEN TO WORK · INDIA</span>
+          </div>
+          <span class="ist-clock" id="istClock" aria-label="Indian Standard Time">--:-- IST</span>
+          <button type="button" class="cmd-chip" id="cmdChipBtn" aria-label="Open command palette">
+            <span class="cmd-chip-text">Ctrl K</span>
+            <svg class="cmd-chip-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Mobile Bottom Glass Dock -->
+    <nav class="mobile-dock" id="mobileDock" aria-label="Mobile section dock">
+      <span class="dock-highlight" id="dockHighlight" aria-hidden="true"></span>
+    </nav>
+    <button type="button" class="floating-top-btn" id="floatingTopBtn" aria-label="Back to top">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M18 15l-6-6-6 6"/>
+      </svg>
+    </button>
+
+    <main id="main-content">
+      <!-- 1. Overview (Hero) -->
+      <section class="hero" id="overview" aria-labelledby="heroName">
+        <div class="container">
+          <div class="hero-grid">
+            <div class="hero-left">
+              <div class="hero-badge glass reveal" style="--stagger:0">
+                <span class="blink-dot" aria-hidden="true"></span>
+                <span>COMMAND CENTER // ONLINE</span>
+              </div>
+              <h1 class="hero-name" id="heroName" data-text="YOGESH KUMAR">YOGESH KUMAR</h1>
+              <div class="hero-typing-row" aria-live="polite">
+                <span class="hero-typing-prefix">&gt;_</span>
+                <span id="typingText"></span>
+                <span class="caret" aria-hidden="true"></span>
+              </div>
+              <p class="hero-intro reveal" style="--stagger:1" id="heroIntro"></p>
+              <div class="hero-actions reveal" style="--stagger:2">
+                <a href="#missions" class="btn btn-primary magnetic-btn" id="exploreBtn">
+                  <span>EXPLORE MISSIONS</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M5 12h14M13 5l7 7-7 7"/>
+                  </svg>
+                </a>
+                <a href="Yogesh_Kumar_Resume.pdf" download="Yogesh_Kumar_Resume.pdf" class="btn btn-outline magnetic-btn" id="heroResumeBtn">
+                  <span>DOWNLOAD RESUME</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                </a>
+                <button type="button" class="btn btn-outline magnetic-btn" id="launchTerminalBtn">
+                  <span>LAUNCH TERMINAL</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polyline points="4 17 10 11 4 5"/>
+                    <line x1="12" y1="19" x2="20" y2="19"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="identity-stage reveal" style="--stagger:2">
+              <div class="orbit-ring" aria-hidden="true"></div>
+              <div id="orbitChipsContainer" aria-hidden="true"></div>
+              <div class="identity-card glass tilt-card" id="identityCard">
+                <div class="identity-sheen" id="identitySheen" aria-hidden="true"></div>
+                <div class="scan-line" aria-hidden="true"></div>
+                <div class="card-topbar">
+                  <span>SYSTEM IDENTITY CARD</span>
+                  <div class="card-topbar-right">
+                    <button type="button" class="tilt-toggle-btn" id="tiltToggleBtn" aria-pressed="false" hidden>TILT: OFF</button>
+                    <span class="status-led-wrap">
+                      <span class="status-led" aria-hidden="true"></span>
+                      <span>LIVE</span>
+                    </span>
+                  </div>
+                </div>
+                <pre class="json-pre" id="identityJson" aria-label="System Identity JSON"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Strip -->
+          <div class="stats-strip" id="statsStrip"></div>
+
+          <!-- Recruiter TL;DR Strip -->
+          <div class="tldr-strip glass reveal" id="recruiterTldr" aria-label="Recruiter summary"></div>
+
+          <!-- Conditional About / Now / Coding Profiles / Recommendation -->
+          <div class="profile-signals" id="profileSignals"></div>
+
+          <!-- Scroll Cue -->
+          <div class="scroll-cue">
+            <a href="#missions" aria-label="Scroll down to Missions">
+              <span>SCROLL TO INSPECT</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-scan-divider" aria-hidden="true"></div>
+
+      <!-- 2. Missions (Bento Grid) -->
+      <section id="missions" aria-labelledby="missionsTitle">
+        <div class="container">
+          <div class="section-header reveal">
+            <div class="section-eyebrow">02 // DEPLOYED SYSTEMS</div>
+            <h2 class="section-title" id="missionsTitle">Missions</h2>
+            <p class="section-subtitle">Selected builds spanning AI vision pipelines, role-based portals, and full-stack web architecture.</p>
+          </div>
+          <div class="missions-grid" id="missionsGrid"></div>
+
+          <!-- GitHub Telemetry Strip -->
+          <div class="github-strip glass reveal" id="githubStrip" aria-label="GitHub repository telemetry"></div>
+        </div>
+      </section>
+
+      <div class="section-scan-divider" aria-hidden="true"></div>
+
+      <!-- 3. Arsenal -->
+      <section id="arsenal" aria-labelledby="arsenalTitle">
+        <div class="container">
+          <div class="section-header reveal">
+            <div class="section-eyebrow">03 // TECHNICAL STACK</div>
+            <h2 class="section-title" id="arsenalTitle">Arsenal</h2>
+            <p class="section-subtitle">Languages, frameworks, databases, AI integrations, and engineering tools.</p>
+          </div>
+
+          <div class="arsenal-tabs-wrap glass reveal" role="tablist" aria-label="Filter skills by category" id="arsenalTabs">
+            <div class="tab-indicator" id="tabIndicator" aria-hidden="true"></div>
+          </div>
+
+          <div class="arsenal-grid" id="arsenalGrid"></div>
+
+          <div class="marquee-wrap glass reveal" aria-label="Scrolling list of all skills">
+            <div class="marquee-track" id="marqueeTrack"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-scan-divider" aria-hidden="true"></div>
+
+      <!-- 4. Journey -->
+      <section id="journey" aria-labelledby="journeyTitle">
+        <div class="container">
+          <div class="section-header reveal">
+            <div class="section-eyebrow">04 // CHRONOLOGY</div>
+            <h2 class="section-title" id="journeyTitle">Journey</h2>
+            <p class="section-subtitle">Internships and academic foundation, ordered newest to oldest.</p>
+          </div>
+
+          <div class="timeline-container" id="timelineContainer">
+            <div class="timeline-rail" aria-hidden="true">
+              <div class="timeline-rail-fill" id="timelineRailFill"></div>
+            </div>
+            <ol class="timeline-list" id="timelineList"></ol>
+          </div>
+
+          <div class="certs-block reveal" id="certsBlock">
+            <div class="certs-header">
+              <div>
+                <div class="section-eyebrow">VERIFIED CREDENTIALS</div>
+                <h3 class="certs-heading">Certifications</h3>
+              </div>
+              <span class="certs-count" id="certsCount"></span>
+            </div>
+            <div class="certs-grid" id="certsGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-scan-divider" aria-hidden="true"></div>
+
+      <!-- 5. Terminal -->
+      <section id="terminal" aria-labelledby="terminalTitle">
+        <div class="container">
+          <div class="section-header reveal">
+            <div class="section-eyebrow">05 // COMMAND INTERFACE</div>
+            <h2 class="section-title" id="terminalTitle">Terminal</h2>
+            <p class="section-subtitle">Interactive shell wired directly to profile telemetry. Try <code style="font-family:var(--font-mono);color:var(--accent)">help</code>, <code style="font-family:var(--font-mono);color:var(--accent)">neofetch</code>, or <code style="font-family:var(--font-mono);color:var(--accent)">theme cyan</code>.</p>
+          </div>
+
+          <div class="terminal-window reveal" id="terminalWindow">
+            <div class="terminal-header">
+              <div class="traffic-lights">
+                <button type="button" class="tl-btn tl-red" id="termCollapseBtn" aria-label="Collapse or restore terminal"></button>
+                <button type="button" class="tl-btn tl-yellow" id="termClearBtn" aria-label="Clear terminal"></button>
+                <button type="button" class="tl-btn tl-green" id="termFullscreenBtn" aria-label="Toggle fullscreen terminal"></button>
+              </div>
+              <span class="terminal-title">visitor@yogesh.os:~</span>
+              <span class="terminal-kbd-hint">CTRL+L CLEAR</span>
+              <button type="button" class="terminal-fs-close" id="termFsCloseBtn" aria-label="Exit fullscreen terminal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <div class="terminal-body" id="terminalBody">
+              <canvas class="terminal-matrix" id="matrixCanvas" aria-hidden="true"></canvas>
+              <div class="terminal-log" id="terminalLog" role="log" aria-live="polite" aria-label="Terminal output"></div>
+              <div class="terminal-chips-wrap">
+                <div class="terminal-chips" id="terminalChips" aria-label="Quick terminal commands"></div>
+                <div class="terminal-mobile-keys" id="terminalMobileKeys">
+                  <button type="button" class="t-key-btn" id="termPrevBtn" aria-label="Previous command">▲</button>
+                  <button type="button" class="t-key-btn" id="termNextBtn" aria-label="Next command">▼</button>
+                  <button type="button" class="t-key-btn" id="termTabBtn" aria-label="Autocomplete command">⇥ Tab</button>
+                </div>
+              </div>
+              <form class="terminal-prompt-row" id="terminalForm" autocomplete="off">
+                <label class="t-prompt-label" for="terminalInput">visitor@yogesh.os:~$</label>
+                <input class="t-input" id="terminalInput" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="go" placeholder="Tap a command, or tap here to type">
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-scan-divider" aria-hidden="true"></div>
+
+      <!-- 6. Contact -->
+      <section id="contact" aria-labelledby="contactTitle">
+        <div class="container">
+          <div class="section-header reveal">
+            <div class="section-eyebrow">06 // UPLINK</div>
+            <h2 class="section-title" id="contactTitle">Initiate Connection</h2>
+            <p class="section-subtitle">Reach out for engineering roles, internships, or full-stack &amp; AI collaborations.</p>
+          </div>
+
+          <div class="open-to-row reveal" id="openToRow"></div>
+
+          <div class="contact-grid">
+            <form class="contact-form glass reveal" id="contactForm" novalidate>
+              <input type="text" name="website" id="contactHoneypot" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+              <div class="field" id="fieldName">
+                <input class="field-input" id="contactName" name="name" type="text" placeholder=" " required autocomplete="name" autocapitalize="words" enterkeyhint="next">
+                <label class="field-label" for="contactName">Your Name</label>
+                <span class="field-underline" aria-hidden="true"></span>
+                <div class="field-error" id="errName" aria-live="polite"></div>
+              </div>
+
+              <div class="field" id="fieldEmail">
+                <input class="field-input" id="contactEmail" name="email" type="email" inputmode="email" placeholder=" " required autocomplete="email" autocapitalize="off" enterkeyhint="next">
+                <label class="field-label" for="contactEmail">Email Address</label>
+                <span class="field-underline" aria-hidden="true"></span>
+                <div class="field-error" id="errEmail" aria-live="polite"></div>
+              </div>
+
+              <div class="field" id="fieldMessage">
+                <textarea class="field-input" id="contactMessage" name="message" rows="5" enterkeyhint="send" placeholder=" " required></textarea>
+                <label class="field-label" for="contactMessage">Message (min 10 characters)</label>
+                <span class="field-underline" aria-hidden="true"></span>
+                <div class="field-error" id="errMessage" aria-live="polite"></div>
+              </div>
+
+              <button type="submit" class="btn btn-primary submit-btn magnetic-btn" id="submitBtn">
+                <span class="btn-label">TRANSMIT MESSAGE</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span class="btn-check">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  PROCESSED
+                </span>
+              </button>
+
+              <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+            </form>
+
+            <aside class="contact-links-panel glass reveal" style="--stagger:1" aria-label="Direct links">
+              <div>
+                <h3 style="font-family:var(--font-display);font-size:1.25rem;margin-bottom:8px;">Direct Channels</h3>
+                <p id="contactNote" style="color:var(--muted);font-size:0.9rem;"></p>
+              </div>
+              <div class="link-stack" id="contactLinks"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-wordmark-wrap" id="footerWordmarkWrap" aria-hidden="true"></div>
+        <div class="footer-bottom">
+          <span id="footerCredit"></span>
+          <button type="button" class="back-to-top" id="backToTop">
+            <span>BACK TO TOP</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M18 15l-6-6-6 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Mission Case Study Modal / Mobile Bottom Sheet -->
+  <div class="modal-backdrop" id="missionModalBackdrop" aria-hidden="true">
+    <div class="modal-dialog" id="missionModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="sheet-handle-bar" id="modalDragHandle" aria-hidden="true">
+        <span class="sheet-handle"></span>
+      </div>
+      <div class="modal-head" id="modalHead">
+        <div>
+          <div class="mission-meta" id="modalMeta"></div>
+          <h3 class="modal-title" id="modalTitle"></h3>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close project details">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="modalRenderNote" class="render-note" hidden></div>
+      <div class="modal-media" id="modalMedia"></div>
+
+      <div class="case-grid">
+        <div class="case-card">
+          <div class="modal-section-label">Problem</div>
+          <p class="mission-desc" id="modalProblem"></p>
+        </div>
+        <div class="case-card">
+          <div class="modal-section-label">Solution</div>
+          <p class="mission-desc" id="modalSolution"></p>
+        </div>
+        <div class="case-card">
+          <div class="modal-section-label">My Role</div>
+          <p class="mission-desc" id="modalRole"></p>
+        </div>
+        <div class="case-card">
+          <div class="modal-section-label">Challenges</div>
+          <p class="mission-desc" id="modalChallenges"></p>
+        </div>
+      </div>
+
+      <div class="modal-section-label">Key Capabilities</div>
+      <ul class="modal-features" id="modalFeatures"></ul>
+
+      <div class="modal-section-label">Tech Stack</div>
+      <div class="pill-row" id="modalPills"></div>
+
+      <div class="modal-section-label">Architecture Data Flow</div>
+      <div class="arch-diagram-box" id="modalDiagram"></div>
+
+      <div id="modalDemo" class="sim-demo-box" hidden></div>
+
+      <div class="modal-section-label">Result</div>
+      <p class="mission-desc" id="modalResult"></p>
+
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- Certificate Viewer Modal / Mobile Bottom Sheet -->
+  <div class="modal-backdrop" id="certModalBackdrop" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--cert" id="certModal" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+      <div class="sheet-handle-bar" id="certDragHandle" aria-hidden="true">
+        <span class="sheet-handle"></span>
+      </div>
+      <div class="modal-head" id="certModalHead">
+        <div>
+          <div class="mission-meta" id="certModalMeta"></div>
+          <h3 class="modal-title" id="certModalTitle"></h3>
+        </div>
+        <button type="button" class="modal-close" id="certModalCloseBtn" aria-label="Close certificate preview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="cert-viewer-stage" id="certViewerStage"></div>
+      <div class="modal-actions" id="certModalActions"></div>
+    </div>
+  </div>
+
+  <!-- Command Palette -->
+  <div class="palette-backdrop" id="paletteBackdrop" aria-hidden="true">
+    <div class="palette-box" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="palette-input-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input type="text" class="palette-input" id="paletteInput" placeholder="Jump to section, launch terminal, switch accent..." aria-label="Search commands">
+        <span class="palette-esc-hint">ESC</span>
+        <button type="button" class="modal-close palette-close-btn" id="paletteCloseBtn" aria-label="Close command palette">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <ul class="palette-list" id="paletteList" role="listbox"></ul>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js?v=26" defer></script>
+</body>
+</html>
