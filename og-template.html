@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OG Card Template (1200x630) — Yogesh Kumar</title>
+  <title>OG Card Template (1200x630 Square-Safe) — Yogesh Kumar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -21,28 +21,37 @@
       position: relative;
       width: 1200px;
       height: 630px;
-      padding: 56px 64px;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      align-items: center;
+      justify-content: center;
       background:
-        radial-gradient(640px 420px at 88% 18%, rgba(239, 68, 68, 0.22), transparent 65%),
-        radial-gradient(520px 360px at 14% 92%, rgba(239, 68, 68, 0.14), transparent 70%),
-        linear-gradient(rgba(239, 68, 68, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(239, 68, 68, 0.05) 1px, transparent 1px),
+        radial-gradient(620px 460px at 50% 42%, rgba(239, 68, 68, 0.22), transparent 68%),
+        radial-gradient(420px 320px at 12% 20%, rgba(239, 68, 68, 0.12), transparent 70%),
+        radial-gradient(420px 320px at 88% 82%, rgba(239, 68, 68, 0.14), transparent 70%),
+        linear-gradient(rgba(239, 68, 68, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(239, 68, 68, 0.06) 1px, transparent 1px),
         #09090b;
-      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+      background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px, 100% 100%;
     }
-    .frame {
-      flex: 1;
+    .wing-decor {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    /* Central square-safe card (fits completely inside WhatsApp center 630x630 crop) */
+    .safe-card {
+      position: relative;
+      width: 556px;
+      height: 546px;
+      padding: 36px 38px;
+      border-radius: 26px;
+      background: rgba(17, 17, 20, 0.84);
+      border: 1.5px solid rgba(239, 68, 68, 0.42);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 60px rgba(239, 68, 68, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.07);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 48px 54px;
-      border-radius: 24px;
-      background: rgba(17, 17, 20, 0.72);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      text-align: center;
     }
     .top {
       display: flex;
@@ -52,88 +61,128 @@
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 16px;
+      gap: 9px;
+      padding: 7px 14px;
       border-radius: 999px;
       background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      border: 1px solid rgba(239, 68, 68, 0.38);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: #fca5a5;
     }
     .dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: #ef4444;
       box-shadow: 0 0 12px #ef4444;
     }
-    .badge {
-      padding: 8px 16px;
-      border-radius: 10px;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      background: rgba(239, 68, 68, 0.08);
+    .monogram {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.1);
+      display: grid;
+      place-items: center;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 15px;
+      font-size: 17px;
       font-weight: 700;
       color: #fafafa;
     }
     .mid {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      align-items: center;
+      gap: 16px;
     }
     h1 {
       font-family: 'Space Grotesk', system-ui, sans-serif;
-      font-size: 76px;
+      font-size: 84px;
       font-weight: 700;
       letter-spacing: -0.03em;
-      line-height: 1.02;
-      background: linear-gradient(90deg, #fafafa 30%, #fca5a5 75%, #ef4444 100%);
+      line-height: 0.94;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 28%, #fca5a5 78%, #ef4444 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(239, 68, 68, 0.35));
     }
     .sub {
-      font-size: 30px;
+      font-size: 22px;
       font-weight: 500;
-      color: #d4d4d8;
+      color: #e4e4e7;
       letter-spacing: -0.01em;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(24, 24, 27, 0.9);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fca5a5;
     }
     .bottom {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 24px;
-      border-top: 1px solid rgba(239, 68, 68, 0.22);
+      padding-top: 18px;
+      border-top: 1px solid rgba(239, 68, 68, 0.24);
       font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
     }
-    .url {
-      font-size: 18px;
-      color: #f87171;
+    .grad {
+      color: #d4d4d8;
       font-weight: 600;
     }
-    .tag {
-      font-size: 15px;
-      color: #a1a1aa;
+    .url {
+      color: #f87171;
+      font-weight: 700;
     }
   </style>
 </head>
 <body>
   <div class="canvas">
-    <div class="frame">
+    <svg class="wing-decor" viewBox="0 0 1200 630" fill="none" aria-hidden="true">
+      <path d="M40 76V40H76M1124 40H1160V76M40 554V590H76M1124 590H1160V554" stroke="#ef4444" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="70" y1="150" x2="280" y2="230" stroke="#ef4444" stroke-opacity="0.22" stroke-width="1.2"/>
+      <line x1="120" y1="440" x2="270" y2="360" stroke="#ef4444" stroke-opacity="0.22" stroke-width="1.2"/>
+      <line x1="920" y1="210" x2="1120" y2="140" stroke="#ef4444" stroke-opacity="0.22" stroke-width="1.2"/>
+      <line x1="930" y1="390" x2="1100" y2="480" stroke="#ef4444" stroke-opacity="0.22" stroke-width="1.2"/>
+      <circle cx="70" cy="150" r="4" fill="#ef4444" fill-opacity="0.6"/>
+      <circle cx="120" cy="440" r="4" fill="#ef4444" fill-opacity="0.6"/>
+      <circle cx="1120" cy="140" r="4" fill="#ef4444" fill-opacity="0.6"/>
+      <circle cx="1100" cy="480" r="4" fill="#ef4444" fill-opacity="0.6"/>
+    </svg>
+    <div class="safe-card">
       <div class="top">
-        <span class="pill"><span class="dot"></span> YOGESH.OS // PORTFOLIO</span>
-        <span class="badge">B.Tech CSE '27</span>
+        <span class="pill"><span class="dot"></span> YOGESH.OS // LIVE</span>
+        <span class="monogram">YK</span>
       </div>
       <div class="mid">
-        <h1>YOGESH KUMAR</h1>
-        <p class="sub">Full-Stack Web Developer · AI &amp; FastAPI Builder</p>
+        <h1>YOGESH<br>KUMAR</h1>
+        <p class="sub">Full-Stack · AI &amp; FastAPI Builder</p>
+        <div class="chips">
+          <span class="chip">Python</span>
+          <span class="chip">FastAPI</span>
+          <span class="chip">JavaScript</span>
+          <span class="chip">SQL</span>
+        </div>
       </div>
       <div class="bottom">
-        <span class="url">https://yogesh000v.github.io/My-Portfolio/</span>
-        <span class="tag">Python · FastAPI · JavaScript · SQL</span>
+        <span class="grad">B.Tech CSE '27</span>
+        <span class="url">yogesh000v.github.io/My-Portfolio</span>
       </div>
     </div>
   </div>

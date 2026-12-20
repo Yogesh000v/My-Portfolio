@@ -4411,7 +4411,7 @@
   function syncSiteMetadata() {
     if (!PROFILE.site || !PROFILE.site.url || isPlaceholder(PROFILE.site.url)) return;
     const base = PROFILE.site.url.endsWith('/') ? PROFILE.site.url : `${PROFILE.site.url}/`;
-    const ogImg = `${base}assets/og.png`;
+    const ogImg = `${base}assets/og.png?v=3`;
     const setMeta = (sel, val) => {
       const el = document.querySelector(sel);
       if (el) el.setAttribute(el.tagName === 'LINK' ? 'href' : 'content', val);
