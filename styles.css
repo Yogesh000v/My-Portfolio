@@ -32,11 +32,11 @@
   --surface-solid: rgba(17, 17, 20, 0.85);
   --surface-card: #111114;
   --accent: #ef4444;
-  --accent-hover: color-mix(in srgb, var(--accent) 88%, #000000);
-  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
-  --accent-glow: color-mix(in srgb, var(--accent) 36%, transparent);
-  --border: color-mix(in srgb, var(--accent) 25%, transparent);
-  --border-strong: color-mix(in srgb, var(--accent) 52%, transparent);
+  --accent-hover: #dc2626;
+  --accent-soft: rgba(239, 68, 68, 0.16);
+  --accent-glow: rgba(239, 68, 68, 0.36);
+  --border: rgba(239, 68, 68, 0.25);
+  --border-strong: rgba(239, 68, 68, 0.52);
   --text: #fafafa;
   --muted: #a1a1aa;
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -143,7 +143,7 @@ button, .btn, .inspect-btn, .mobile-dock, .dock-btn, .t-chip, .arsenal-tab,
   background: #09090b;
 }
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--accent) 45%, #18181b);
+  background: var(--accent-soft);
   border-radius: 999px;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -154,7 +154,7 @@ button, .btn, .inspect-btn, .mobile-dock, .dock-btn, .t-chip, .arsenal-tab,
 
 /* Selection */
 ::selection {
-  background: color-mix(in srgb, var(--accent) 36%, transparent);
+  background: var(--accent-glow);
   color: #fafafa;
 }
 
@@ -196,7 +196,7 @@ button, .btn, .inspect-btn, .mobile-dock, .dock-btn, .t-chip, .arsenal-tab,
   width: 100%;
   height: 2px;
   z-index: 9000;
-  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ffffff));
+  background: linear-gradient(90deg, var(--accent), #ffffff);
   transform-origin: left center;
   transform: scaleX(0);
   pointer-events: none;
@@ -213,6 +213,7 @@ button, .btn, .inspect-btn, .mobile-dock, .dock-btn, .t-chip, .arsenal-tab,
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 40%, #000 60%, transparent 100%);
   mask-image: radial-gradient(ellipse 85% 85% at 50% 40%, #000 60%, transparent 100%);
   transform: translate3d(0, var(--px-grid, 0px), 0);
 }
@@ -223,8 +224,8 @@ button, .btn, .inspect-btn, .mobile-dock, .dock-btn, .t-chip, .arsenal-tab,
   z-index: -3;
   pointer-events: none;
   background-image:
-    radial-gradient(circle at 18% 15%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 44%),
-    radial-gradient(circle at 84% 72%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 48%);
+    radial-gradient(circle at 18% 15%, var(--accent-soft), transparent 44%),
+    radial-gradient(circle at 84% 72%, rgba(239, 68, 68, 0.09), transparent 48%);
   transform: translate3d(0, var(--px-glow, 0px), 0);
 }
 
@@ -941,15 +942,6 @@ section {
   scroll-margin-top: calc(var(--nav-h) + 12px + env(safe-area-inset-top, 0px));
 }
 
-#missions,
-#arsenal,
-#journey,
-#terminal,
-#contact {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 620px;
-}
-
 @media (min-width: 768px) {
   section {
     padding: var(--space-10) 0;
@@ -1006,7 +998,7 @@ section {
   width: 56px;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #ffffff), transparent);
+  background: linear-gradient(90deg, var(--accent), rgba(255, 255, 255, 0.7), transparent);
   box-shadow: 0 0 12px var(--accent-glow);
   transform-origin: left center;
   transform: scaleX(0);
@@ -1048,7 +1040,7 @@ section {
   width: min(1200px, calc(100% - 32px));
   height: 1px;
   margin: 0 auto;
-  background: linear-gradient(90deg, transparent, var(--accent), color-mix(in srgb, var(--accent) 45%, #ffffff), transparent);
+  background: linear-gradient(90deg, transparent, var(--accent), rgba(255, 255, 255, 0.55), transparent);
   opacity: 0.25;
   transform-origin: left center;
   transform: scaleX(0);
@@ -1147,11 +1139,11 @@ section {
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: 0.01em;
-  background: linear-gradient(135deg, #ffffff 30%, color-mix(in srgb, var(--accent) 80%, #ffffff) 100%);
+  background: linear-gradient(135deg, #ffffff 30%, var(--accent) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 24px color-mix(in srgb, var(--accent) 26%, transparent));
+  filter: drop-shadow(0 0 24px var(--accent-glow));
   transition: transform 0.25s var(--ease), filter 0.25s var(--ease);
 }
 
@@ -1393,7 +1385,7 @@ section {
   position: absolute;
   inset: 12px;
   border-radius: 50%;
-  border: 1px dashed color-mix(in srgb, var(--accent) 18%, transparent);
+  border: 1px dashed var(--border);
   pointer-events: none;
   animation: spinSlow 28s linear infinite;
 }
@@ -1607,7 +1599,7 @@ section {
 }
 
 .j-brace { color: var(--muted); }
-.j-key { color: color-mix(in srgb, var(--accent) 85%, #ffffff); }
+.j-key { color: var(--accent); }
 .j-str { color: #e4e4e7; }
 .j-punct { color: var(--muted); }
 
@@ -1952,6 +1944,7 @@ section {
   padding: 1.5px;
   pointer-events: none;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   overflow: hidden;
@@ -1964,7 +1957,10 @@ section {
   position: absolute;
   top: 50%;
   left: 50%;
+  width: 1100px;
+  height: 1100px;
   width: max(220%, 960px);
+  height: auto;
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%) rotate(0deg);
   will-change: transform;
@@ -1995,7 +1991,7 @@ section {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.3s var(--ease);
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%);
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), var(--accent-soft), transparent 65%);
   z-index: 0;
 }
 
@@ -2143,6 +2139,7 @@ section {
 }
 
 .agri-reticle {
+  transform-origin: 122px 73px;
   transform-box: fill-box;
   transform-origin: center;
   animation: reticlePulse 3.2s var(--ease) infinite;
@@ -2154,6 +2151,7 @@ section {
 }
 
 .agri-sprout {
+  transform-origin: 122px 104px;
   transform-box: fill-box;
   transform-origin: bottom center;
   animation: sproutBreath 3.6s var(--ease) infinite;
@@ -2165,12 +2163,14 @@ section {
 }
 
 .otp-dial-ring {
+  transform-origin: 88px 64px;
   transform-box: fill-box;
   transform-origin: center;
   animation: spinSlow 8s linear infinite;
 }
 
 .otp-shield {
+  transform-origin: 88px 64px;
   transform-box: fill-box;
   transform-origin: center;
   animation: shieldPulse 3s var(--ease) infinite;
@@ -3131,7 +3131,7 @@ html:not([data-perf="lite"]) .marquee-track.is-animating {
 .timeline-rail-fill {
   width: 100%;
   height: 100%;
-  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #ffffff));
+  background: linear-gradient(180deg, var(--accent), #ffffff);
   box-shadow: 0 0 12px var(--accent);
   transform-origin: top center;
   transform: scaleY(0);
@@ -4198,9 +4198,9 @@ textarea.field-input {
 .footer-wordmark-wrap::before {
   content: '';
   position: absolute;
-  width: min(760px, 90vw);
+  width: min(760px, 90%);
   height: 120px;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 22%, transparent), transparent 72%);
+  background: radial-gradient(ellipse at center, var(--accent-soft), transparent 72%);
   opacity: 0.45;
   pointer-events: none;
   transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
@@ -4229,7 +4229,7 @@ textarea.field-input {
 .fw-char-outline {
   display: inline-block;
   color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.24));
+  -webkit-text-stroke: 1px var(--border-strong);
   opacity: 0.55;
   transition: opacity 0.55s var(--ease);
   transition-delay: calc(var(--char-i, 0) * 42ms);
@@ -4239,7 +4239,7 @@ textarea.field-input {
   position: absolute;
   inset: 0;
   display: inline-block;
-  background: linear-gradient(180deg, #ffffff 18%, #e4e4e7 68%, color-mix(in srgb, var(--accent) 72%, #ffffff) 100%);
+  background: linear-gradient(180deg, #ffffff 18%, #e4e4e7 68%, var(--accent) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -4261,7 +4261,7 @@ textarea.field-input {
 .footer-wordmark-wrap.is-revealed .fw-char-fill {
   opacity: 1;
   transform: translateY(0) scale(1);
-  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 24%, transparent));
+  filter: drop-shadow(0 0 18px var(--accent-glow));
 }
 
 @media (pointer: fine) {

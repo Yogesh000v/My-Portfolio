@@ -544,11 +544,24 @@
     showToast._t = setTimeout(() => toast.classList.remove('is-visible'), 2500);
   }
 
+  const ACCENT_TOKENS = {
+    crimson: { hex: '#ef4444', hover: '#dc2626', soft: 'rgba(239, 68, 68, 0.16)', glow: 'rgba(239, 68, 68, 0.36)', border: 'rgba(239, 68, 68, 0.25)', strong: 'rgba(239, 68, 68, 0.52)' },
+    cyan: { hex: '#06b6d4', hover: '#0891b2', soft: 'rgba(6, 182, 212, 0.16)', glow: 'rgba(6, 182, 212, 0.36)', border: 'rgba(6, 182, 212, 0.25)', strong: 'rgba(6, 182, 212, 0.52)' },
+    violet: { hex: '#8b5cf6', hover: '#7c3aed', soft: 'rgba(139, 92, 246, 0.16)', glow: 'rgba(139, 92, 246, 0.36)', border: 'rgba(139, 92, 246, 0.25)', strong: 'rgba(139, 92, 246, 0.52)' }
+  };
+
   function setAccent(name) {
     const key = String(name || '').toLowerCase();
-    if (!ACCENTS[key]) return false;
+    const tok = ACCENT_TOKENS[key];
+    if (!tok) return false;
     currentAccentKey = key;
-    document.documentElement.style.setProperty('--accent', ACCENTS[key]);
+    const root = document.documentElement.style;
+    root.setProperty('--accent', tok.hex);
+    root.setProperty('--accent-hover', tok.hover);
+    root.setProperty('--accent-soft', tok.soft);
+    root.setProperty('--accent-glow', tok.glow);
+    root.setProperty('--border', tok.border);
+    root.setProperty('--border-strong', tok.strong);
     showToast(`Accent switched to ${key.toUpperCase()}`);
     return true;
   }
@@ -1810,7 +1823,7 @@
       const lite = resolvedPerfTier === 'lite';
       if (mobile) {
         return lite
-          ? { count: 18, dpr: 1, dist: 0 }
+          ? { count: 24, dpr: 1, dist: 75 }
           : { count: 35, dpr: Math.min(window.devicePixelRatio || 1, 1.5), dist: 90 };
       }
       return lite
@@ -1848,7 +1861,7 @@
     if (heroEl && 'IntersectionObserver' in window) {
       const heroObs = new IntersectionObserver((entries) => {
         heroInView = entries[0].isIntersecting;
-      }, { threshold: 0.01 });
+      }, { rootMargin: '80px 0px 80px 0px', threshold: 0 });
       heroObs.observe(heroEl);
     }
 
@@ -2332,6 +2345,11 @@
       }, 22);
     };
 
+    const isElInView = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.top < window.innerHeight * 0.98 && r.bottom > 0;
+    };
+
     const hdObs = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const header = entry.target.closest('.section-header, .certs-header');
@@ -2350,9 +2368,12 @@
           }
         }
       });
-    }, { rootMargin: '-24px 0px -24px 0px', threshold: 0 });
+    }, { rootMargin: '0px', threshold: 0 });
 
-    headings.forEach((el) => hdObs.observe(el));
+    headings.forEach((el) => {
+      hdObs.observe(el);
+      if (isElInView(el)) el.classList.add('is-inview');
+    });
   }
 
   /* =====================================================================
@@ -2396,11 +2417,13 @@
             entry.target.classList.remove('is-visible');
           }
         });
-      }, { rootMargin: '-20px 0px -20px 0px', threshold: 0 });
+      }, { rootMargin: '0px', threshold: 0 });
 
       revealEls.forEach((el) => {
         if (el.closest('.hero')) heroRevealObs.observe(el);
         else scrollRevealObs.observe(el);
+        const r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('is-visible');
       });
     }
 
@@ -2432,7 +2455,7 @@
           obs.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.4 });
+    }, { threshold: 0.05 });
     requestAnimationFrame(() => scheduleIdle(() => {
       statVals.forEach((el) => statsObs.observe(el));
     }));
@@ -2446,8 +2469,12 @@
         entries.forEach((entry) => {
           entry.target.classList.toggle('is-visible', entry.isIntersecting);
         });
-      }, { rootMargin: '-24px 0px -24px 0px', threshold: 0 });
-      timelineItems.forEach((it) => tlObs.observe(it));
+      }, { rootMargin: '0px', threshold: 0 });
+      timelineItems.forEach((it) => {
+        tlObs.observe(it);
+        const r = it.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) it.classList.add('is-visible');
+      });
     }
 
     // Scroll-Spy with rootMargin "-45% 0px -50% 0px" & Sliding Nav / Dock Underline
@@ -2703,8 +2730,10 @@
     if (!prefersReducedMotion) {
       const arsObs = new IntersectionObserver((entries) => {
         grid.classList.toggle('is-revealed', entries[0].isIntersecting);
-      }, { rootMargin: '-24px 0px -24px 0px', threshold: 0 });
+      }, { rootMargin: '0px', threshold: 0 });
       arsObs.observe(grid);
+      const gr = grid.getBoundingClientRect();
+      if (gr.top < window.innerHeight && gr.bottom > 0) grid.classList.add('is-revealed');
     } else {
       grid.classList.add('is-revealed');
     }
