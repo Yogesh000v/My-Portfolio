@@ -48,7 +48,7 @@
     },
     codingProfiles: [
       { label: 'GitHub', handle: 'github.com/yogesh000v', url: 'https://github.com/yogesh000v' },
-      { label: 'LinkedIn', handle: 'in/yogesh-kumar-280a312b4', url: 'https://www.linkedin.com/in/yogesh-kumar-280a312b4' },
+      { label: 'LinkedIn', handle: 'in/yogesh000v', url: 'https://www.linkedin.com/in/yogesh000v' },
       { label: 'LeetCode', handle: '[FILL: LeetCode]', url: '[FILL: LeetCode URL]' },
       { label: 'HackerRank', handle: '[FILL: HackerRank]', url: '[FILL: HackerRank URL]' }
     ],
@@ -64,8 +64,8 @@
       phoneParts: ['+91', '9050200493'],
       whatsapp: '[FILL: wa.me link]',
       resume: 'Yogesh_Kumar_Resume.pdf',
-      linkedin: 'https://www.linkedin.com/in/yogesh-kumar-280a312b4',
-      linkedinDisplay: 'in/yogesh-kumar-280a312b4'
+      linkedin: 'https://www.linkedin.com/in/yogesh000v',
+      linkedinDisplay: 'in/yogesh000v'
     },
     emailjs: {
       serviceId: '[FILL: EmailJS serviceId]',
@@ -105,6 +105,7 @@
         featured: true,
         hostedOnRender: true,
         demoModeConfirmed: true,
+        simulatedNote: 'Sensor and IoT data in the demo is simulated.',
         hasCropDemo: true,
         title: 'AI Smart Agriculture Assistant',
         tag: 'AI / Vision',
@@ -1532,7 +1533,7 @@
     const linkEntries = [
       { label: 'WhatsApp', display: 'Message', url: PROFILE.links.whatsapp, external: true },
       { label: 'GitHub', display: PROFILE.links.githubDisplay, url: PROFILE.links.github, external: true },
-      { label: 'LinkedIn', display: PROFILE.links.linkedinDisplay, url: PROFILE.links.linkedin, external: true }
+      { label: 'LinkedIn', display: PROFILE.links.linkedinDisplay, url: PROFILE.links.linkedin, external: true, ariaLabel: 'LinkedIn profile', isLinkedin: true }
     ];
 
     linkEntries.forEach((entry) => {
@@ -1540,12 +1541,19 @@
       const a = document.createElement('a');
       a.className = 'glow-link-btn';
       a.href = entry.url;
+      if (entry.ariaLabel) a.setAttribute('aria-label', entry.ariaLabel);
       if (entry.external) {
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
       }
       const left = document.createElement('span');
-      left.textContent = entry.label;
+      if (entry.isLinkedin) {
+        left.className = 'glow-link-title-wrap';
+        left.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.3c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4V9z"/></svg>';
+        left.appendChild(document.createTextNode(entry.label));
+      } else {
+        left.textContent = entry.label;
+      }
       const right = document.createElement('span');
       right.className = 'glow-link-meta';
       right.textContent = entry.display;
@@ -1631,6 +1639,31 @@
     }
     if (prefersReducedMotion) wrap.classList.add('is-revealed');
     $('#footerCredit').textContent = PROFILE.footerCredit;
+
+    const footerLinks = $('#footerLinks');
+    if (footerLinks) {
+      footerLinks.innerHTML = '';
+      if (PROFILE.links.github && !isPlaceholder(PROFILE.links.github)) {
+        const gh = document.createElement('a');
+        gh.className = 'footer-icon-btn';
+        gh.href = PROFILE.links.github;
+        gh.target = '_blank';
+        gh.rel = 'noopener noreferrer';
+        gh.setAttribute('aria-label', 'GitHub profile');
+        gh.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.5 9.5 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.86v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg><span>GitHub</span>';
+        footerLinks.appendChild(gh);
+      }
+      if (PROFILE.links.linkedin && !isPlaceholder(PROFILE.links.linkedin)) {
+        const li = document.createElement('a');
+        li.className = 'footer-icon-btn';
+        li.href = PROFILE.links.linkedin;
+        li.target = '_blank';
+        li.rel = 'noopener noreferrer';
+        li.setAttribute('aria-label', 'LinkedIn profile');
+        li.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.3c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4V9z"/></svg><span>${PROFILE.links.linkedinDisplay || 'LinkedIn'}</span>`;
+        footerLinks.appendChild(li);
+      }
+    }
   }
 
   /* =====================================================================
@@ -3037,11 +3070,18 @@
       $('#modalTitle').textContent = proj.title;
 
       const renderNote = $('#modalRenderNote');
+      const noteParts = [];
+      if (proj.simulatedNote) noteParts.push(proj.simulatedNote);
       if (proj.hostedOnRender) {
+        noteParts.push(
+          proj.demoModeConfirmed
+            ? 'Free-tier hosting: first load may take up to a minute. Demo mode available.'
+            : 'Free-tier hosting: first load may take up to a minute.'
+        );
+      }
+      if (noteParts.length > 0) {
         renderNote.hidden = false;
-        renderNote.textContent = proj.demoModeConfirmed
-          ? 'Free-tier hosting: first load may take up to a minute. Demo mode available.'
-          : 'Free-tier hosting: first load may take up to a minute.';
+        renderNote.textContent = noteParts.join(' ');
       } else {
         renderNote.hidden = true;
       }
@@ -3319,7 +3359,7 @@
     const matrixCanvas = $('#matrixCanvas');
 
     const COMMAND_LIST = [
-      'help', 'about', 'skills', 'projects', 'contact', 'resume', 'github', 'clear',
+      'help', 'about', 'skills', 'projects', 'contact', 'resume', 'github', 'linkedin', 'clear',
       'whoami', 'ls', 'neofetch', 'theme', 'date', 'history', 'matrix', 'sudo hire yogesh'
     ];
     const cmdHistory = [];
@@ -3479,7 +3519,7 @@
       switch (cmd) {
         case 'help':
           typeLines([
-            { k: 'Core', v: 'help, about, skills, projects, contact, resume, github, clear' },
+            { k: 'Core', v: 'help, about, skills, projects, contact, resume, github, linkedin, clear' },
             { k: 'Extras', v: 'whoami, ls, neofetch, theme [crimson|cyan|violet], date, history, matrix' },
             { k: 'Easter Egg', v: 'sudo hire yogesh' }
           ]);
@@ -3522,6 +3562,13 @@
           typeLines([{ k: 'GitHub', v: `Opening ${PROFILE.links.github}` }], 'accent');
           window.open(PROFILE.links.github, '_blank', 'noopener,noreferrer');
           break;
+        case 'linkedin':
+          typeLines([
+            { k: 'LinkedIn', v: PROFILE.links.linkedin },
+            { k: 'Handle', v: PROFILE.links.linkedinDisplay }
+          ], 'accent');
+          window.open(PROFILE.links.linkedin, '_blank', 'noopener,noreferrer');
+          break;
         case 'clear':
           log.innerHTML = '';
           break;
@@ -3541,16 +3588,18 @@
               '   \\  / |   <   ---------',
               `    \\/  |_|\\_\\  Grad: ${PROFILE.graduationYear}`,
               `  Stack: ${realTech} tech · ${built} apps`,
+              `  LinkedIn: ${PROFILE.links.linkedinDisplay}`,
               `  Accent: ${currentAccentKey}`
             ], 'accent');
           } else {
             typeLines([
               '  __   __ _  __    visitor@yogesh.os',
               '  \\ \\ / /| |/ /    -----------------',
-              `   \\ V / | ' /     Host   : ${PROFILE.identityCard.institute}`,
-              `    | |  | . \\     Grad   : ${PROFILE.graduationYear}`,
-              `    |_|  |_|\\_\\    Stack  : ${realTech} technologies | ${built} missions`,
-              `                   Accent : ${currentAccentKey}`
+              `   \\ V / | ' /     Host     : ${PROFILE.identityCard.institute}`,
+              `    | |  | . \\     Grad     : ${PROFILE.graduationYear}`,
+              `    |_|  |_|\\_\\    Stack    : ${realTech} technologies | ${built} missions`,
+              `                   LinkedIn : ${PROFILE.links.linkedinDisplay}`,
+              `                   Accent   : ${currentAccentKey}`
             ], 'accent');
           }
           break;
@@ -3595,7 +3644,7 @@
       }
     };
 
-    ['help', 'about', 'skills', 'projects', 'contact', 'resume', 'github', 'neofetch', 'matrix', 'clear'].forEach((c) => {
+    ['help', 'about', 'skills', 'projects', 'contact', 'resume', 'github', 'linkedin', 'neofetch', 'matrix', 'clear'].forEach((c) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 't-chip';
@@ -3987,7 +4036,7 @@
       },
       ...(PROFILE.links.linkedin && !isPlaceholder(PROFILE.links.linkedin) ? [{
         id: 'act-linkedin',
-        label: 'Open LinkedIn Profile',
+        label: 'Open LinkedIn',
         group: 'External',
         run: () => window.open(PROFILE.links.linkedin, '_blank', 'noopener,noreferrer')
       }] : []),

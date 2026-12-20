@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OG Card Template (1200x630) — Yogesh Kumar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background: #09090b;
+      color: #fafafa;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .canvas {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      padding: 56px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(640px 420px at 88% 18%, rgba(239, 68, 68, 0.22), transparent 65%),
+        radial-gradient(520px 360px at 14% 92%, rgba(239, 68, 68, 0.14), transparent 70%),
+        linear-gradient(rgba(239, 68, 68, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(239, 68, 68, 0.05) 1px, transparent 1px),
+        #09090b;
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+    }
+    .frame {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px 54px;
+      border-radius: 24px;
+      background: rgba(17, 17, 20, 0.72);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fca5a5;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 12px #ef4444;
+    }
+    .badge {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.08);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fafafa;
+    }
+    .mid {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    h1 {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 76px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      background: linear-gradient(90deg, #fafafa 30%, #fca5a5 75%, #ef4444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub {
+      font-size: 30px;
+      font-weight: 500;
+      color: #d4d4d8;
+      letter-spacing: -0.01em;
+    }
+    .bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 24px;
+      border-top: 1px solid rgba(239, 68, 68, 0.22);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .url {
+      font-size: 18px;
+      color: #f87171;
+      font-weight: 600;
+    }
+    .tag {
+      font-size: 15px;
+      color: #a1a1aa;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="frame">
+      <div class="top">
+        <span class="pill"><span class="dot"></span> YOGESH.OS // PORTFOLIO</span>
+        <span class="badge">B.Tech CSE '27</span>
+      </div>
+      <div class="mid">
+        <h1>YOGESH KUMAR</h1>
+        <p class="sub">Full-Stack Web Developer · AI &amp; FastAPI Builder</p>
+      </div>
+      <div class="bottom">
+        <span class="url">https://yogesh000v.github.io/My-Portfolio/</span>
+        <span class="tag">Python · FastAPI · JavaScript · SQL</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
