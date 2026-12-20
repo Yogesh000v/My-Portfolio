@@ -404,6 +404,20 @@ button, .btn, .inspect-btn, .mobile-dock, .dock-btn, .t-chip, .arsenal-tab,
   }
 }
 
+.boot-skip-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .boot-skip-desktop { display: none; }
+  .boot-skip-touch { display: inline; }
+  .cmd-chip-text { display: none !important; }
+  .cmd-chip-icon { display: inline-block !important; }
+  .terminal-kbd-hint { display: none !important; }
+  .palette-esc-hint { display: none !important; }
+  .t-tab-text { display: none !important; }
+}
+
 .boot-lines {
   font-family: var(--font-mono);
   font-size: 0.9rem;
@@ -3024,6 +3038,24 @@ section {
 .used-in-popover.is-open {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+
+.static-skills-summary {
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.7;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+}
+
+.skill-subtag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+  line-height: 1.1;
 }
 
 .skill-glyph {

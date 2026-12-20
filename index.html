@@ -11,20 +11,23 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Yogesh">
-  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:site_name" content="Yogesh Kumar — Portfolio">
   <meta property="og:title" content="Yogesh Kumar — Interactive AI &amp; Developer Command Center">
   <meta property="og:description" content="Full-Stack Web Developer, AI &amp; FastAPI Builder, Data &amp; SQL Enthusiast. Explore missions, technical arsenal, engineering journey, and interactive terminal.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yogesh000v.github.io/My-Portfolio/">
   <meta property="og:locale" content="en_IN">
-  <meta property="og:image" content="/assets/og.png">
+  <meta property="og:image" content="https://yogesh000v.github.io/My-Portfolio/assets/og.png">
+  <meta property="og:image:alt" content="Yogesh Kumar — Interactive AI &amp; Developer Command Center portfolio preview">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Yogesh Kumar — Interactive AI &amp; Developer Command Center">
   <meta name="twitter:description" content="Full-Stack Web Developer, AI &amp; FastAPI Builder, Data &amp; SQL Enthusiast.">
-  <meta name="twitter:image" content="/assets/og.png">
-  <link rel="canonical" href="[FILL: domain]">
+  <meta name="twitter:image" content="https://yogesh000v.github.io/My-Portfolio/assets/og.png">
+  <link rel="canonical" href="https://yogesh000v.github.io/My-Portfolio/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23ef4444' stroke-width='2.5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fafafa' font-family='monospace' font-weight='700' font-size='26'%3EYK%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +37,12 @@
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Yogesh Kumar",
+    "url": "https://yogesh000v.github.io/My-Portfolio/",
     "jobTitle": "Full-Stack Web Developer & AI Builder",
+    "alumniOf": {
+      "@type": "CollegeOrUniversity",
+      "name": "Gateway Institute of Engineering and Technology"
+    },
     "affiliation": {
       "@type": "CollegeOrUniversity",
       "name": "Gateway Institute of Engineering and Technology"
@@ -51,15 +59,17 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="styles.css?v=27">
+  <link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body>
   <noscript>
-    <div style="background:#111114;color:#fafafa;padding:16px;border-bottom:1px solid #ef4444;font-family:system-ui,sans-serif;text-align:center;">
-      <strong>Yogesh Kumar</strong> — Full-Stack Web Developer &amp; AI Builder (B.Tech CSE '27).
+    <div style="background:#111114;color:#fafafa;padding:16px;border-bottom:1px solid #ef4444;font-family:system-ui,sans-serif;text-align:center;line-height:1.6;">
+      <strong>Yogesh Kumar</strong> — Entry-Level Full-Stack Developer, AI &amp; FastAPI Builder (B.Tech CSE '27).<br>
+      <span>Projects: AI Smart Agriculture Assistant · Staff Room EMS · StayHub | Skills: Python, FastAPI, JavaScript, SQL, Power BI</span><br>
       Links: <a href="https://github.com/yogesh000v" style="color:#ef4444">GitHub</a> ·
       <a href="https://www.linkedin.com/in/yogesh-kumar-280a312b4" style="color:#ef4444">LinkedIn</a> ·
-      <a href="resume.html" style="color:#ef4444">Resume</a>
+      <a href="Yogesh_Kumar_Resume.pdf" style="color:#ef4444">Resume PDF</a> ·
+      <a href="resume.html" style="color:#ef4444">HTML Resume</a>
     </div>
   </noscript>
 
@@ -80,7 +90,7 @@
     <div class="boot-panel">
       <div class="boot-header">
         <span>YOGESH.OS // BOOT SEQUENCE</span>
-        <button type="button" class="boot-skip" id="bootSkip">SKIP [ESC]</button>
+        <button type="button" class="boot-skip" id="bootSkip"><span class="boot-skip-desktop">SKIP [ESC]</span><span class="boot-skip-touch">TAP TO SKIP</span></button>
       </div>
       <div class="boot-lines" id="bootLines">
         <div class="boot-line" data-step="0">&gt; INITIALIZING YOGESH.OS...</div>
@@ -146,10 +156,10 @@
               <h1 class="hero-name" id="heroName" data-text="YOGESH KUMAR">YOGESH KUMAR</h1>
               <div class="hero-typing-row" aria-live="polite">
                 <span class="hero-typing-prefix">&gt;_</span>
-                <span id="typingText"></span>
+                <span id="typingText">Full-Stack Web Developer</span>
                 <span class="caret" aria-hidden="true"></span>
               </div>
-              <p class="hero-intro reveal" style="--stagger:1" id="heroIntro"></p>
+              <p class="hero-intro reveal" style="--stagger:1" id="heroIntro">Motivated B.Tech CSE undergraduate building full-stack web applications, FastAPI REST APIs, and data-driven solutions. Currently shipping live AI and portal projects while seeking an entry-level Full-Stack Developer role.</p>
               <div class="hero-actions reveal" style="--stagger:2">
                 <a href="#missions" class="btn btn-primary magnetic-btn" id="exploreBtn">
                   <span>EXPLORE MISSIONS</span>
@@ -191,7 +201,7 @@
                     </span>
                   </div>
                 </div>
-                <pre class="json-pre" id="identityJson" aria-label="System Identity JSON"></pre>
+                <pre class="json-pre" id="identityJson" aria-label="System Identity JSON">{ "role": "CSE Undergraduate", "based_in": "Charkhi Dadri, Haryana, India", "institute": "Gateway Institute of Engineering and Technology, Sonipat", "focus": ["Full-Stack", "AI Apps", "Data Analytics"], "status": "Building Live Products" }</pre>
               </div>
             </div>
           </div>
@@ -227,7 +237,40 @@
             <h2 class="section-title" id="missionsTitle">Missions</h2>
             <p class="section-subtitle">Selected builds spanning AI vision pipelines, role-based portals, and full-stack web architecture.</p>
           </div>
-          <div class="missions-grid" id="missionsGrid"></div>
+          <div class="missions-grid" id="missionsGrid">
+            <article class="mission-card glass">
+              <div class="mission-inner">
+                <div>
+                  <h3 class="mission-title">AI Smart Agriculture Assistant</h3>
+                  <p class="mission-desc">Full-stack farming web platform built with Python FastAPI, Open-Meteo weather, vision AI crop scanning across 38 crops, and 9 language options.</p>
+                </div>
+                <div class="mission-actions">
+                  <a class="inspect-btn inspect-btn--live" href="https://yogesh000v.github.io/Ai-smart-Agriculture-Assistant/" target="_blank" rel="noopener noreferrer">LIVE</a>
+                  <a class="inspect-btn" href="https://github.com/Yogesh000v/Ai-smart-Agriculture-Assistant" target="_blank" rel="noopener noreferrer">GITHUB</a>
+                </div>
+              </div>
+            </article>
+            <article class="mission-card glass">
+              <div class="mission-inner">
+                <div>
+                  <h3 class="mission-title">Staff Room – Employee Management System</h3>
+                  <p class="mission-desc">Responsive 4-module employee portal with CRUD operations, EmailJS OTP verification, CSV export, and 3-role RBAC (Admin, HR, Employee).</p>
+                </div>
+                <div class="mission-actions">
+                  <a class="inspect-btn inspect-btn--live" href="https://yogesh000v.github.io/staffroom000v/" target="_blank" rel="noopener noreferrer">LIVE</a>
+                  <a class="inspect-btn" href="https://github.com/Yogesh000v/staffroom000v" target="_blank" rel="noopener noreferrer">GITHUB</a>
+                </div>
+              </div>
+            </article>
+            <article class="mission-card glass">
+              <div class="mission-inner">
+                <div>
+                  <h3 class="mission-title">StayHub (Airbnb Clone)</h3>
+                  <p class="mission-desc">Modern property rental and listing platform featuring responsive UI, structured navigation, and Node.js + SQL architecture.</p>
+                </div>
+              </div>
+            </article>
+          </div>
 
           <!-- GitHub Telemetry Strip -->
           <div class="github-strip glass reveal" id="githubStrip" aria-label="GitHub repository telemetry"></div>
@@ -249,7 +292,9 @@
             <div class="tab-indicator" id="tabIndicator" aria-hidden="true"></div>
           </div>
 
-          <div class="arsenal-grid" id="arsenalGrid"></div>
+          <div class="arsenal-grid" id="arsenalGrid">
+            <p class="static-skills-summary">Languages: Python, C++, C#, Java, JavaScript, SQL · Frontend: HTML5, CSS3, React.js (Learning) · Backend &amp; APIs: Node.js, Express.js, FastAPI, .NET, REST APIs, EmailJS · Databases: SQLite, PostgreSQL · AI: OpenRouter AI, Vision Models · Tools &amp; BI: Git, GitHub, VS Code, Visual Studio 2022, Render, Power BI, MS Excel · CS Fundamentals: DSA, OOP, Data Analysis, Problem Solving.</p>
+          </div>
 
           <div class="marquee-wrap glass reveal" aria-label="Scrolling list of all skills">
             <div class="marquee-track" id="marqueeTrack"></div>
@@ -265,7 +310,7 @@
           <div class="section-header reveal">
             <div class="section-eyebrow">04 // CHRONOLOGY</div>
             <h2 class="section-title" id="journeyTitle">Journey</h2>
-            <p class="section-subtitle">Internships and academic foundation, ordered newest to oldest.</p>
+            <p class="section-subtitle">Academic foundation and engineering milestones, ordered newest to oldest.</p>
           </div>
 
           <div class="timeline-container" id="timelineContainer">
@@ -321,7 +366,7 @@
                 <div class="terminal-mobile-keys" id="terminalMobileKeys">
                   <button type="button" class="t-key-btn" id="termPrevBtn" aria-label="Previous command">▲</button>
                   <button type="button" class="t-key-btn" id="termNextBtn" aria-label="Next command">▼</button>
-                  <button type="button" class="t-key-btn" id="termTabBtn" aria-label="Autocomplete command">⇥ Tab</button>
+                  <button type="button" class="t-key-btn" id="termTabBtn" aria-label="Autocomplete"><span class="t-tab-icon" aria-hidden="true">⇥</span><span class="t-tab-text"> Tab</span></button>
                 </div>
               </div>
               <form class="terminal-prompt-row" id="terminalForm" autocomplete="off">
@@ -390,7 +435,12 @@
                 <h3 style="font-family:var(--font-display);font-size:1.25rem;margin-bottom:8px;">Direct Channels</h3>
                 <p id="contactNote" style="color:var(--muted);font-size:0.9rem;"></p>
               </div>
-              <div class="link-stack" id="contactLinks"></div>
+              <div class="link-stack" id="contactLinks">
+                <a class="glow-link-btn" href="https://github.com/yogesh000v" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span class="glow-link-meta">github.com/yogesh000v</span></a>
+                <a class="glow-link-btn" href="https://www.linkedin.com/in/yogesh-kumar-280a312b4" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><span class="glow-link-meta">in/yogesh-kumar-280a312b4</span></a>
+                <a class="glow-link-btn" href="Yogesh_Kumar_Resume.pdf" download="Yogesh_Kumar_Resume.pdf"><span>Resume PDF</span><span class="glow-link-meta">Yogesh_Kumar_Resume.pdf</span></a>
+                <a class="glow-link-btn" href="resume.html"><span>HTML Resume</span><span class="glow-link-meta">resume.html</span></a>
+              </div>
             </aside>
           </div>
         </div>
@@ -513,6 +563,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=27" defer></script>
+  <script src="script.js?v=28" defer></script>
 </body>
 </html>

@@ -5,6 +5,12 @@
      SINGLE SOURCE OF TRUTH: EDIT ALL PORTFOLIO CONTENT HERE
   ===================================================================== */
   const PROFILE = {
+    site: {
+      url: 'https://yogesh000v.github.io/My-Portfolio/'
+    },
+    education: {
+      cgpa: '[FILL: CGPA]'
+    },
     name: 'YOGESH KUMAR',
     monogram: 'YK',
     availability: 'AVAILABLE FOR OPPORTUNITIES · HARYANA, INDIA',
@@ -33,7 +39,7 @@
       coreStack: 'Python · FastAPI · React · SQL'
     },
     about: {
-      story: 'B.Tech Computer Science & Engineering student (Class of 2027) focused on building full-stack web applications, REST APIs, and data-driven tools. Experienced across Python (FastAPI), JavaScript, SQL/PostgreSQL, and responsive interfaces through internships and shipped builds.',
+      story: 'B.Tech Computer Science & Engineering student (Class of 2027) focused on building full-stack web applications, REST APIs, and data-driven tools. Experienced across Python (FastAPI), JavaScript, SQL/PostgreSQL, and responsive interfaces through full-stack projects and shipped builds.',
       photo: '[FILL: /assets/profile.webp]'
     },
     now: {
@@ -98,6 +104,7 @@
         id: 'agri-assistant',
         featured: true,
         hostedOnRender: true,
+        demoModeConfirmed: true,
         hasCropDemo: true,
         title: 'AI Smart Agriculture Assistant',
         tag: 'AI / Vision',
@@ -111,6 +118,7 @@
         challenges: 'Handling sensor/weather fallback reliability and securing admin operations while supporting 9 languages including Hindi and Punjabi.',
         result: 'Delivered an end-to-end agricultural web system with simulated-data fallback, multilingual UX, and live deployment.',
         shots: [],
+        video: '[FILL: 90s walkthrough URL]',
         features: [
           'Crop recommendation, plant disease scanning across 38 crops, 3-zone irrigation control, and produce marketplace',
           'FastAPI backend with 50+ REST API endpoints, SQLite/PostgreSQL support, hashed passwords, and TOTP 2FA for admins',
@@ -133,6 +141,7 @@
         id: 'ems',
         featured: false,
         hostedOnRender: false,
+        honestBadge: 'Front-end demo · simulated OTP/RBAC',
         title: 'Staff Room – Employee Management System',
         tag: 'Full-Stack Portal',
         status: 'Nov 2026 · Live',
@@ -145,6 +154,7 @@
         challenges: 'Coordinating role permissions cleanly across Admin, HR, and Employee views with reliable client-side persistence and CSV export.',
         result: 'Shipped a responsive multi-role portal with dark/light themes, login audit history, and live GitHub Pages deployment.',
         shots: [],
+        video: '[FILL: 90s walkthrough URL]',
         features: [
           '4 modules: dashboard, employees, departments, and login history with full CRUD operations',
           'Email OTP verification via EmailJS and role-based access control for Admin, HR, and Employee',
@@ -231,7 +241,7 @@
         items: [
           { name: 'HTML5', glyph: 'H5' },
           { name: 'CSS3', glyph: 'C3' },
-          { name: 'React.js', glyph: 'Rc' }
+          { name: 'React.js', glyph: 'Rc', learning: true }
         ]
       },
       {
@@ -290,13 +300,7 @@
     timeline: [
       {
         kind: 'internship',
-        role: 'Web Development Intern',
-        org: 'Aarsh AI Technology',
-        period: 'June – July 2026',
-        summary: 'Worked on web development tasks, applied HTML and CSS to create structured and responsive web interfaces, and strengthened programming and problem-solving skills.'
-      },
-      {
-        kind: 'internship',
+        verified: false,
         role: 'Web Development Intern',
         org: 'Codec Technology',
         period: '[FILL: dates]',
@@ -304,6 +308,7 @@
       },
       {
         kind: 'education',
+        verified: true,
         current: true,
         role: 'B.Tech in Computer Science & Engineering',
         org: 'Gateway Institute of Engineering and Technology, Sonipat',
@@ -978,6 +983,7 @@
 
   function renderMissions() {
     const grid = $('#missionsGrid');
+    grid.innerHTML = '';
     PROFILE.projects.forEach((proj, idx) => {
       const card = document.createElement('article');
       card.className = 'mission-card glass reveal' +
@@ -1085,10 +1091,10 @@
       }
 
       inner.append(top, art, body, pills, actionRow);
-      if (proj.hostedOnRender && proj.liveUrl && proj.liveUrl.includes('onrender.com')) {
+      if (proj.hostedOnRender && !isPlaceholder(proj.liveUrl)) {
         const rn = document.createElement('div');
         rn.className = 'render-note-inline';
-        rn.textContent = 'Free-tier hosting: first load may take up to a minute.';
+        rn.textContent = 'First load may take up to a minute.';
         inner.appendChild(rn);
       }
       card.appendChild(inner);
@@ -1233,6 +1239,7 @@
 
     const usageMap = computeSkillUsageMap();
     const grid = $('#arsenalGrid');
+    grid.innerHTML = '';
     const allItemsFlat = [];
     let globalIdx = 0;
 
@@ -1276,6 +1283,12 @@
         name.className = 'skill-name';
         name.textContent = sk.name;
         info.appendChild(name);
+        if (sk.learning && (!usedIn || usedIn.length === 0)) {
+          const sub = document.createElement('span');
+          sub.className = 'skill-subtag';
+          sub.textContent = 'Learning';
+          info.appendChild(sub);
+        }
 
         badge.append(glyph, info);
         itemsGrid.appendChild(badge);
@@ -1308,6 +1321,7 @@
   function renderJourney() {
     const list = $('#timelineList');
     PROFILE.timeline.forEach((item) => {
+      if (item.verified === false || isPlaceholder(item.period)) return;
       const li = document.createElement('li');
       li.className = 'timeline-item';
 
@@ -1344,7 +1358,10 @@
 
       const summary = document.createElement('p');
       summary.className = 'timeline-summary';
-      summary.textContent = item.summary;
+      const cgpaNote = item.kind === 'education' && PROFILE.education && !isPlaceholder(PROFILE.education.cgpa)
+        ? ` CGPA: ${PROFILE.education.cgpa}.`
+        : '';
+      summary.textContent = `${item.summary}${cgpaNote}`;
 
       if (metaRow.childNodes.length > 0) card.appendChild(metaRow);
       card.append(role, org, summary);
@@ -1459,6 +1476,7 @@
     }
 
     const wrap = $('#contactLinks');
+    wrap.innerHTML = '';
     const email = getEmail();
     const phone = getPhone();
 
@@ -3009,13 +3027,21 @@
       if (proj.status && !isPlaceholder(proj.status)) {
         meta.appendChild(buildStatusBadge(proj.status));
       }
+      if (proj.honestBadge) {
+        const hb = document.createElement('span');
+        hb.className = 'feature-pill';
+        hb.textContent = proj.honestBadge;
+        meta.appendChild(hb);
+      }
 
       $('#modalTitle').textContent = proj.title;
 
       const renderNote = $('#modalRenderNote');
       if (proj.hostedOnRender) {
         renderNote.hidden = false;
-        renderNote.textContent = 'Free-tier hosting: first load may take up to a minute.';
+        renderNote.textContent = proj.demoModeConfirmed
+          ? 'Free-tier hosting: first load may take up to a minute. Demo mode available.'
+          : 'Free-tier hosting: first load may take up to a minute.';
       } else {
         renderNote.hidden = true;
       }
@@ -3155,6 +3181,9 @@
       };
       addActionBtn('OPEN LIVE DEPLOYMENT', proj.liveUrl);
       addActionBtn('VIEW GITHUB REPO', proj.repoUrl);
+      if (proj.video && !isPlaceholder(proj.video)) {
+        addActionBtn('Watch 90s walkthrough', proj.video);
+      }
     };
 
     const closeModal = (fromPop = false) => {
@@ -4330,6 +4359,21 @@
     });
   }
 
+  function syncSiteMetadata() {
+    if (!PROFILE.site || !PROFILE.site.url || isPlaceholder(PROFILE.site.url)) return;
+    const base = PROFILE.site.url.endsWith('/') ? PROFILE.site.url : `${PROFILE.site.url}/`;
+    const ogImg = `${base}assets/og.png`;
+    const setMeta = (sel, val) => {
+      const el = document.querySelector(sel);
+      if (el) el.setAttribute(el.tagName === 'LINK' ? 'href' : 'content', val);
+    };
+    setMeta('link[rel="canonical"]', base);
+    setMeta('meta[property="og:url"]', base);
+    setMeta('meta[property="og:image"]', ogImg);
+    setMeta('meta[name="twitter:image"]', ogImg);
+  }
+
+  syncSiteMetadata();
   initRipples();
   initPointerInteractions();
   initScrollEffects();

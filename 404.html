@@ -101,13 +101,13 @@
     </div>
     <div class="body">
       <div class="code">404</div>
-      <div class="line"><span style="color:var(--accent)">visitor@yogesh.os:~$</span> cd <span id="badPath">/unknown</span></div>
-      <div class="line muted">bash: command not found — target route does not exist in YOGESH.OS.</div>
-      <a class="btn" href="index.html">cd /home (Return to Command Center)</a>
+      <div class="line"><span style="color:var(--accent)">visitor@yogesh.os:~$</span> <span id="badCmd">command not found: /unknown</span></div>
+      <div class="line muted">target route does not exist in YOGESH.OS.</div>
+      <a class="btn" href="https://yogesh000v.github.io/My-Portfolio/">cd /home (Return to Command Center)</a>
     </div>
   </main>
   <script>
-    document.getElementById('badPath').textContent = window.location.pathname || '/unknown';
+    document.getElementById('badCmd').textContent = 'command not found: ' + (window.location.pathname || '/unknown');
   </script>
 </body>
 </html>

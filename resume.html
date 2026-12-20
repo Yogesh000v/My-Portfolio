@@ -130,10 +130,29 @@
     }
     .proj-links a:hover { text-decoration: underline; }
     .certs-list { list-style: none; padding-left: 0; display: grid; gap: 4px; }
+    .phone-reveal-btn {
+      background: transparent;
+      border: 1px dashed #d1d5db;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font: inherit;
+      color: #b91c1c;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .edu-extra {
+      margin-top: 4px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
     @media print {
-      body { background: #fff; padding: 0; }
-      .toolbar { display: none; }
+      @page { size: A4; margin: 11mm; }
+      body { background: #fff; padding: 0; font-size: 9.8pt; line-height: 1.38; }
+      .toolbar { display: none !important; }
       .sheet { box-shadow: none; padding: 0; max-width: 100%; border-radius: 0; }
+      section { margin-top: 12px; break-inside: avoid; }
+      .phone-reveal-btn:not(.is-revealed),
+      .contact-sep--phone:not(.is-revealed) { display: none !important; }
       a { color: inherit !important; text-decoration: none !important; }
     }
   </style>
@@ -153,10 +172,10 @@
       <div class="degree">B.Tech – Computer Science and Engineering</div>
       <div class="contact-row">
         <span>Charkhi Dadri, Haryana, India</span>
+        <span class="contact-sep--phone" id="phoneSep">|</span>
+        <span id="phoneSlot"><button type="button" class="phone-reveal-btn" id="revealPhoneBtn">Click to reveal phone</button></span>
         <span>|</span>
-        <a href="tel:+919050200493">+91-9050200493</a>
-        <span>|</span>
-        <a href="mailto:yogesh000v@gmail.com">yogesh000v@gmail.com</a>
+        <span id="emailSlot"><noscript>Email available in downloadable PDF</noscript></span>
         <span>|</span>
         <a href="https://www.linkedin.com/in/yogesh-kumar-280a312b4" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         <span>|</span>
@@ -179,31 +198,24 @@
         <span>Bachelor of Technology in Computer Science and Engineering</span>
         <span class="sub">Expected 2027</span>
       </div>
+      <div class="edu-extra" id="eduExtra" hidden></div>
     </section>
 
     <section>
       <h2>Technical Skills</h2>
       <ul class="skills-list">
         <li><strong>Languages:</strong> Python, C++, C#, Java, JavaScript, SQL</li>
-        <li><strong>Web &amp; Backend:</strong> HTML5, CSS3, React.js, Node.js, Express.js, FastAPI, REST APIs, EmailJS</li>
+        <li><strong>Web &amp; Backend:</strong> HTML5, CSS3, React.js (learning), Node.js, Express.js, FastAPI, .NET, REST APIs, EmailJS</li>
         <li><strong>Databases:</strong> SQLite, PostgreSQL</li>
         <li><strong>Data Analytics &amp; BI:</strong> Power BI, MS Office (Excel, Word, PowerPoint), Data Analysis</li>
-        <li><strong>Developer Tools:</strong> Git, GitHub, VS Code, Visual Studio 2022</li>
+        <li><strong>Developer Tools &amp; Hosting:</strong> Git, GitHub, VS Code, Visual Studio 2022, Render</li>
         <li><strong>CS Fundamentals:</strong> Data Structures &amp; Algorithms (DSA), Object-Oriented Programming (OOP), Problem Solving</li>
       </ul>
     </section>
 
-    <section>
+    <section id="experienceSection" hidden>
       <h2>Professional Experience</h2>
-      <div class="row">
-        <strong>Web Development Intern | Aarsh AI Technology</strong>
-        <span class="sub">June – July 2026</span>
-      </div>
-      <ul>
-        <li>Worked on web development tasks and gained practical experience in building and improving web-based applications.</li>
-        <li>Applied HTML and CSS to create structured and responsive web interfaces.</li>
-        <li>Strengthened programming, problem-solving, and development skills through practical project work.</li>
-      </ul>
+      <div id="codecExpSlot" hidden></div>
     </section>
 
     <section>
@@ -266,5 +278,88 @@
       </ul>
     </section>
   </main>
+
+  <script>
+    (() => {
+      const RESUME_CONFIG = {
+        emailParts: ['yogesh000v', 'gmail.com'],
+        phoneParts: ['+91', '9050200493'],
+        education: {
+          cgpa: '[FILL: CGPA]',
+          coursework: '[FILL: Key Coursework]'
+        },
+        codecInternship: {
+          verified: false,
+          role: 'Web Development Intern | Codec Technology',
+          period: '[FILL: Codec dates]',
+          summary: 'Hands-on internship on real-world frontend implementation.'
+        }
+      };
+
+      const isFill = (v) => typeof v === 'string' && v.trim().startsWith('[FILL');
+
+      // Build email in JS for spam protection
+      const email = RESUME_CONFIG.emailParts.join('@');
+      const emailSlot = document.getElementById('emailSlot');
+      if (emailSlot) {
+        const a = document.createElement('a');
+        a.href = `mailto:${email}`;
+        a.textContent = email;
+        emailSlot.replaceChildren(a);
+      }
+
+      // Click-to-reveal phone (builds tel: link only on tap)
+      const phone = RESUME_CONFIG.phoneParts.join('-');
+      const revealBtn = document.getElementById('revealPhoneBtn');
+      const phoneSlot = document.getElementById('phoneSlot');
+      const phoneSep = document.getElementById('phoneSep');
+      if (revealBtn && phoneSlot) {
+        revealBtn.addEventListener('click', () => {
+          const a = document.createElement('a');
+          a.href = `tel:${phone.replace(/[^+\d]/g, '')}`;
+          a.textContent = phone;
+          phoneSlot.replaceChildren(a);
+          if (phoneSep) phoneSep.classList.add('is-revealed');
+        });
+      }
+
+      // Education optional CGPA / Coursework (hidden if [FILL])
+      const eduParts = [];
+      if (!isFill(RESUME_CONFIG.education.cgpa) && RESUME_CONFIG.education.cgpa) {
+        eduParts.push(`CGPA: ${RESUME_CONFIG.education.cgpa}`);
+      }
+      if (!isFill(RESUME_CONFIG.education.coursework) && RESUME_CONFIG.education.coursework) {
+        eduParts.push(`Key Coursework: ${RESUME_CONFIG.education.coursework}`);
+      }
+      const eduExtra = document.getElementById('eduExtra');
+      if (eduExtra && eduParts.length > 0) {
+        eduExtra.hidden = false;
+        eduExtra.textContent = eduParts.join(' | ');
+      }
+
+      // Codec internship (hidden until verified and dates filled)
+      const codec = RESUME_CONFIG.codecInternship;
+      const expSection = document.getElementById('experienceSection');
+      const codecSlot = document.getElementById('codecExpSlot');
+      if (codecSlot && codec.verified && !isFill(codec.period)) {
+        if (expSection) expSection.hidden = false;
+        codecSlot.hidden = false;
+        codecSlot.style.marginTop = '4px';
+        const row = document.createElement('div');
+        row.className = 'row';
+        const title = document.createElement('strong');
+        title.textContent = codec.role;
+        const per = document.createElement('span');
+        per.className = 'sub';
+        per.textContent = codec.period;
+        row.append(title, per);
+        const ul = document.createElement('ul');
+        const li = document.createElement('li');
+        li.textContent = codec.summary;
+        ul.appendChild(li);
+        codecSlot.append(row, ul);
+      }
+    })();
+  </script>
 </body>
 </html>

@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# Replace [FILL: domain] with your live domain before deploying
-Sitemap: https://[FILL: domain]/sitemap.xml
+Sitemap: https://yogesh000v.github.io/My-Portfolio/sitemap.xml
