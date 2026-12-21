@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
-const MODEL_URL = './assets/model.glb?v=49';
+const MODEL_URL = './assets/model.glb?v=50';
 
 const BASE_CAM_ANGLE = 2.05;
 const MIN_CAM_ANGLE = 1.6;
@@ -20,11 +21,12 @@ const tmpQ2 = new THREE.Quaternion();
 
 function readThemePalette() {
   const cs = getComputedStyle(document.documentElement);
-  const bg = cs.getPropertyValue('--bg').trim() || '#04060b';
-  const bgElev = cs.getPropertyValue('--bg-elev').trim() || '#0a0f1a';
-  const accent = cs.getPropertyValue('--accent').trim() || '#ff2e4c';
-  const blue = cs.getPropertyValue('--blue').trim() || '#38bdf8';
-  return { bg, bgElev, accent, blue };
+  return {
+    bg: cs.getPropertyValue('--bg').trim() || '#070a10',
+    bgElev: cs.getPropertyValue('--bg-elev').trim() || '#0d131f',
+    accent: cs.getPropertyValue('--accent').trim() || '#5eead4',
+    blue: cs.getPropertyValue('--blue').trim() || '#c084fc'
+  };
 }
 
 function aimBone(bone, targetWorldPos, poleXWorld = null) {
@@ -39,24 +41,20 @@ function aimBone(bone, targetWorldPos, poleXWorld = null) {
   const invParentQ = tmpQ2.copy(tmpQ1).invert();
 
   if (poleXWorld) {
-    const xHint = tmpV3.copy(poleXWorld);
-    const zW = tmpV4.crossVectors(xHint, dirW).normalize();
+    const zW = tmpV4.crossVectors(tmpV3.copy(poleXWorld), dirW).normalize();
     if (zW.lengthSq() < 1e-5) zW.set(0, 0, 1);
     const xW = tmpV3.crossVectors(dirW, zW).normalize();
     tmpM1.makeBasis(xW, dirW, zW);
-    const targetWorldQ = new THREE.Quaternion().setFromRotationMatrix(tmpM1);
-    bone.quaternion.multiplyQuaternions(invParentQ, targetWorldQ);
+    bone.quaternion.multiplyQuaternions(invParentQ, new THREE.Quaternion().setFromRotationMatrix(tmpM1));
   } else {
-    const dirLocal = dirW.clone().applyQuaternion(invParentQ).normalize();
-    bone.quaternion.setFromUnitVectors(UP, dirLocal);
+    bone.quaternion.setFromUnitVectors(UP, dirW.clone().applyQuaternion(invParentQ).normalize());
   }
   bone.updateWorldMatrix(false, true);
 }
 
 function createRoundedSlab(w, h, d, radius = 0.04) {
   const r = Math.min(radius, w * 0.45, d * 0.45);
-  const hw = w * 0.5;
-  const hd = d * 0.5;
+  const hw = w * 0.5, hd = d * 0.5;
   const shape = new THREE.Shape();
   shape.moveTo(-hw + r, -hd);
   shape.lineTo(hw - r, -hd);
@@ -67,15 +65,10 @@ function createRoundedSlab(w, h, d, radius = 0.04) {
   shape.quadraticCurveTo(-hw, hd, -hw, hd - r);
   shape.lineTo(-hw, -hd + r);
   shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
-
   const bevel = Math.min(0.014, h * 0.28);
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: Math.max(0.005, h - bevel * 2),
-    bevelEnabled: true,
-    bevelThickness: bevel,
-    bevelSize: bevel,
-    bevelSegments: 4,
-    curveSegments: 10
+    bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 10
   });
   geo.rotateX(-Math.PI / 2);
   geo.center();
@@ -84,8 +77,7 @@ function createRoundedSlab(w, h, d, radius = 0.04) {
 
 function createVerticalRoundedSlab(w, h, thickness, radius = 0.08) {
   const r = Math.min(radius, w * 0.42, h * 0.42);
-  const hw = w * 0.5;
-  const hh = h * 0.5;
+  const hw = w * 0.5, hh = h * 0.5;
   const shape = new THREE.Shape();
   shape.moveTo(-hw + r, -hh);
   shape.lineTo(hw - r, -hh);
@@ -96,15 +88,10 @@ function createVerticalRoundedSlab(w, h, thickness, radius = 0.08) {
   shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
   shape.lineTo(-hw, -hh + r);
   shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
-
   const bevel = Math.min(0.014, thickness * 0.32);
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: Math.max(0.005, thickness - bevel * 2),
-    bevelEnabled: true,
-    bevelThickness: bevel,
-    bevelSize: bevel,
-    bevelSegments: 4,
-    curveSegments: 10
+    bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 10
   });
   geo.center();
   return geo;
@@ -148,16 +135,7 @@ function createCodeScreenTexture(initialTheme) {
     ctx.fillRect(0, 32, c.width, 2);
     ctx.globalAlpha = 1;
 
-    const colMap = {
-      blue: theme.blue,
-      accent: theme.accent,
-      text: '#f8fafc',
-      soft: '#cbd5e1',
-      muted: '#94a3b8',
-      warm: '#fde68a',
-      live: '#4ade80'
-    };
-
+    const colMap = { blue: theme.blue, accent: theme.accent, text: '#f8fafc', soft: '#cbd5e1', muted: '#94a3b8', warm: '#fde68a', live: '#4ade80' };
     ctx.font = '500 15px monospace';
     const progress = (tick % 140) / 140;
     const totalChars = Math.floor(progress * 260) + 25;
@@ -168,13 +146,11 @@ function createCodeScreenTexture(initialTheme) {
       let x = 22;
       ctx.fillStyle = '#475569';
       ctx.fillText(String(row + 1), 8, y);
-
       for (let s = 0; s < segs.length; s += 2) {
-        const txt = segs[s];
-        const col = colMap[segs[s + 1]] || '#f8fafc';
         if (drawn >= totalChars) break;
+        const txt = segs[s];
         const slice = txt.slice(0, Math.max(0, totalChars - drawn));
-        ctx.fillStyle = col;
+        ctx.fillStyle = colMap[segs[s + 1]] || '#f8fafc';
         ctx.fillText(slice, x + 12, y);
         x += ctx.measureText(slice).width;
         drawn += txt.length;
@@ -187,14 +163,12 @@ function createCodeScreenTexture(initialTheme) {
     }
     tex.needsUpdate = true;
   };
-
   redraw(initialTheme);
   return { tex, redraw };
 }
 
 function buildWorkstation(theme) {
   const group = new THREE.Group();
-
   const deskMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.bgElev), roughness: 0.48, metalness: 0.35 });
   const frameMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.bg).lerp(new THREE.Color('#131c31'), 0.45), roughness: 0.38, metalness: 0.72 });
   const chairMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.bgElev).lerp(new THREE.Color('#142038'), 0.35), roughness: 0.6, metalness: 0.22 });
@@ -202,7 +176,6 @@ function buildWorkstation(theme) {
   const blueGlowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(theme.blue), transparent: true, opacity: 0.52 });
   const backGlowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(theme.accent), transparent: true, opacity: 0.32 });
 
-  // Sleek Dark Navy Desk Top
   const top = new THREE.Mesh(createRoundedSlab(1.18, 0.042, 0.62, 0.04), deskMat);
   top.position.set(0, 0.72, 0.54);
   group.add(top);
@@ -211,11 +184,6 @@ function buildWorkstation(theme) {
   neonFront.position.set(0, 0.72, 0.232);
   group.add(neonFront);
 
-  const neonBack = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.008, 0.008), blueGlowMat);
-  neonBack.position.set(0, 0.72, 0.848);
-  group.add(neonBack);
-
-  // Desk Legs
   const legGeo = new THREE.CylinderGeometry(0.022, 0.020, 0.72, 16);
   [[-0.51, 0.28], [0.51, 0.28], [-0.51, 0.78], [0.51, 0.78]].forEach(([lx, lz]) => {
     const leg = new THREE.Mesh(legGeo, frameMat);
@@ -223,29 +191,24 @@ function buildWorkstation(theme) {
     group.add(leg);
   });
 
-  // Ergonomic Rounded Chair + Thin Accent Edge Trim
   const seatGeo = createRoundedSlab(0.48, 0.068, 0.45, 0.08);
   const seat = new THREE.Mesh(seatGeo, chairMat);
   seat.position.set(0, 0.47, -0.02);
   group.add(seat);
 
-  // Thin glowing accent ring around seat edge
-  const seatTrimGeo = new THREE.EdgesGeometry(seatGeo, 28);
   const seatTrimMat = new THREE.LineBasicMaterial({ color: new THREE.Color(theme.accent), transparent: true, opacity: 0.55 });
-  const seatTrim = new THREE.LineSegments(seatTrimGeo, seatTrimMat);
+  const seatTrim = new THREE.LineSegments(new THREE.EdgesGeometry(seatGeo, 28), seatTrimMat);
   seatTrim.position.copy(seat.position);
   group.add(seatTrim);
 
-  // Rounded upright backrest tilted cleanly behind spine + spine bar
   const backGeo = createVerticalRoundedSlab(0.42, 0.48, 0.052, 0.09);
   const back = new THREE.Mesh(backGeo, chairMat);
   back.position.set(0, 0.79, -0.23);
   back.rotation.x = -0.10;
   group.add(back);
 
-  const backTrimGeo = new THREE.EdgesGeometry(backGeo, 28);
   const backTrimMat = new THREE.LineBasicMaterial({ color: new THREE.Color(theme.accent), transparent: true, opacity: 0.55 });
-  const backTrim = new THREE.LineSegments(backTrimGeo, backTrimMat);
+  const backTrim = new THREE.LineSegments(new THREE.EdgesGeometry(backGeo, 28), backTrimMat);
   backTrim.position.copy(back.position);
   backTrim.rotation.copy(back.rotation);
   group.add(backTrim);
@@ -255,7 +218,6 @@ function buildWorkstation(theme) {
   spineBar.rotation.x = 0.25;
   group.add(spineBar);
 
-  // Smooth rounded armrests
   const armGeo = createRoundedSlab(0.055, 0.032, 0.28, 0.02);
   [-0.25, 0.25].forEach((ax) => {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.17, 12), frameMat);
@@ -266,7 +228,6 @@ function buildWorkstation(theme) {
     group.add(pad);
   });
 
-  // Chair stem + 5-star smooth base
   const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.42, 16), frameMat);
   stem.position.set(0, 0.24, -0.04);
   group.add(stem);
@@ -287,7 +248,6 @@ function buildWorkstation(theme) {
     group.add(wheel);
   }
 
-  // Monitor Group (bezel, screen, and backGlow share exact -0.06 tilt so nothing intersects!)
   const monStand = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.042), frameMat);
   monStand.position.set(0, 0.84, 0.72);
   group.add(monStand);
@@ -301,23 +261,18 @@ function buildWorkstation(theme) {
   monitorGroup.rotation.x = -0.06;
   group.add(monitorGroup);
 
-  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.43, 0.03), frameMat);
-  monitorGroup.add(bezel);
+  monitorGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.43, 0.03), frameMat));
 
-  // Coplanar backGlow strictly behind bezel (same -0.06 rotation via parent!)
   const backGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.71, 0.37), backGlowMat);
   backGlow.position.set(0, 0, 0.021);
   monitorGroup.add(backGlow);
 
-  // Screen plane facing -Z (toward character and camera at camAngle ~2.05!)
   const screenObj = createCodeScreenTexture(theme);
-  const screenMat = new THREE.MeshBasicMaterial({ map: screenObj.tex });
-  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.71, 0.39), screenMat);
+  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.71, 0.39), new THREE.MeshBasicMaterial({ map: screenObj.tex }));
   screenMesh.position.set(0, 0, -0.018);
   screenMesh.rotation.y = Math.PI;
   monitorGroup.add(screenMesh);
 
-  // Mechanical Keyboard + Theme-Synced Underglow
   const kbBase = new THREE.Mesh(createRoundedSlab(0.38, 0.02, 0.14, 0.015), frameMat);
   kbBase.position.set(0, 0.75, 0.37);
   kbBase.rotation.x = 0.07;
@@ -352,102 +307,22 @@ function buildWorkstation(theme) {
   return { group, keys, screenObj, updateTheme };
 }
 
-function initGlbAvatar() {
-  const wrap = document.getElementById('charVisual');
-  const canvas = document.getElementById('glbAvatarCanvas');
-  const fallback = document.getElementById('charFallbackImg');
-  const statusEl = document.getElementById('glbStatus');
-  if (!wrap || !canvas) return;
-
+function initDualGlbScenes() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  } catch (_) {
-    return;
-  }
+  const heroWrap = document.getElementById('heroAvatarWrap');
+  const heroCanvas = document.getElementById('heroGlbCanvas');
+  const heroStatus = document.getElementById('heroGlbStatus');
 
-  const getDpr = () => {
-    const lite = document.documentElement.getAttribute('data-perf') === 'lite';
-    return Math.min(window.devicePixelRatio || 1, lite ? 1 : 2);
-  };
-  renderer.setPixelRatio(getDpr());
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  const deskWrap = document.getElementById('charVisual');
+  const deskCanvas = document.getElementById('glbAvatarCanvas');
+  const deskStatus = document.getElementById('glbStatus');
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
-  camera.position.set(
-    Math.sin(BASE_CAM_ANGLE) * CAM_DIST,
-    1.28,
-    Math.cos(BASE_CAM_ANGLE) * CAM_DIST + 0.15
-  );
-  camera.lookAt(LOOK_AT);
+  if (!heroCanvas && !deskCanvas) return;
 
   let theme = readThemePalette();
-
-  // Softer Studio Lighting synced to CSS theme
-  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x090b12, 0.92));
-
-  const keyLight = new THREE.DirectionalLight(0xfff4e6, 1.75);
-  keyLight.position.set(2.4, 3.1, -1.6);
-  scene.add(keyLight);
-
-  const blueRim = new THREE.DirectionalLight(new THREE.Color(theme.blue), 1.65);
-  blueRim.position.set(-2.5, 2.2, 1.8);
-  scene.add(blueRim);
-
-  const accentRim = new THREE.DirectionalLight(new THREE.Color(theme.accent), 1.6);
-  accentRim.position.set(2.6, 1.8, 1.6);
-  scene.add(accentRim);
-
-  const monitorLight = new THREE.PointLight(new THREE.Color(theme.accent), 0.9, 3.2);
-  monitorLight.position.set(0, 1.08, 0.56);
-  scene.add(monitorLight);
-
-  const ws = buildWorkstation(theme);
-  scene.add(ws.group);
-
-  const resize = () => {
-    const r = wrap.getBoundingClientRect();
-    const w = Math.max(1, r.width);
-    const h = Math.max(1, r.height);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setPixelRatio(getDpr());
-    renderer.setSize(w, h, false);
-  };
-  resize();
-  window.addEventListener('resize', resize, { passive: true });
-
-  new MutationObserver(() => {
-    theme = readThemePalette();
-    accentRim.color.set(theme.accent);
-    monitorLight.color.set(theme.accent);
-    blueRim.color.set(theme.blue);
-    ws.updateTheme(theme);
-    ws.screenObj.redraw(theme);
-    renderer.setPixelRatio(getDpr());
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-perf'] });
-
-  let modelRoot = null;
-  let glbReady = false;
-  const bones = {};
-  let inView = true;
-
   const targetLook = { x: 0, y: 0 };
   const curLook = { x: 0, y: 0 };
-  let targetAngle = BASE_CAM_ANGLE;
-  let curAngle = BASE_CAM_ANGLE;
-  let curDist = CAM_DIST;
-  let curScroll = 1;
-  let dragging = false;
-  let dragStartX = 0;
-  let dragStartY = 0;
-  let dragLocked = false;
-  let dragBaseAngle = BASE_CAM_ANGLE;
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
@@ -455,195 +330,319 @@ function initGlbAvatar() {
     targetLook.y = Math.max(-1, Math.min(1, (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1));
   }, { passive: true });
 
-  canvas.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    dragLocked = e.pointerType !== 'touch';
-    dragStartX = e.clientX;
-    dragStartY = e.clientY;
-    dragBaseAngle = targetAngle;
-    if (dragLocked) canvas.setPointerCapture?.(e.pointerId);
-  }, { passive: true });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - dragStartX;
-    const dy = e.clientY - dragStartY;
-    if (!dragLocked) {
-      if (Math.hypot(dx, dy) < 6) return;
-      if (Math.abs(dy) >= Math.abs(dx)) { dragging = false; return; }
-      dragLocked = true;
-    }
-    const next = dragBaseAngle + dx * 0.006;
-    targetAngle = Math.max(MIN_CAM_ANGLE, Math.min(MAX_CAM_ANGLE, next));
-  }, { passive: true });
-  const endDrag = () => { dragging = false; dragLocked = false; };
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
+  // Scene 1: Hero Centered Portrait Bust
+  let heroObj = null;
+  if (heroWrap && heroCanvas) {
+    try {
+      const renderer = new THREE.WebGLRenderer({ canvas: heroCanvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
 
-  const computeScrollProgress = () => {
-    const r = wrap.getBoundingClientRect();
-    const vh = window.innerHeight || 1;
-    const span = Math.max(1, vh * 0.5 + r.height * 0.5);
-    return Math.max(0, Math.min(1, (vh - r.top) / span));
-  };
-  curScroll = computeScrollProgress();
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
+      camera.position.set(0, 1.48, 1.38);
+      camera.lookAt(0, 1.40, 0);
 
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((ents) => { inView = ents[0].isIntersecting; }, { rootMargin: '120px 0px' }).observe(wrap);
+      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x090b12, 1.0));
+      const key = new THREE.DirectionalLight(0xfff4e6, 1.9);
+      key.position.set(1.5, 2.5, 2.4);
+      scene.add(key);
+
+      const leftRim = new THREE.DirectionalLight(new THREE.Color(theme.accent), 1.8);
+      leftRim.position.set(-2.2, 2.0, -1.2);
+      scene.add(leftRim);
+
+      const rightRim = new THREE.DirectionalLight(new THREE.Color(theme.blue), 1.8);
+      rightRim.position.set(2.2, 1.8, -1.0);
+      scene.add(rightRim);
+
+      const resize = () => {
+        const r = heroWrap.getBoundingClientRect();
+        camera.aspect = Math.max(1, r.width) / Math.max(1, r.height);
+        camera.updateProjectionMatrix();
+        renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false);
+      };
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+
+      let inView = true;
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((ents) => { inView = ents[0].isIntersecting; }, { rootMargin: '120px 0px' }).observe(heroWrap);
+      }
+
+      heroObj = { renderer, scene, camera, leftRim, rightRim, inView: () => inView, root: null, mixer: null, bones: {} };
+    } catch (_) {}
   }
 
+  // Scene 2: Workstation Seated Typing Scene
+  let deskObj = null;
+  if (deskWrap && deskCanvas) {
+    try {
+      const renderer = new THREE.WebGLRenderer({ canvas: deskCanvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
+      camera.position.set(Math.sin(BASE_CAM_ANGLE) * CAM_DIST, 1.28, Math.cos(BASE_CAM_ANGLE) * CAM_DIST + 0.15);
+      camera.lookAt(LOOK_AT);
+
+      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x090b12, 0.92));
+      const key = new THREE.DirectionalLight(0xfff4e6, 1.75);
+      key.position.set(2.4, 3.1, -1.6);
+      scene.add(key);
+
+      const blueRim = new THREE.DirectionalLight(new THREE.Color(theme.blue), 1.65);
+      blueRim.position.set(-2.5, 2.2, 1.8);
+      scene.add(blueRim);
+
+      const accentRim = new THREE.DirectionalLight(new THREE.Color(theme.accent), 1.6);
+      accentRim.position.set(2.6, 1.8, 1.6);
+      scene.add(accentRim);
+
+      const monitorLight = new THREE.PointLight(new THREE.Color(theme.accent), 0.9, 3.2);
+      monitorLight.position.set(0, 1.08, 0.56);
+      scene.add(monitorLight);
+
+      const ws = buildWorkstation(theme);
+      scene.add(ws.group);
+
+      const resize = () => {
+        const r = deskWrap.getBoundingClientRect();
+        camera.aspect = Math.max(1, r.width) / Math.max(1, r.height);
+        camera.updateProjectionMatrix();
+        renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false);
+      };
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+
+      let inView = true;
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((ents) => { inView = ents[0].isIntersecting; }, { rootMargin: '120px 0px' }).observe(deskWrap);
+      }
+
+      let targetAngle = BASE_CAM_ANGLE, curAngle = BASE_CAM_ANGLE, curDist = CAM_DIST, curScroll = 1;
+      let dragging = false, dragLocked = false, dragStartX = 0, dragStartY = 0, dragBase = BASE_CAM_ANGLE;
+
+      deskCanvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        dragLocked = e.pointerType !== 'touch';
+        dragStartX = e.clientX; dragStartY = e.clientY;
+        dragBase = targetAngle;
+        if (dragLocked) deskCanvas.setPointerCapture?.(e.pointerId);
+      }, { passive: true });
+      deskCanvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
+        if (!dragLocked) {
+          if (Math.hypot(dx, dy) < 6) return;
+          if (Math.abs(dy) >= Math.abs(dx)) { dragging = false; return; }
+          dragLocked = true;
+        }
+        targetAngle = Math.max(MIN_CAM_ANGLE, Math.min(MAX_CAM_ANGLE, dragBase + dx * 0.006));
+      }, { passive: true });
+      const endDrag = () => { dragging = false; dragLocked = false; };
+      deskCanvas.addEventListener('pointerup', endDrag);
+      deskCanvas.addEventListener('pointercancel', endDrag);
+
+      const getScrollProg = () => {
+        const r = deskWrap.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        return Math.max(0, Math.min(1, (vh - r.top) / Math.max(1, vh * 0.5 + r.height * 0.5)));
+      };
+      curScroll = getScrollProg();
+
+      deskObj = {
+        renderer, scene, camera, ws, blueRim, accentRim, monitorLight,
+        inView: () => inView, root: null, bones: {}, glbReady: false,
+        getScrollProg,
+        state: { targetAngle, curAngle, curDist, curScroll, dragging: () => dragging }
+      };
+    } catch (_) {}
+  }
+
+  // Sync theme changes dynamically to BOTH 3D scenes
+  new MutationObserver(() => {
+    theme = readThemePalette();
+    if (heroObj) {
+      heroObj.leftRim.color.set(theme.accent);
+      heroObj.rightRim.color.set(theme.blue);
+    }
+    if (deskObj) {
+      deskObj.accentRim.color.set(theme.accent);
+      deskObj.monitorLight.color.set(theme.accent);
+      deskObj.blueRim.color.set(theme.blue);
+      deskObj.ws.updateTheme(theme);
+      deskObj.ws.screenObj.redraw(theme);
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent'] });
+
+  // Single GLB Download shared cleanly across both scenes!
   const loader = new GLTFLoader();
   loader.load(
     MODEL_URL,
     (gltf) => {
-      modelRoot = gltf.scene;
-      modelRoot.traverse((obj) => {
-        if (obj.isMesh) obj.frustumCulled = false;
-        if (obj.isBone) bones[obj.name] = obj;
-      });
-
-      const box = new THREE.Box3().setFromObject(modelRoot);
-      const size = box.getSize(new THREE.Vector3());
-      const scale = 1.66 / Math.max(0.01, size.y);
-      modelRoot.scale.setScalar(scale);
-      scene.add(modelRoot);
-
-      if (bones.Hips) {
-        bones.Hips.position.set(0, 0.56, -0.02);
-        bones.Hips.rotation.set(0.04, 0, 0);
+      if (heroObj) {
+        const heroModel = gltf.scene;
+        const box = new THREE.Box3().setFromObject(heroModel);
+        const size = box.getSize(new THREE.Vector3());
+        const scale = 1.66 / Math.max(0.01, size.y);
+        heroModel.scale.setScalar(scale);
+        heroModel.traverse((o) => {
+          if (o.isMesh) o.frustumCulled = false;
+          if (o.isBone) heroObj.bones[o.name] = o;
+        });
+        heroObj.scene.add(heroModel);
+        heroObj.root = heroModel;
+        if (gltf.animations && gltf.animations.length) {
+          heroObj.mixer = new THREE.AnimationMixer(heroModel);
+          heroObj.mixer.clipAction(gltf.animations[0]).play();
+        }
+        heroWrap.classList.add('is-glb-ready');
+        if (heroStatus) heroStatus.hidden = true;
       }
-      if (bones.Spine) bones.Spine.rotation.set(0.07, 0, 0);
-      if (bones.Spine1) bones.Spine1.rotation.set(0.06, 0, 0);
-      if (bones.Spine2) bones.Spine2.rotation.set(0.05, 0, 0);
 
-      const legPole = new THREE.Vector3(-1, 0, 0);
-      aimBone(bones.LeftUpLeg, new THREE.Vector3(0.11, 0.52, 0.34), legPole);
-      aimBone(bones.LeftLeg, new THREE.Vector3(0.11, 0.08, 0.36), legPole);
-      aimBone(bones.RightUpLeg, new THREE.Vector3(-0.11, 0.52, 0.34), legPole);
-      aimBone(bones.RightLeg, new THREE.Vector3(-0.11, 0.08, 0.36), legPole);
+      if (deskObj) {
+        const deskModel = SkeletonUtils.clone(gltf.scene);
+        const box = new THREE.Box3().setFromObject(deskModel);
+        const size = box.getSize(new THREE.Vector3());
+        const scale = 1.66 / Math.max(0.01, size.y);
+        deskModel.scale.setScalar(scale);
+        deskModel.traverse((o) => {
+          if (o.isMesh) o.frustumCulled = false;
+          if (o.isBone) deskObj.bones[o.name] = o;
+        });
+        deskObj.scene.add(deskModel);
+        deskObj.root = deskModel;
 
-      glbReady = true;
-      wrap.classList.add('is-glb-ready');
-      canvas.style.transition = 'none';
-      if (fallback) fallback.remove();
-      if (statusEl) statusEl.hidden = true;
+        const b = deskObj.bones;
+        if (b.Hips) { b.Hips.position.set(0, 0.56, -0.02); b.Hips.rotation.set(0.04, 0, 0); }
+        if (b.Spine) b.Spine.rotation.set(0.07, 0, 0);
+        if (b.Spine1) b.Spine1.rotation.set(0.06, 0, 0);
+        if (b.Spine2) b.Spine2.rotation.set(0.05, 0, 0);
+
+        const legPole = new THREE.Vector3(-1, 0, 0);
+        aimBone(b.LeftUpLeg, new THREE.Vector3(0.11, 0.52, 0.34), legPole);
+        aimBone(b.LeftLeg, new THREE.Vector3(0.11, 0.08, 0.36), legPole);
+        aimBone(b.RightUpLeg, new THREE.Vector3(-0.11, 0.52, 0.34), legPole);
+        aimBone(b.RightLeg, new THREE.Vector3(-0.11, 0.08, 0.36), legPole);
+
+        deskObj.glbReady = true;
+        deskWrap.classList.add('is-glb-ready');
+        if (deskStatus) deskStatus.hidden = true;
+      }
     },
     (xhr) => {
-      if (statusEl && xhr.total) {
-        statusEl.textContent = `LOADING 3D WORKSPACE · ${Math.min(99, Math.round((xhr.loaded / xhr.total) * 100))}%`;
+      if (xhr.total) {
+        const pct = Math.min(99, Math.round((xhr.loaded / xhr.total) * 100));
+        if (heroStatus) heroStatus.textContent = `LOADING 3D · ${pct}%`;
+        if (deskStatus) deskStatus.textContent = `LOADING 3D · ${pct}%`;
       }
     },
     () => {
-      if (statusEl) statusEl.hidden = true;
+      if (heroStatus) heroStatus.hidden = true;
+      if (deskStatus) deskStatus.hidden = true;
     }
   );
 
   const worldRight = new THREE.Vector3(1, 0, 0);
-  const elbowL = new THREE.Vector3();
-  const wristL = new THREE.Vector3();
-  const elbowR = new THREE.Vector3();
-  const wristR = new THREE.Vector3();
-
-  let frameCounter = 0;
+  const elbowL = new THREE.Vector3(), wristL = new THREE.Vector3();
+  const elbowR = new THREE.Vector3(), wristR = new THREE.Vector3();
   const clock = new THREE.Clock();
+  let frameCounter = 0;
 
   const animate = () => {
     requestAnimationFrame(animate);
-    if (document.hidden || !inView) return;
+    if (document.hidden) return;
 
+    const dt = Math.min(0.05, clock.getDelta());
     const elapsed = clock.getElapsedTime();
     frameCounter++;
-
-    if (frameCounter % 3 === 0) {
-      ws.screenObj.redraw(theme);
-    }
-
-    ws.keys.forEach((k, idx) => {
-      const wave = Math.sin(elapsed * 14 + idx * 1.9);
-      k.position.y = k.userData.baseY - (wave > 0.88 ? 0.006 : 0);
-    });
 
     curLook.x += (targetLook.x - curLook.x) * 0.08;
     curLook.y += (targetLook.y - curLook.y) * 0.08;
 
-    const targetScroll = computeScrollProgress();
-    curScroll += (targetScroll - curScroll) * 0.1;
-    const scrollEased = 1 - Math.pow(1 - curScroll, 3);
-    const scrollInv = 1 - scrollEased;
-
-    if (!dragging) {
-      const hoverAngle = Math.max(MIN_CAM_ANGLE, Math.min(MAX_CAM_ANGLE, BASE_CAM_ANGLE + curLook.x * 0.45));
-      targetAngle = hoverAngle;
+    if (heroObj && heroObj.inView()) {
+      if (heroObj.mixer) heroObj.mixer.update(dt);
+      const b = heroObj.bones;
+      if (heroObj.root) heroObj.root.rotation.y = curLook.x * 0.14;
+      if (b.Neck) {
+        b.Neck.rotation.y = curLook.x * 0.18;
+        b.Neck.rotation.x = curLook.y * 0.08;
+      }
+      if (b.Head) {
+        b.Head.rotation.y = curLook.x * 0.36;
+        b.Head.rotation.x = curLook.y * 0.16;
+      }
+      heroObj.renderer.render(heroObj.scene, heroObj.camera);
     }
 
-    const desiredAngle = targetAngle + scrollInv * 0.45;
-    const desiredDist = CAM_DIST + scrollInv * 0.8;
-
-    curAngle += (desiredAngle - curAngle) * 0.1;
-    curDist += (desiredDist - curDist) * 0.1;
-
-    if (glbReady) {
-      canvas.style.opacity = (0.18 + scrollEased * 0.82).toFixed(3);
-    }
-
-    camera.position.set(
-      Math.sin(curAngle) * curDist,
-      1.26 + curLook.y * -0.06,
-      Math.cos(curAngle) * curDist + 0.15
-    );
-    camera.lookAt(LOOK_AT);
-
-    if (modelRoot) {
-      if (bones.Spine2) {
-        bones.Spine2.rotation.x = 0.06 + Math.sin(elapsed * 2.1) * 0.022;
-      }
-
-      const tapL = Math.max(0, Math.sin(elapsed * 13.5)) * 0.022;
-      const tapR = Math.max(0, Math.sin(elapsed * 13.5 + Math.PI)) * 0.022;
-      const driftL = Math.sin(elapsed * 3.1) * 0.032;
-      const driftR = Math.cos(elapsed * 2.8) * 0.032;
-
-      elbowL.set(0.24, 0.84, 0.12);
-      wristL.set(0.095 + driftL, 0.795 + tapL, 0.31);
-      aimBone(bones.LeftArm, elbowL);
-      aimBone(bones.LeftForeArm, wristL, worldRight);
-      if (bones.LeftHand) {
-        aimBone(bones.LeftHand, new THREE.Vector3(0.085 + driftL, 0.77 + tapL * 0.5, 0.41), worldRight);
-      }
-
-      elbowR.set(-0.24, 0.84, 0.12);
-      wristR.set(-0.095 + driftR, 0.795 + tapR, 0.31);
-      aimBone(bones.RightArm, elbowR);
-      aimBone(bones.RightForeArm, wristR, worldRight);
-      if (bones.RightHand) {
-        aimBone(bones.RightHand, new THREE.Vector3(-0.085 + driftR, 0.77 + tapR * 0.5, 0.41), worldRight);
-      }
-
-      ['Index', 'Middle', 'Ring'].forEach((fName, fi) => {
-        const l1 = bones[`LeftHand${fName}1`];
-        const l2 = bones[`LeftHand${fName}2`];
-        const r1 = bones[`RightHand${fName}1`];
-        const r2 = bones[`RightHand${fName}2`];
-        const tapF_L = 0.42 + Math.sin(elapsed * 15 + fi * 1.4) * 0.24;
-        const tapF_R = 0.42 + Math.cos(elapsed * 15 + fi * 1.6) * 0.24;
-        if (l1) l1.rotation.x = tapF_L;
-        if (l2) l2.rotation.x = 0.45;
-        if (r1) r1.rotation.x = tapF_R;
-        if (r2) r2.rotation.x = 0.45;
+    if (deskObj && deskObj.inView()) {
+      const st = deskObj.state;
+      if (frameCounter % 3 === 0) deskObj.ws.screenObj.redraw(theme);
+      deskObj.ws.keys.forEach((k, idx) => {
+        k.position.y = k.userData.baseY - (Math.sin(elapsed * 14 + idx * 1.9) > 0.88 ? 0.006 : 0);
       });
 
-      if (bones.Neck) {
-        bones.Neck.rotation.y = curLook.x * 0.2;
-        bones.Neck.rotation.x = 0.14 + curLook.y * 0.06;
-      }
-      if (bones.Head) {
-        bones.Head.rotation.y = curLook.x * 0.5 + Math.sin(elapsed * 1.2) * 0.03;
-        bones.Head.rotation.x = 0.06 + curLook.y * 0.12;
-      }
-    }
+      const tScroll = deskObj.getScrollProg();
+      st.curScroll += (tScroll - st.curScroll) * 0.1;
+      const eased = 1 - Math.pow(1 - st.curScroll, 3);
+      const inv = 1 - eased;
 
-    renderer.render(scene, camera);
+      if (!st.dragging()) {
+        st.targetAngle = Math.max(MIN_CAM_ANGLE, Math.min(MAX_CAM_ANGLE, BASE_CAM_ANGLE + curLook.x * 0.45));
+      }
+      st.curAngle += (st.targetAngle + inv * 0.45 - st.curAngle) * 0.1;
+      st.curDist += (CAM_DIST + inv * 0.8 - st.curDist) * 0.1;
+      if (deskObj.glbReady) deskCanvas.style.opacity = (0.18 + eased * 0.82).toFixed(3);
+
+      deskObj.camera.position.set(
+        Math.sin(st.curAngle) * st.curDist,
+        1.26 + curLook.y * -0.06,
+        Math.cos(st.curAngle) * st.curDist + 0.15
+      );
+      deskObj.camera.lookAt(LOOK_AT);
+
+      const b = deskObj.bones;
+      if (deskObj.root) {
+        if (b.Spine2) b.Spine2.rotation.x = 0.06 + Math.sin(elapsed * 2.1) * 0.022;
+        const tapL = Math.max(0, Math.sin(elapsed * 13.5)) * 0.022;
+        const tapR = Math.max(0, Math.sin(elapsed * 13.5 + Math.PI)) * 0.022;
+        const driftL = Math.sin(elapsed * 3.1) * 0.032;
+        const driftR = Math.cos(elapsed * 2.8) * 0.032;
+
+        elbowL.set(0.24, 0.84, 0.12);
+        wristL.set(0.095 + driftL, 0.795 + tapL, 0.31);
+        aimBone(b.LeftArm, elbowL);
+        aimBone(b.LeftForeArm, wristL, worldRight);
+        if (b.LeftHand) aimBone(b.LeftHand, new THREE.Vector3(0.085 + driftL, 0.77 + tapL * 0.5, 0.41), worldRight);
+
+        elbowR.set(-0.24, 0.84, 0.12);
+        wristR.set(-0.095 + driftR, 0.795 + tapR, 0.31);
+        aimBone(b.RightArm, elbowR);
+        aimBone(b.RightForeArm, wristR, worldRight);
+        if (b.RightHand) aimBone(b.RightHand, new THREE.Vector3(-0.085 + driftR, 0.77 + tapR * 0.5, 0.41), worldRight);
+
+        ['Index', 'Middle', 'Ring'].forEach((fn, fi) => {
+          const tL = 0.42 + Math.sin(elapsed * 15 + fi * 1.4) * 0.24;
+          const tR = 0.42 + Math.cos(elapsed * 15 + fi * 1.6) * 0.24;
+          if (b[`LeftHand${fn}1`]) b[`LeftHand${fn}1`].rotation.x = tL;
+          if (b[`LeftHand${fn}2`]) b[`LeftHand${fn}2`].rotation.x = 0.45;
+          if (b[`RightHand${fn}1`]) b[`RightHand${fn}1`].rotation.x = tR;
+          if (b[`RightHand${fn}2`]) b[`RightHand${fn}2`].rotation.x = 0.45;
+        });
+
+        if (b.Neck) { b.Neck.rotation.y = curLook.x * 0.2; b.Neck.rotation.x = 0.14 + curLook.y * 0.06; }
+        if (b.Head) { b.Head.rotation.y = curLook.x * 0.5 + Math.sin(elapsed * 1.2) * 0.03; b.Head.rotation.x = 0.06 + curLook.y * 0.12; }
+      }
+      deskObj.renderer.render(deskObj.scene, deskObj.camera);
+    }
   };
   animate();
 }
 
-initGlbAvatar();
+initDualGlbScenes();
