@@ -7,7 +7,7 @@
   const PROFILE = {
     site: { url: 'https://yogesh000v.github.io/My-Portfolio/' },
     name: 'YOGESH KUMAR',
-    roles: ['DEVELOPER', 'AI BUILDER', 'CSE \'27', 'DESIGNER'],
+    roles: ['DEVELOPER', 'ENGINEER'],
     availability: 'OPEN TO WORK · HARYANA, INDIA',
     tldr: {
       lookingFor: 'Entry-Level Full-Stack Developer',
@@ -19,7 +19,7 @@
       githubDisplay: 'github.com/yogesh000v',
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=50',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=51',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -153,13 +153,13 @@
   const safeGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
 
-  let currentAccent = safeGet('yk-accent') || 'cyan';
+  let currentAccent = safeGet('yk-theme-v2') || 'cyan';
   if (!ACCENTS[currentAccent]) currentAccent = 'cyan';
   const setAccent = (key, announce = false) => {
     if (!ACCENTS[key]) return;
     currentAccent = key;
     document.documentElement.setAttribute('data-accent', key);
-    safeSet('yk-accent', key);
+    safeSet('yk-theme-v2', key);
     $$('[data-accent-btn]').forEach((b) => b.classList.toggle('is-active', b.dataset.accentBtn === key));
     if (announce) showToast(`Theme: ${key.toUpperCase()}`);
   };
@@ -262,16 +262,21 @@
 
   /* Hero Role Swap + TL;DR */
   const initHeroAndAbout = () => {
+    const stack = $('#heroRoleStack');
     const ghost = $('#roleGhost');
     const main = $('#typingRole');
-    if (ghost && main && !prefersReducedMotion) {
+    if (stack && ghost && main && !prefersReducedMotion) {
       let idx = 0;
       setInterval(() => {
         if (document.hidden) return;
-        idx = (idx + 1) % PROFILE.roles.length;
-        ghost.textContent = PROFILE.roles[idx];
-        main.textContent = PROFILE.roles[(idx + 1) % PROFILE.roles.length];
-      }, 2400);
+        stack.classList.add('is-swapping');
+        setTimeout(() => {
+          idx = (idx + 1) % PROFILE.roles.length;
+          ghost.textContent = PROFILE.roles[idx];
+          main.textContent = PROFILE.roles[(idx + 1) % PROFILE.roles.length];
+          stack.classList.remove('is-swapping');
+        }, 280);
+      }, 2600);
     }
 
     const tldr = $('#tldrBar');
