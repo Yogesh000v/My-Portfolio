@@ -9,7 +9,7 @@
       url: 'https://yogesh000v.github.io/My-Portfolio/'
     },
     education: {
-      cgpa: '[FILL: CGPA]'
+      cgpa: '6.74 / 10'
     },
     name: 'YOGESH KUMAR',
     monogram: 'YK',
@@ -318,6 +318,17 @@
       }
     ],
     certifications: [
+      {
+        title: 'Data Analytics Job Simulation',
+        issuer: 'Deloitte (Forage)',
+        code: 'Verification: 6b1fe2feec54a042802e08e',
+        fullCredential: 'Enrolment Code: 6b1fe3bdec54a042802e0329 | User Code: 6b1fe2feec54a042802e08e | Tasks: Data analysis, Forensic technology',
+        date: '21 Dec 2026',
+        preview: 'certificates/deloitte-data-analytics.png',
+        file: 'certificates/deloitte-data-analytics.pdf',
+        fileType: 'pdf',
+        downloadName: 'Yogesh_Deloitte_Data_Analytics.pdf'
+      },
       {
         title: 'Getting Started with Full Stack Java Development',
         issuer: 'Simplilearn SkillUp',
