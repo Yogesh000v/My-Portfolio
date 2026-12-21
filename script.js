@@ -51,7 +51,7 @@
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=40',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=41',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -1219,22 +1219,69 @@
   ===================================================================== */
   const buildArt = (type) => {
     const wrap = el('div', 'mission-art');
-    wrap.appendChild(el('div', 'art-grid'));
     if (type === 'agriculture') {
-      wrap.appendChild(el('div', 'art-scanline'));
-      wrap.insertAdjacentHTML('beforeend', `<svg width="160" height="90" viewBox="0 0 160 90" aria-hidden="true" style="position:relative;z-index:2"><rect x="18" y="12" width="52" height="62" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="10 5"/><path d="M44 64V34M44 46c-8-1-13-7-13-15 8 0 13 6 13 15zm0-6c8-1 13-7 13-15-8 0-13 6-13 15z" fill="none" stroke="#4ade80" stroke-width="2"/><rect x="88" y="20" width="52" height="48" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="8 4"/><circle cx="114" cy="44" r="10" fill="rgba(56,189,248,0.18)" stroke="var(--blue)" stroke-width="1.6"/></svg>`);
-      wrap.appendChild(el('span', 'art-hud-label', 'SCAN // 38 CROPS · FASTAPI · 9 LANG'));
+      wrap.innerHTML = `
+        <div class="art-scan-bar" aria-hidden="true"></div>
+        <svg viewBox="0 0 360 150" aria-hidden="true">
+          <defs>
+            <pattern id="cropGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="360" height="150" fill="url(#cropGrid)"/>
+          <g class="agri-reticle" stroke="var(--accent)" stroke-width="1.4" fill="none" opacity="0.85">
+            <rect x="30" y="22" width="84" height="104" rx="4" stroke-dasharray="4 3"/>
+            <path d="M30 36V22h14M100 22h14v14M30 112v14h14M100 126h14v-14" stroke-width="2.2"/>
+            <rect x="132" y="30" width="82" height="86" rx="4" stroke-dasharray="4 3" opacity="0.7"/>
+            <path d="M132 44V30h14M200 30h14v14M132 102v14h14M200 116h14v-14" stroke-width="2"/>
+          </g>
+          <g class="agri-sprout" fill="none" stroke="#22c55e" stroke-width="1.8" opacity="0.9">
+            <path d="M72 106V64M72 84c-14 0-20-12-16-22 10 2 18 10 16 22zM72 74c14 0 20-12 16-22-10 2-18 10-16 22z"/>
+            <path d="M173 102V64M173 80c-12 0-18-10-14-18 9 2 16 8 14 18z"/>
+          </g>
+          <g font-family="JetBrains Mono, monospace" font-size="12" fill="#a1a1aa">
+            <text x="230" y="48">CROP_SCAN</text>
+            <text x="230" y="72" fill="var(--accent)">38 CROPS</text>
+            <text x="230" y="96">FASTAPI</text>
+          </g>
+        </svg>`;
     } else if (type === 'ems') {
-      const row = el('div', 'art-otp-row');
-      ['4', '8', '2', '9'].forEach((d) => row.appendChild(el('span', 'art-otp-box', d)));
-      wrap.appendChild(row);
-      wrap.appendChild(el('span', 'art-hud-label', 'RBAC // ADMIN · HR · EMPLOYEE'));
+      wrap.innerHTML = `
+        <svg viewBox="0 0 260 126" aria-hidden="true">
+          <circle cx="88" cy="64" r="42" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+          <circle class="otp-dial-ring" cx="88" cy="64" r="34" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 8"/>
+          <path class="otp-shield" d="M88 30l24 9v18c0 16-10 29-24 35-14-6-24-19-24-35V39l24-9z" fill="rgba(var(--accent-rgb),0.14)" stroke="var(--accent)" stroke-width="1.8"/>
+          <g font-family="JetBrains Mono, monospace" font-size="12" fill="#fafafa" text-anchor="middle">
+            <rect x="142" y="24" width="22" height="28" rx="4" fill="rgba(255,255,255,0.05)" stroke="var(--accent)"/>
+            <text class="otp-digit" x="153" y="42">4</text>
+            <rect x="168" y="24" width="22" height="28" rx="4" fill="rgba(255,255,255,0.05)" stroke="var(--accent)"/>
+            <text class="otp-digit" x="179" y="42">8</text>
+            <rect x="194" y="24" width="22" height="28" rx="4" fill="rgba(255,255,255,0.05)" stroke="var(--accent)"/>
+            <text class="otp-digit" x="205" y="42">2</text>
+            <rect x="220" y="24" width="22" height="28" rx="4" fill="rgba(255,255,255,0.05)" stroke="var(--accent)"/>
+            <text class="otp-digit" x="231" y="42">9</text>
+          </g>
+          <text x="144" y="76" font-family="JetBrains Mono, monospace" font-size="12" fill="#a1a1aa">OTP + RBAC</text>
+          <text x="144" y="96" font-family="JetBrains Mono, monospace" font-size="12" fill="#fafafa">3 ROLES</text>
+        </svg>`;
     } else if (type === 'stayhub') {
-      wrap.insertAdjacentHTML('beforeend', `<svg width="120" height="86" viewBox="0 0 120 86" aria-hidden="true" style="position:relative;z-index:2"><path d="M18 44L60 12l42 32M30 38v36h60V38" fill="none" stroke="var(--blue)" stroke-width="2.2"/><rect x="50" y="50" width="20" height="24" fill="rgba(var(--accent-rgb),0.2)" stroke="var(--accent)" stroke-width="1.8"/></svg>`);
-      wrap.appendChild(el('span', 'art-hud-label', 'NODE.JS · SQL · LISTINGS'));
+      wrap.innerHTML = `
+        <svg viewBox="0 0 260 126" aria-hidden="true">
+          <path class="stayhub-draw" d="M36 62L92 22l56 40v44H36V62z" fill="rgba(var(--accent-rgb),0.12)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+          <rect class="stayhub-draw" x="80" y="74" width="24" height="32" rx="2" fill="none" stroke="#fafafa" stroke-width="1.8"/>
+          <rect class="stayhub-window" x="52" y="64" width="16" height="16" rx="2" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+          <rect class="stayhub-window stayhub-window--alt" x="116" y="64" width="16" height="16" rx="2" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="164" y="56" font-family="JetBrains Mono, monospace" font-size="12" fill="#a1a1aa">LISTINGS</text>
+          <text x="164" y="78" font-family="JetBrains Mono, monospace" font-size="12" fill="#fafafa">NODE + SQL</text>
+        </svg>`;
     } else {
-      wrap.insertAdjacentHTML('beforeend', `<svg width="140" height="76" viewBox="0 0 140 76" aria-hidden="true" style="position:relative;z-index:2"><rect x="18" y="42" width="16" height="24" fill="rgba(56,189,248,0.4)" stroke="var(--blue)"/><rect x="46" y="28" width="16" height="38" fill="rgba(var(--accent-rgb),0.4)" stroke="var(--accent)"/><rect x="74" y="18" width="16" height="48" fill="rgba(56,189,248,0.55)" stroke="var(--blue)"/><rect x="102" y="10" width="16" height="56" fill="rgba(var(--accent-rgb),0.6)" stroke="var(--accent)"/></svg>`);
-      wrap.appendChild(el('span', 'art-hud-label', 'QUEUED // POWER BI · TABLEAU · SQL'));
+      wrap.innerHTML = `
+        <div class="art-scan-bar art-scan-bar--subtle" aria-hidden="true"></div>
+        <svg viewBox="0 0 260 126" aria-hidden="true">
+          <rect class="placeholder-frame" x="26" y="24" width="208" height="78" rx="8" fill="rgba(var(--accent-rgb),0.09)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="130" y="58" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#fafafa">NEXT BUILD SLOT</text>
+          <text x="130" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#a1a1aa">POWER BI / SQL</text>
+        </svg>`;
     }
     return wrap;
   };
@@ -1245,9 +1292,9 @@
     grid.innerHTML = '';
 
     PROFILE.projects.forEach((p, idx) => {
-      const cls = p.featured ? 'mission-card mission-card--featured hud-chamfer reveal'
-        : idx < 3 ? 'mission-card mission-card--compact hud-chamfer reveal'
-          : 'mission-card mission-card--half hud-chamfer reveal';
+      const cls = p.featured ? 'mission-card mission-card--featured reveal'
+        : idx < 3 ? 'mission-card mission-card--compact reveal'
+          : 'mission-card mission-card--half reveal';
       const card = el('article', cls);
 
       card.addEventListener('pointermove', (e) => {
@@ -1418,7 +1465,7 @@
     popover.style.top = `${Math.max(12, r.top - 48)}px`;
     activePopoverBtn = btn;
   };
-  document.addEventListener('click', (e) => { if (activePopoverBtn && !e.target.closest('.skill-badge')) hidePopover(); });
+  document.addEventListener('click', (e) => { if (activePopoverBtn && !e.target.closest('.skill-orb')) hidePopover(); });
   window.addEventListener('scroll', hidePopover, { passive: true });
 
   const renderArsenal = () => {
@@ -1442,14 +1489,16 @@
         const wrap = el('div', 'arsenal-group');
         if (cat === 'All') wrap.appendChild(el('div', 'arsenal-group-title', g.category));
         const grid = el('div', 'arsenal-grid');
+        let orbCounter = 0;
         g.items.forEach((it) => {
-          const b = el('button', 'skill-badge hud-chamfer');
+          const b = el('button', 'skill-orb');
           b.type = 'button';
-          b.appendChild(el('span', 'skill-glyph', it.glyph));
-          const info = el('span', 'skill-info');
-          info.appendChild(el('span', 'skill-name', it.name));
-          if (it.learning) info.appendChild(el('span', 'skill-tag', 'LEARNING'));
-          b.appendChild(info);
+          b.style.setProperty('--orb-delay', `${-((orbCounter++ % 7) * 0.55).toFixed(2)}s`);
+          const sphere = el('span', 'orb-sphere');
+          sphere.appendChild(el('span', 'orb-glyph', it.glyph));
+          const lbl = el('span', 'orb-label', it.name);
+          b.append(sphere, lbl);
+          if (it.learning) b.appendChild(el('span', 'orb-tag', 'LEARNING'));
           b.addEventListener('click', (e) => { e.stopPropagation(); showSkillPopover(b, it.name); });
           if (isFinePointer) {
             b.addEventListener('pointerenter', () => showSkillPopover(b, it.name));
