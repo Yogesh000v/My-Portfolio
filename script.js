@@ -61,8 +61,9 @@
       github: 'https://github.com/yogesh000v',
       githubDisplay: 'github.com/yogesh000v',
       emailParts: ['yogesh000v', 'gmail.com'],
+      phoneMasked: '+91 90xxxxxxxx',
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=33',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=34',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -1522,7 +1523,24 @@
     emailRow.append(emailBtn, copyBtn);
     wrap.appendChild(emailRow);
 
-    // 2. WhatsApp (hidden until filled), GitHub, LinkedIn
+    // 2. Masked Phone (never exposes full digits)
+    if (PROFILE.links.phoneMasked && !isPlaceholder(PROFILE.links.phoneMasked)) {
+      const phoneRow = document.createElement('div');
+      phoneRow.className = 'channel-item';
+      const phoneBox = document.createElement('div');
+      phoneBox.className = 'glow-link-btn';
+      phoneBox.setAttribute('aria-label', 'Phone number masked for privacy');
+      const pLeft = document.createElement('span');
+      pLeft.textContent = 'Phone';
+      const pRight = document.createElement('span');
+      pRight.className = 'glow-link-meta';
+      pRight.textContent = PROFILE.links.phoneMasked;
+      phoneBox.append(pLeft, pRight);
+      phoneRow.appendChild(phoneBox);
+      wrap.appendChild(phoneRow);
+    }
+
+    // 3. WhatsApp (hidden until filled), GitHub, LinkedIn
     const linkEntries = [
       { label: 'WhatsApp', display: 'Message', url: PROFILE.links.whatsapp, external: true },
       { label: 'GitHub', display: PROFILE.links.githubDisplay, url: PROFILE.links.github, external: true },

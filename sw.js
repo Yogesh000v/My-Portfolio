@@ -1,11 +1,11 @@
-const CACHE_NAME = 'yogesh-os-v33';
+const CACHE_NAME = 'yogesh-os-v34';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=33',
-  './script.js?v=33',
+  './styles.css?v=34',
+  './script.js?v=34',
   './manifest.webmanifest',
-  './Yogesh_Kumar_Resume.pdf?v=33',
+  './Yogesh_Kumar_Resume.pdf?v=34',
   './404.html'
 ];
 
