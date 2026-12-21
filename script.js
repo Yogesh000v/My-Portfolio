@@ -63,7 +63,7 @@
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=37',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=38',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -1042,9 +1042,22 @@
 
       const art = document.createElement('div');
       art.className = 'mission-art';
-      art.innerHTML = buildProjectArt(proj.artType);
+      if (Array.isArray(proj.shots) && proj.shots.length > 0 && !isPlaceholder(proj.shots[0])) {
+        const bgShot = document.createElement('img');
+        bgShot.className = 'mission-shot-bg';
+        bgShot.src = proj.shots[0];
+        bgShot.alt = '';
+        bgShot.loading = 'lazy';
+        bgShot.decoding = 'async';
+        art.appendChild(bgShot);
+      }
+      const artSvgWrap = document.createElement('div');
+      artSvgWrap.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;';
+      artSvgWrap.innerHTML = buildProjectArt(proj.artType);
+      art.appendChild(artSvgWrap);
 
       const body = document.createElement('div');
+      body.className = 'mission-body';
       const title = document.createElement('h3');
       title.className = 'mission-title';
       title.textContent = proj.isPlaceholderBuild ? 'NEXT BUILD // DATA ANALYTICS' : proj.title;
@@ -4409,6 +4422,175 @@
     });
   }
 
+  function initScrollyCore() {
+    const showcase = $('#scrollyShowcase');
+    const canvas = $('#scrollyCoreCanvas');
+    const fillEl = $('#scrollyProgressFill');
+    const frameEl = $('#scrollyFrameReadout');
+    const overlays = $$('.scrolly-overlay[data-scrolly-beat]');
+    if (!showcase || !canvas || prefersReducedMotion) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let cw = 0;
+    let ch = 0;
+    let inView = true;
+    let targetProg = 0;
+    let displayProg = 0;
+
+    // 3D Fibonacci sphere points (42 vertices -> crisp wireframe + nodes)
+    const pts = Array.from({ length: 42 }, (_, i) => {
+      const k = i + 0.5;
+      const phi = Math.acos(1 - (2 * k) / 42);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * k;
+      return {
+        x: Math.cos(theta) * Math.sin(phi),
+        y: Math.sin(theta) * Math.sin(phi),
+        z: Math.cos(phi)
+      };
+    });
+
+    const resizeCore = () => {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, resolvedPerfTier === 'lite' ? 1 : 1.75);
+      cw = Math.max(1, r.width);
+      ch = Math.max(1, r.height);
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resizeCore();
+    window.addEventListener('resize', resizeCore, { passive: true });
+    perfListeners.add(resizeCore);
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        inView = entries[0].isIntersecting;
+      }, { rootMargin: '120px 0px 120px 0px', threshold: 0 });
+      obs.observe(showcase);
+    }
+
+    const updateOverlays = (p) => {
+      const ranges = [
+        [0.0, 0.34],
+        [0.32, 0.68],
+        [0.66, 1.0]
+      ];
+      overlays.forEach((el, idx) => {
+        const [start, end] = ranges[idx] || [0, 1];
+        let op = 0;
+        let ty = 0;
+        if (idx === 0 && p < start + 0.08) {
+          op = 1;
+          ty = -(p / 0.34) * 26;
+        } else if (idx === 2 && p > end - 0.08) {
+          op = 1;
+          ty = ((1 - p) / 0.34) * 26;
+        } else if (p >= start - 0.06 && p <= end + 0.06) {
+          const mid = (start + end) * 0.5;
+          const half = (end - start) * 0.5 + 0.06;
+          op = Math.max(0, 1 - Math.abs(p - mid) / half);
+          op = Math.min(1, op * 1.45);
+          ty = ((mid - p) / half) * -28;
+        }
+        el.style.opacity = op.toFixed(3);
+        el.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
+      });
+      if (fillEl) {
+        fillEl.style.transform = `scaleX(${Math.max(0.03, p).toFixed(3)})`;
+      }
+      if (frameEl) {
+        const frame = Math.min(75, Math.max(1, Math.round(p * 74) + 1));
+        frameEl.textContent = `FRAME ${String(frame).padStart(2, '0')}/75`;
+      }
+    };
+
+    registerRaf((now) => {
+      if (
+        document.hidden ||
+        !inView ||
+        document.body.classList.contains('modal-open') ||
+        document.body.classList.contains('palette-open')
+      ) return;
+
+      const rect = showcase.getBoundingClientRect();
+      const sticky = showcase.firstElementChild;
+      const stickyH = sticky ? sticky.offsetHeight : window.innerHeight * 0.75;
+      const span = Math.max(1, rect.height - stickyH - 60);
+      targetProg = Math.min(1, Math.max(0, (76 - rect.top) / span));
+      displayProg += (targetProg - displayProg) * 0.14;
+
+      updateOverlays(displayProg);
+
+      const accent = ACCENTS[currentAccentKey] || '#ef4444';
+      const radius = Math.min(cw, ch) * (0.28 + displayProg * 0.11);
+      const cx = cw * 0.5;
+      const cy = ch * 0.52;
+      const rotY = displayProg * Math.PI * 2.1 + now * 0.00028;
+      const rotX = 0.36 + displayProg * 0.75;
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+
+      ctx.clearRect(0, 0, cw, ch);
+
+      // Perspective horizon grid glow
+      ctx.save();
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = 0.12;
+      ctx.lineWidth = 1;
+      for (let r = 1; r <= 3; r++) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + radius * 0.92, radius * (0.55 + r * 0.38), radius * (0.12 + r * 0.07), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Project 3D wireframe sphere vertices
+      const proj = pts.map((v) => {
+        const x1 = v.x * cosY - v.z * sinY;
+        const z1 = v.x * sinY + v.z * cosY;
+        const y2 = v.y * cosX - z1 * sinX;
+        const z2 = v.y * sinX + z1 * cosX;
+        const depth = 2.6 / (2.6 - z2 * 0.85);
+        return { x: cx + x1 * radius * depth, y: cy + y2 * radius * depth, z: z2, depth };
+      });
+
+      // Connections
+      const maxEdge = radius * 0.78;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < proj.length; i++) {
+        for (let j = i + 1; j < proj.length; j++) {
+          const a = proj[i];
+          const b = proj[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < maxEdge) {
+            const zAlpha = Math.max(0.06, ((a.z + b.z) * 0.5 + 1) * 0.22);
+            ctx.strokeStyle = accent;
+            ctx.globalAlpha = (1 - d / maxEdge) * zAlpha;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Vertices
+      for (let i = 0; i < proj.length; i++) {
+        const p = proj[i];
+        ctx.fillStyle = p.z > 0.25 ? '#fafafa' : accent;
+        ctx.globalAlpha = Math.max(0.2, (p.z + 1) * 0.45);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.4 + p.depth * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    });
+  }
+
   function syncSiteMetadata() {
     if (!PROFILE.site || !PROFILE.site.url || isPlaceholder(PROFILE.site.url)) return;
     const base = PROFILE.site.url.endsWith('/') ? PROFILE.site.url : `${PROFILE.site.url}/`;
@@ -4440,6 +4622,7 @@
       scheduleIdle(() => {
         initClockAndTitle();
         initParticleCanvas();
+        initScrollyCore();
         initGitHubStrip();
         startFrameRateGuard();
       });
