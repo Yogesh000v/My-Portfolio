@@ -2558,6 +2558,133 @@ body.kb-open .mobile-dock {
   pointer-events: none;
 }
 
+/* Blueprint Corner-Bracket Accordion (Original Yogesh Twist) */
+.char-stage--editorial {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: center;
+}
+@media (min-width: 960px) {
+  .char-stage--editorial {
+    grid-template-columns: 0.96fr 1.04fr;
+    gap: 36px;
+    padding: 40px 44px;
+  }
+}
+.char-visual-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cap-accordion {
+  display: grid;
+  gap: 14px;
+}
+.cap-card {
+  position: relative;
+  padding: 18px 20px;
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+  background: rgba(8, 13, 24, 0.72);
+  transition: border-color 0.25s, background 0.25s;
+}
+.cap-card.is-open {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: rgba(11, 18, 34, 0.88);
+}
+.cap-corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-color: var(--blue);
+  pointer-events: none;
+}
+.cap-card.is-open .cap-corner { border-color: var(--accent); }
+.cap-corner--tl { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; }
+.cap-corner--tr { top: -1px; right: -1px; border-top: 2px solid; border-right: 2px solid; }
+.cap-corner--bl { bottom: -1px; left: -1px; border-bottom: 2px solid; border-left: 2px solid; }
+.cap-corner--br { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; }
+
+.cap-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  padding: 0;
+}
+.cap-index {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--blue);
+  margin-bottom: 4px;
+}
+.cap-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.cap-chevron {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  position: relative;
+  transition: transform 0.28s var(--ease), border-color 0.25s;
+}
+.cap-chevron::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.cap-card.is-open .cap-chevron {
+  transform: rotate(180deg);
+  border-color: var(--accent);
+}
+.cap-panel {
+  display: none;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+.cap-card.is-open .cap-panel {
+  display: block;
+  animation: capFade 0.28s var(--ease);
+}
+@keyframes capFade {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cap-panel p {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin-bottom: 12px;
+}
+.cap-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cap-tags span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

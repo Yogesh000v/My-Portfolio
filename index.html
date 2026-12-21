@@ -59,7 +59,7 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="styles.css?v=42">
+  <link rel="stylesheet" href="styles.css?v=43">
 </head>
 <body>
   <noscript>
@@ -68,7 +68,7 @@
       <span>Projects: AI Smart Agriculture Assistant · Staff Room EMS · StayHub | Skills: Python, FastAPI, JavaScript, SQL, Power BI, Tableau</span><br>
       Links: <a href="https://github.com/yogesh000v" target="_blank" rel="noopener noreferrer" style="color:#ff2e4c">GitHub</a> ·
       <a href="https://www.linkedin.com/in/yogesh000v" target="_blank" rel="noopener noreferrer" style="color:#ff2e4c">LinkedIn (in/yogesh000v)</a> ·
-      <a href="Yogesh_Kumar_Resume.pdf?v=42" style="color:#ff2e4c">Resume PDF</a> ·
+      <a href="Yogesh_Kumar_Resume.pdf?v=43" style="color:#ff2e4c">Resume PDF</a> ·
       <a href="resume.html" style="color:#ff2e4c">HTML Resume</a>
     </div>
   </noscript>
@@ -229,7 +229,7 @@
                 <span>EXPLORE MISSIONS</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
               </a>
-              <a href="Yogesh_Kumar_Resume.pdf?v=42" class="btn btn--glass magnetic" id="heroResumeBtn" download="Yogesh_Kumar_Resume.pdf" data-ripple>
+              <a href="Yogesh_Kumar_Resume.pdf?v=43" class="btn btn--glass magnetic" id="heroResumeBtn" download="Yogesh_Kumar_Resume.pdf" data-ripple>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span>DOWNLOAD RESUME</span>
               </a>
@@ -289,32 +289,90 @@
       </div>
     </section>
 
-    <!-- SECTION 1.25: WHAT I DO — 3D CHARACTER SHOWCASE -->
+    <!-- SECTION 1.25: WHAT I DO — 3D CHARACTER + INTERACTIVE BLUEPRINT CARDS -->
     <section class="section char-section" id="what-i-do" aria-label="What I build">
       <div class="container">
-        <div class="char-stage reveal">
-          <div class="char-copy">
-            <span class="section-eyebrow mono">// 01.5 · DEVELOPER MODE</span>
-            <h2 class="char-mega-title">WHAT<br><span class="blue-text">I DO</span></h2>
-            <p class="char-desc">I engineer full-stack web applications, FastAPI AI backends, SQL pipelines, and responsive interactive UIs from concept to live deployment.</p>
-            <div class="char-pills">
-              <span class="char-pill">Full-Stack Web</span>
-              <span class="char-pill">AI &amp; FastAPI</span>
-              <span class="char-pill">Data &amp; SQL</span>
+        <div class="char-stage char-stage--editorial reveal">
+          <div class="char-visual-col">
+            <div class="char-label-stack">
+              <span class="section-eyebrow mono">// 01.5 · CAPABILITIES</span>
+              <h2 class="char-mega-title">WHAT<br><span class="blue-text">I DO</span></h2>
+            </div>
+            <div class="char-visual">
+              <div class="char-glow char-glow--blue" aria-hidden="true"></div>
+              <div class="char-glow char-glow--accent" aria-hidden="true"></div>
+              <img
+                src="assets/dev-character.jpg?v=43"
+                alt="3D stylized developer working at a futuristic glowing desk"
+                class="char-img"
+                width="720"
+                height="720"
+                loading="lazy"
+                decoding="async"
+              >
             </div>
           </div>
-          <div class="char-visual">
-            <div class="char-glow char-glow--blue" aria-hidden="true"></div>
-            <div class="char-glow char-glow--accent" aria-hidden="true"></div>
-            <img
-              src="assets/dev-character.jpg?v=42"
-              alt="3D stylized developer working at a futuristic glowing desk"
-              class="char-img"
-              width="720"
-              height="720"
-              loading="lazy"
-              decoding="async"
-            >
+
+          <div class="cap-accordion" id="capAccordion">
+            <article class="cap-card is-open">
+              <span class="cap-corner cap-corner--tl" aria-hidden="true"></span>
+              <span class="cap-corner cap-corner--tr" aria-hidden="true"></span>
+              <span class="cap-corner cap-corner--bl" aria-hidden="true"></span>
+              <span class="cap-corner cap-corner--br" aria-hidden="true"></span>
+              <button type="button" class="cap-trigger" aria-expanded="true">
+                <div>
+                  <span class="cap-index mono">01 // INTERFACE</span>
+                  <h3 class="cap-title">FRONTEND &amp; UI</h3>
+                </div>
+                <span class="cap-chevron" aria-hidden="true"></span>
+              </button>
+              <div class="cap-panel">
+                <p>Crafting fast, responsive, glassmorphic web interfaces with clean motion choreography, accessibility, and mobile-first precision.</p>
+                <div class="cap-tags">
+                  <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>React.js</span><span>Motion UI</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="cap-card">
+              <span class="cap-corner cap-corner--tl" aria-hidden="true"></span>
+              <span class="cap-corner cap-corner--tr" aria-hidden="true"></span>
+              <span class="cap-corner cap-corner--bl" aria-hidden="true"></span>
+              <span class="cap-corner cap-corner--br" aria-hidden="true"></span>
+              <button type="button" class="cap-trigger" aria-expanded="false">
+                <div>
+                  <span class="cap-index mono">02 // SYSTEMS</span>
+                  <h3 class="cap-title">BACKEND &amp; AI</h3>
+                </div>
+                <span class="cap-chevron" aria-hidden="true"></span>
+              </button>
+              <div class="cap-panel">
+                <p>Engineering FastAPI REST APIs (50+ endpoints), vision-model pipelines, live weather integrations, OTP verification, and role-based workflows.</p>
+                <div class="cap-tags">
+                  <span>Python</span><span>FastAPI</span><span>Node.js</span><span>Express.js</span><span>OpenRouter AI</span><span>REST APIs</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="cap-card">
+              <span class="cap-corner cap-corner--tl" aria-hidden="true"></span>
+              <span class="cap-corner cap-corner--tr" aria-hidden="true"></span>
+              <span class="cap-corner cap-corner--bl" aria-hidden="true"></span>
+              <span class="cap-corner cap-corner--br" aria-hidden="true"></span>
+              <button type="button" class="cap-trigger" aria-expanded="false">
+                <div>
+                  <span class="cap-index mono">03 // INSIGHTS</span>
+                  <h3 class="cap-title">DATA &amp; ANALYTICS</h3>
+                </div>
+                <span class="cap-chevron" aria-hidden="true"></span>
+              </button>
+              <div class="cap-panel">
+                <p>Designing structured SQL schemas, interactive BI dashboards, and data classification workflows grounded in real analytical simulations.</p>
+                <div class="cap-tags">
+                  <span>SQL</span><span>SQLite</span><span>PostgreSQL</span><span>Power BI</span><span>Tableau</span><span>MS Excel</span>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
       </div>
@@ -577,7 +635,7 @@
               <a class="channel-btn" href="https://www.linkedin.com/in/yogesh000v" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
                 <span>LinkedIn</span><span class="mono channel-meta">in/yogesh000v</span>
               </a>
-              <a class="channel-btn" href="Yogesh_Kumar_Resume.pdf?v=42" download="Yogesh_Kumar_Resume.pdf">
+              <a class="channel-btn" href="Yogesh_Kumar_Resume.pdf?v=43" download="Yogesh_Kumar_Resume.pdf">
                 <span>Download Resume</span><span class="mono channel-meta">PDF</span>
               </a>
               <a class="channel-btn" href="resume.html">
@@ -661,6 +719,6 @@
   <!-- TOAST -->
   <div class="toast hud-chamfer" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=42" defer></script>
+  <script src="script.js?v=43" defer></script>
 </body>
 </html>

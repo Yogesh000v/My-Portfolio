@@ -51,7 +51,7 @@
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=42',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=43',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -2281,8 +2281,28 @@
     });
   };
 
+  const initCapAccordion = () => {
+    const cards = $$('#capAccordion .cap-card');
+    if (!cards.length) return;
+    cards.forEach((card) => {
+      const btn = $('.cap-trigger', card);
+      btn?.addEventListener('click', () => {
+        const willOpen = !card.classList.contains('is-open');
+        cards.forEach((c) => {
+          c.classList.remove('is-open');
+          $('.cap-trigger', c)?.setAttribute('aria-expanded', 'false');
+        });
+        if (willOpen) {
+          card.classList.add('is-open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  };
+
   /* Boot Render */
   renderHero();
+  initCapAccordion();
   renderMissions();
   renderArsenal();
   initTechBalls();
