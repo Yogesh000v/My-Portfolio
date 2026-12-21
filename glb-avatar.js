@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const MODEL_URL = './assets/model.glb?v=47';
+const MODEL_URL = './assets/model.glb?v=48';
 
 const BASE_CAM_ANGLE = 2.05;
 const MIN_CAM_ANGLE = 1.6;
@@ -433,6 +433,7 @@ function initGlbAvatar() {
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-perf'] });
 
   let modelRoot = null;
+  let glbReady = false;
   const bones = {};
   let inView = true;
 
@@ -440,29 +441,51 @@ function initGlbAvatar() {
   const curLook = { x: 0, y: 0 };
   let targetAngle = BASE_CAM_ANGLE;
   let curAngle = BASE_CAM_ANGLE;
+  let curDist = CAM_DIST;
+  let curScroll = 1;
   let dragging = false;
   let dragStartX = 0;
+  let dragStartY = 0;
+  let dragLocked = false;
   let dragBaseAngle = BASE_CAM_ANGLE;
 
   window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
     targetLook.x = Math.max(-1, Math.min(1, (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1));
     targetLook.y = Math.max(-1, Math.min(1, (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1));
   }, { passive: true });
 
   canvas.addEventListener('pointerdown', (e) => {
     dragging = true;
+    dragLocked = e.pointerType !== 'touch';
     dragStartX = e.clientX;
+    dragStartY = e.clientY;
     dragBaseAngle = targetAngle;
-    canvas.setPointerCapture?.(e.pointerId);
-  });
+    if (dragLocked) canvas.setPointerCapture?.(e.pointerId);
+  }, { passive: true });
   canvas.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    const next = dragBaseAngle + (e.clientX - dragStartX) * 0.006;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (!dragLocked) {
+      if (Math.hypot(dx, dy) < 6) return;
+      if (Math.abs(dy) >= Math.abs(dx)) { dragging = false; return; }
+      dragLocked = true;
+    }
+    const next = dragBaseAngle + dx * 0.006;
     targetAngle = Math.max(MIN_CAM_ANGLE, Math.min(MAX_CAM_ANGLE, next));
-  });
-  const endDrag = () => { dragging = false; };
+  }, { passive: true });
+  const endDrag = () => { dragging = false; dragLocked = false; };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+
+  const computeScrollProgress = () => {
+    const r = wrap.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    const span = Math.max(1, vh * 0.5 + r.height * 0.5);
+    return Math.max(0, Math.min(1, (vh - r.top) / span));
+  };
+  curScroll = computeScrollProgress();
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((ents) => { inView = ents[0].isIntersecting; }, { rootMargin: '120px 0px' }).observe(wrap);
@@ -498,7 +521,9 @@ function initGlbAvatar() {
       aimBone(bones.RightUpLeg, new THREE.Vector3(-0.11, 0.52, 0.34), legPole);
       aimBone(bones.RightLeg, new THREE.Vector3(-0.11, 0.08, 0.36), legPole);
 
+      glbReady = true;
       wrap.classList.add('is-glb-ready');
+      canvas.style.transition = 'none';
       if (fallback) fallback.remove();
       if (statusEl) statusEl.hidden = true;
     },
@@ -540,15 +565,30 @@ function initGlbAvatar() {
     curLook.x += (targetLook.x - curLook.x) * 0.08;
     curLook.y += (targetLook.y - curLook.y) * 0.08;
 
+    const targetScroll = computeScrollProgress();
+    curScroll += (targetScroll - curScroll) * 0.1;
+    const scrollEased = 1 - Math.pow(1 - curScroll, 3);
+    const scrollInv = 1 - scrollEased;
+
     if (!dragging) {
-      targetAngle += (BASE_CAM_ANGLE - targetAngle) * 0.025;
+      const hoverAngle = Math.max(MIN_CAM_ANGLE, Math.min(MAX_CAM_ANGLE, BASE_CAM_ANGLE + curLook.x * 0.45));
+      targetAngle = hoverAngle;
     }
-    curAngle = Math.max(MIN_CAM_ANGLE, Math.min(MAX_CAM_ANGLE, curAngle + (targetAngle - curAngle) * 0.1));
+
+    const desiredAngle = targetAngle + scrollInv * 0.45;
+    const desiredDist = CAM_DIST + scrollInv * 0.8;
+
+    curAngle += (desiredAngle - curAngle) * 0.1;
+    curDist += (desiredDist - curDist) * 0.1;
+
+    if (glbReady) {
+      canvas.style.opacity = (0.18 + scrollEased * 0.82).toFixed(3);
+    }
 
     camera.position.set(
-      Math.sin(curAngle) * CAM_DIST,
+      Math.sin(curAngle) * curDist,
       1.26 + curLook.y * -0.06,
-      Math.cos(curAngle) * CAM_DIST + 0.15
+      Math.cos(curAngle) * curDist + 0.15
     );
     camera.lookAt(LOOK_AT);
 
@@ -592,11 +632,11 @@ function initGlbAvatar() {
       });
 
       if (bones.Neck) {
-        bones.Neck.rotation.y = curLook.x * 0.14;
+        bones.Neck.rotation.y = curLook.x * 0.2;
         bones.Neck.rotation.x = 0.14 + curLook.y * 0.06;
       }
       if (bones.Head) {
-        bones.Head.rotation.y = curLook.x * 0.28 + Math.sin(elapsed * 1.2) * 0.03;
+        bones.Head.rotation.y = curLook.x * 0.5 + Math.sin(elapsed * 1.2) * 0.03;
         bones.Head.rotation.x = 0.06 + curLook.y * 0.12;
       }
     }
