@@ -4563,6 +4563,198 @@ textarea.field-input {
   transform: translateX(-50%) translateY(0);
 }
 
+/* =====================================================================
+   MODERN 2026 MOTION & SPECULAR GLASS EFFECTS (GPU-ONLY)
+   ===================================================================== */
+
+/* 1. Ambient Floating Aurora Mesh behind Grid (Full tier only) */
+html:not([data-perf="lite"]) .bg-glow::before {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  pointer-events: none;
+  background:
+    radial-gradient(44% 38% at 62% 24%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+    radial-gradient(36% 42% at 26% 78%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 72%);
+  filter: blur(28px);
+  opacity: 0.72;
+  animation: auroraDrift 18s var(--ease) infinite alternate;
+}
+
+@keyframes auroraDrift {
+  0% {
+    transform: translate3d(-3%, -2%, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(3%, 2.5%, 0) scale(1.06) rotate(3deg);
+  }
+  100% {
+    transform: translate3d(-1.5%, 3%, 0) scale(0.98) rotate(-2deg);
+  }
+}
+
+/* 2. Blur-to-Sharp Focus Reveal on Scroll */
+html:not([data-perf="lite"]) .reveal {
+  transform: translate3d(0, 22px, 0) scale(0.985);
+  filter: blur(5px);
+  transition:
+    opacity 0.65s var(--ease),
+    transform 0.65s var(--ease),
+    filter 0.65s var(--ease);
+}
+
+html:not([data-perf="lite"]) .reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+}
+
+/* 3. Expanding Sonar Pulse on Hero Status LED */
+.status-led {
+  position: relative;
+}
+.status-led::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid #22c55e;
+  opacity: 0;
+  pointer-events: none;
+  animation: ledSonar 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes ledSonar {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.35);
+    opacity: 0;
+  }
+}
+
+/* 4. Kinetic CTA Beam Sweep on Primary Buttons */
+.btn-primary {
+  overflow: hidden;
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-22deg);
+  transition: transform 0.72s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover::before {
+    transform: translateX(300%) skewX(-22deg);
+  }
+}
+
+/* 5. Reactive Cursor Spotlight & Specular Top Rim on Glass Surfaces */
+.stat-card,
+.timeline-card,
+.about-card,
+.now-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after,
+.timeline-card::after,
+.about-card::after,
+.now-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 16%, transparent),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stat-card:hover,
+  .about-card:hover,
+  .now-card:hover {
+    transform: translateY(-4px);
+    transition: transform 0.32s var(--ease);
+  }
+  .stat-card:hover::after,
+  .timeline-card:hover::after,
+  .about-card:hover::after,
+  .now-card:hover::after {
+    opacity: 1;
+  }
+  .arsenal-grid.is-revealed .skill-badge:hover {
+    transform: translateY(-5px) scale(1.025);
+  }
+  .skill-badge:hover .skill-glyph {
+    transform: scale(1.08) rotate(-5deg);
+    transition: transform 0.3s var(--ease);
+  }
+}
+
+.skill-glyph {
+  transition: transform 0.3s var(--ease);
+}
+
+/* 6. Edge Fade Mask on Infinite Marquee & Travelling Divider Pulse */
+.marquee-wrap {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.section-scan-divider.is-wiped {
+  position: relative;
+  overflow: hidden;
+}
+.section-scan-divider.is-wiped::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--accent), rgba(255, 255, 255, 0.85), var(--accent), transparent);
+  opacity: 0.75;
+  transform: translateX(-120%);
+  animation: dividerPulse 4.5s var(--ease) infinite;
+}
+
+@keyframes dividerPulse {
+  0%, 25% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.85;
+  }
+  75%, 100% {
+    transform: translateX(480%);
+    opacity: 0;
+  }
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   html {

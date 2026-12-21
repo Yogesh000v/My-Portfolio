@@ -63,7 +63,7 @@
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=36',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=37',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -2274,13 +2274,13 @@
       });
     });
 
-    // Spotlight on Cert Cards
-    $$('.cert-card').forEach((cc) => {
-      cc.addEventListener('pointermove', (e) => {
-        const r = cc.getBoundingClientRect();
-        cc.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        cc.style.setProperty('--my', `${e.clientY - r.top}px`);
-      });
+    // Reactive Cursor Spotlight on Cert, Stat, Timeline, About & Now Cards
+    $$('.cert-card, .stat-card, .timeline-card, .about-card, .now-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      }, { passive: true });
     });
   }
 
