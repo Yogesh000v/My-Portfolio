@@ -63,7 +63,7 @@
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=35',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=36',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -1876,7 +1876,6 @@
     let height = 0;
     let particles = [];
     let connectDist = 120;
-    let heroInView = true;
     const mouse = { x: -9999, y: -9999, active: false };
     const touchRipple = { x: -9999, y: -9999, power: 0 };
 
@@ -1919,14 +1918,6 @@
     window.addEventListener('resize', resize, { passive: true });
     perfListeners.add(resize);
 
-    const heroEl = $('#overview');
-    if (heroEl && 'IntersectionObserver' in window) {
-      const heroObs = new IntersectionObserver((entries) => {
-        heroInView = entries[0].isIntersecting;
-      }, { rootMargin: '80px 0px 80px 0px', threshold: 0 });
-      heroObs.observe(heroEl);
-    }
-
     if (isFinePointer) {
       window.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse') return;
@@ -1950,7 +1941,6 @@
     registerRaf(() => {
       if (
         document.hidden ||
-        !heroInView ||
         document.body.classList.contains('modal-open') ||
         document.body.classList.contains('palette-open') ||
         document.body.classList.contains('terminal-fs-open')
