@@ -51,7 +51,7 @@
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=48',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=49',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -727,6 +727,9 @@
       a.classList.toggle('is-active', active);
       if (active) moveNavIndicator(a);
     });
+    $$('.nav-drawer-link').forEach((a) => {
+      a.classList.toggle('is-active', a.dataset.section === id);
+    });
     $$('.dock-item').forEach((a) => {
       const active = a.dataset.section === id;
       a.classList.toggle('is-active', active);
@@ -781,6 +784,23 @@
 
   /* Back to top */
   $('#backToTop')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' }));
+
+  /* Responsive mobile/tablet nav drawer */
+  const drawerBtn = $('#navDrawerBtn');
+  const drawer = $('#navDrawer');
+  const closeDrawer = () => {
+    if (!drawer || drawer.hidden) return;
+    drawer.hidden = true;
+    drawerBtn?.setAttribute('aria-expanded', 'false');
+  };
+  drawerBtn?.addEventListener('click', () => {
+    if (!drawer) return;
+    const open = drawer.hidden;
+    drawer.hidden = !open;
+    drawerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  $$('.nav-drawer-link').forEach((a) => a.addEventListener('click', closeDrawer));
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
 
   /* =====================================================================
      4. HERO: DECRYPT, TYPING, IDENTITY CARD, STATS, TL;DR, ABOUT/NOW
@@ -1046,17 +1066,21 @@
     }
 
     const updateOverlays = (p) => {
-      const ranges = [[0.0, 0.34], [0.32, 0.68], [0.66, 1.0]];
+      const ranges = [[0.0, 0.28], [0.36, 0.64], [0.72, 1.0]];
       overlays.forEach((o, i) => {
         const [s, e] = ranges[i];
         let op = 0, ty = 0;
-        if (i === 0 && p < s + 0.08) { op = 1; ty = -(p / 0.34) * 26; }
-        else if (i === 2 && p > e - 0.08) { op = 1; ty = ((1 - p) / 0.34) * 26; }
-        else if (p >= s - 0.06 && p <= e + 0.06) {
+        if (i === 0 && p <= e) {
+          op = p < 0.16 ? 1 : Math.max(0, 1 - (p - 0.16) / 0.12);
+          ty = -(p / 0.28) * 22;
+        } else if (i === 2 && p >= s) {
+          op = p > 0.84 ? 1 : Math.max(0, (p - s) / 0.12);
+          ty = ((1 - p) / 0.28) * 22;
+        } else if (p >= s && p <= e) {
           const mid = (s + e) * 0.5;
-          const half = (e - s) * 0.5 + 0.06;
-          op = Math.min(1, Math.max(0, 1 - Math.abs(p - mid) / half) * 1.45);
-          ty = ((mid - p) / half) * -28;
+          const half = (e - s) * 0.5;
+          op = Math.min(1, Math.max(0, 1 - Math.abs(p - mid) / half) * 1.65);
+          ty = ((mid - p) / half) * -22;
         }
         o.style.opacity = op.toFixed(3);
         o.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
@@ -1291,10 +1315,8 @@
     if (!grid) return;
     grid.innerHTML = '';
 
-    PROFILE.projects.forEach((p, idx) => {
-      const cls = p.featured ? 'mission-card mission-card--featured reveal'
-        : idx < 3 ? 'mission-card mission-card--compact reveal'
-          : 'mission-card mission-card--half reveal';
+    PROFILE.projects.forEach((p) => {
+      const cls = p.featured ? 'mission-card mission-card--featured reveal' : 'mission-card reveal';
       const card = el('article', cls);
 
       card.addEventListener('pointermove', (e) => {
@@ -1584,6 +1606,9 @@
         img.alt = `${c.title} certificate`;
         img.loading = 'lazy';
         img.decoding = 'async';
+        img.addEventListener('error', () => {
+          img.replaceWith(el('span', 'mono', `${c.issuer} // CERTIFICATE PREVIEW`));
+        }, { once: true });
         thumbBtn.append(vBadge, img);
         thumbBtn.addEventListener('click', () => openCertModal(c));
 
