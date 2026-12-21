@@ -161,7 +161,7 @@
   <div class="toolbar">
     <a class="tool-btn" href="index.html">← BACK TO PORTFOLIO</a>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <a class="tool-btn" href="Yogesh_Kumar_Resume.pdf?v=32" download="Yogesh_Kumar_Resume.pdf">DOWNLOAD PDF</a>
+      <a class="tool-btn" href="Yogesh_Kumar_Resume.pdf?v=33" download="Yogesh_Kumar_Resume.pdf">DOWNLOAD PDF</a>
       <button type="button" class="tool-btn tool-btn--primary" onclick="window.print()">PRINT / SAVE AS PDF</button>
     </div>
   </div>
@@ -172,10 +172,8 @@
       <div class="degree">B.Tech – Computer Science and Engineering</div>
       <div class="contact-row">
         <span>Charkhi Dadri, Haryana, India</span>
-        <span class="contact-sep--phone" id="phoneSep">|</span>
-        <span id="phoneSlot"><button type="button" class="phone-reveal-btn" id="revealPhoneBtn">Click to reveal phone</button></span>
         <span>|</span>
-        <span id="emailSlot"><noscript>Email available in downloadable PDF</noscript></span>
+        <span id="emailSlot"><noscript>Email available via portfolio contact form</noscript></span>
         <span>|</span>
         <a href="https://www.linkedin.com/in/yogesh000v" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         <span>|</span>
@@ -296,7 +294,6 @@
     (() => {
       const RESUME_CONFIG = {
         emailParts: ['yogesh000v', 'gmail.com'],
-        phoneParts: ['+91', '9050200493'],
         education: {
           cgpa: '6.74 / 10',
           coursework: '[FILL: Key Coursework]'
@@ -319,21 +316,6 @@
         a.href = `mailto:${email}`;
         a.textContent = email;
         emailSlot.replaceChildren(a);
-      }
-
-      // Click-to-reveal phone (builds tel: link only on tap)
-      const phone = RESUME_CONFIG.phoneParts.join('-');
-      const revealBtn = document.getElementById('revealPhoneBtn');
-      const phoneSlot = document.getElementById('phoneSlot');
-      const phoneSep = document.getElementById('phoneSep');
-      if (revealBtn && phoneSlot) {
-        revealBtn.addEventListener('click', () => {
-          const a = document.createElement('a');
-          a.href = `tel:${phone.replace(/[^+\d]/g, '')}`;
-          a.textContent = phone;
-          phoneSlot.replaceChildren(a);
-          if (phoneSep) phoneSep.classList.add('is-revealed');
-        });
       }
 
       // Education optional CGPA / Coursework (hidden if [FILL])

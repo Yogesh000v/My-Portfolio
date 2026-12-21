@@ -61,9 +61,8 @@
       github: 'https://github.com/yogesh000v',
       githubDisplay: 'github.com/yogesh000v',
       emailParts: ['yogesh000v', 'gmail.com'],
-      phoneParts: ['+91', '9050200493'],
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=32',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=33',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -392,7 +391,6 @@
 
   const isPlaceholder = (val) => typeof val === 'string' && val.trim().startsWith('[FILL');
   const getEmail = () => PROFILE.links.emailParts.join('@');
-  const getPhone = () => PROFILE.links.phoneParts.join('-');
 
   const safeStorageGet = (storeType, key) => {
     try {
@@ -1499,7 +1497,6 @@
     const wrap = $('#contactLinks');
     wrap.innerHTML = '';
     const email = getEmail();
-    const phone = getPhone();
 
     // 1. Email + Copy button (with execCommand fallback)
     const emailRow = document.createElement('div');
@@ -1525,31 +1522,7 @@
     emailRow.append(emailBtn, copyBtn);
     wrap.appendChild(emailRow);
 
-    // 2. Click-to-reveal Phone / Call (tel:)
-    const phoneRow = document.createElement('div');
-    phoneRow.className = 'channel-item';
-    const phoneBtn = document.createElement('button');
-    phoneBtn.type = 'button';
-    phoneBtn.className = 'glow-link-btn';
-    const pLeft = document.createElement('span');
-    pLeft.textContent = 'Call / Phone';
-    const pRight = document.createElement('span');
-    pRight.className = 'glow-link-meta';
-    pRight.textContent = 'Tap to reveal';
-    phoneBtn.append(pLeft, pRight);
-    let phoneRevealed = false;
-    phoneBtn.addEventListener('click', () => {
-      if (!phoneRevealed) {
-        phoneRevealed = true;
-        pRight.textContent = `${phone} (Tap to call)`;
-      } else {
-        window.location.href = `tel:${phone.replace(/[^+\d]/g, '')}`;
-      }
-    });
-    phoneRow.appendChild(phoneBtn);
-    wrap.appendChild(phoneRow);
-
-    // 3. WhatsApp (hidden until filled), GitHub, LinkedIn
+    // 2. WhatsApp (hidden until filled), GitHub, LinkedIn
     const linkEntries = [
       { label: 'WhatsApp', display: 'Message', url: PROFILE.links.whatsapp, external: true },
       { label: 'GitHub', display: PROFILE.links.githubDisplay, url: PROFILE.links.github, external: true },
