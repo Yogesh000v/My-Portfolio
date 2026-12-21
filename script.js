@@ -51,7 +51,7 @@
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=43',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=44',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -1563,25 +1563,48 @@
       const countEl = $('#certsCount');
       if (countEl) countEl.textContent = `${String(PROFILE.certifications.length).padStart(2, '0')} VERIFIED`;
       PROFILE.certifications.forEach((c) => {
-        const card = el('article', 'cert-card hud-chamfer');
+        const card = el('article', 'cert-card');
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          card.style.setProperty('--my', `${e.clientY - r.top}px`);
+        });
+
+        const issuerColor = /deloitte/i.test(c.issuer) ? '#86bc25'
+          : /simplilearn/i.test(c.issuer) ? '#f59e0b'
+            : /chegg/i.test(c.issuer) ? '#ff6600'
+              : '#0a66c2';
+
         const thumbBtn = el('button', 'cert-thumb-btn');
         thumbBtn.type = 'button';
         thumbBtn.setAttribute('aria-label', `Preview ${c.title}`);
+        const vBadge = el('span', 'cert-verified-pill', '✓ VERIFIED');
         const img = document.createElement('img');
         img.src = c.preview;
         img.alt = `${c.title} certificate`;
         img.loading = 'lazy';
         img.decoding = 'async';
-        thumbBtn.appendChild(img);
+        thumbBtn.append(vBadge, img);
         thumbBtn.addEventListener('click', () => openCertModal(c));
 
         const body = el('div', 'cert-body');
-        body.append(el('div', 'cert-issuer', c.issuer), el('h4', 'cert-title', c.title), el('div', 'cert-meta', `${c.date} · ${c.code}`));
+        const headRow = el('div', 'cert-head-row');
+        const issuerEl = el('div', 'cert-issuer');
+        const dot = el('span', 'cert-issuer-dot');
+        dot.style.setProperty('--issuer-color', issuerColor);
+        issuerEl.append(dot, document.createTextNode(c.issuer));
+        headRow.append(issuerEl, el('span', 'cert-date', c.date));
+
+        body.append(
+          headRow,
+          el('h4', 'cert-title', c.title),
+          el('div', 'cert-code-box', c.code)
+        );
         const acts = el('div', 'cert-actions');
-        const vBtn = el('button', 'cert-btn', 'VIEW');
+        const vBtn = el('button', 'cert-btn', 'VIEW CERT');
         vBtn.type = 'button';
         vBtn.addEventListener('click', () => openCertModal(c));
-        const dBtn = el('a', 'cert-btn cert-btn--dl', 'DOWNLOAD');
+        const dBtn = el('a', 'cert-btn cert-btn--dl', 'DOWNLOAD PDF');
         dBtn.href = c.file;
         dBtn.download = c.downloadName;
         acts.append(vBtn, dBtn);
@@ -2060,16 +2083,25 @@
 
     const makeBalls = () => {
       const mobile = cw < 560;
-      const baseR = mobile ? 23 : 33;
+      const baseR = mobile ? 30 : 42;
       const cx = cw * 0.5;
-      const cy = ch * 0.56;
+      const cy = ch * 0.58;
       balls = items.map((it, i) => {
         const angle = (i / items.length) * Math.PI * 2;
-        const spread = mobile ? 90 : 185;
-        const r = baseR + (i % 4 === 0 ? 7 : i % 3 === 0 ? -3 : 1);
+        const spread = mobile ? 105 : 220;
+        const r = baseR + (i % 4 === 0 ? 7 : i % 3 === 0 ? -3 : 2);
         const [bg, fg] = palette[it.glyph] || ['#38bdf8', '#ffffff'];
+        const shortLabel = it.name
+          .replace('JavaScript', 'JS')
+          .replace('PostgreSQL', 'Postgres')
+          .replace('OpenRouter AI', 'OpenRouter')
+          .replace('Vision Models', 'Vision AI')
+          .replace('REST APIs', 'REST API')
+          .replace('MS Excel', 'Excel')
+          .replace('VS 2022', 'VS 2022');
         return {
           name: it.name,
+          label: shortLabel,
           glyph: it.glyph,
           bg,
           fg,
@@ -2078,8 +2110,8 @@
           y: cy + Math.sin(angle) * (spread * 0.42) * (0.5 + Math.random() * 0.5),
           vx: (Math.random() - 0.5) * 1.4,
           vy: (Math.random() - 0.5) * 1.2,
-          rot: (Math.random() - 0.5) * 0.9,
-          vrot: (Math.random() - 0.5) * 0.015
+          rot: (Math.random() - 0.5) * 0.55,
+          vrot: (Math.random() - 0.5) * 0.012
         };
       });
     };
@@ -2239,17 +2271,19 @@
         ctx.clip();
         ctx.rotate(b.rot);
 
-        const s = b.r * 1.02;
+        const s = b.r * 1.28;
         ctx.fillStyle = b.bg;
         ctx.beginPath();
-        ctx.roundRect(-s * 0.56, -s * 0.42, s * 1.12, s * 0.84, 7);
+        ctx.roundRect(-s * 0.62, -b.r * 0.34, s * 1.24, b.r * 0.68, 8);
         ctx.fill();
 
+        const lbl = b.label || b.glyph;
+        const fSize = lbl.length >= 9 ? b.r * 0.27 : lbl.length >= 6 ? b.r * 0.32 : b.r * 0.42;
         ctx.fillStyle = b.fg;
-        ctx.font = `700 ${Math.round(b.r * 0.52)}px "Space Grotesk", sans-serif`;
+        ctx.font = `700 ${Math.round(fSize)}px "Space Grotesk", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(b.glyph, 0, 1);
+        ctx.fillText(lbl, 0, 1);
         ctx.restore();
 
         // Top-left glossy highlight over sticker
@@ -2283,21 +2317,39 @@
 
   const initCapAccordion = () => {
     const cards = $$('#capAccordion .cap-card');
-    if (!cards.length) return;
-    cards.forEach((card) => {
-      const btn = $('.cap-trigger', card);
-      btn?.addEventListener('click', () => {
-        const willOpen = !card.classList.contains('is-open');
-        cards.forEach((c) => {
-          c.classList.remove('is-open');
-          $('.cap-trigger', c)?.setAttribute('aria-expanded', 'false');
+    if (cards.length) {
+      cards.forEach((card) => {
+        const btn = $('.cap-trigger', card);
+        btn?.addEventListener('click', () => {
+          const willOpen = !card.classList.contains('is-open');
+          cards.forEach((c) => {
+            c.classList.remove('is-open');
+            $('.cap-trigger', c)?.setAttribute('aria-expanded', 'false');
+          });
+          if (willOpen) {
+            card.classList.add('is-open');
+            btn.setAttribute('aria-expanded', 'true');
+          }
         });
-        if (willOpen) {
-          card.classList.add('is-open');
-          btn.setAttribute('aria-expanded', 'true');
-        }
       });
-    });
+    }
+
+    // Alive cursor-tracking 3D tilt on developer character
+    const charBox = $('#charVisual');
+    const charImg = charBox ? $('.char-img', charBox) : null;
+    if (charBox && charImg && isFinePointer && !prefersReducedMotion) {
+      charBox.addEventListener('pointermove', (e) => {
+        const r = charBox.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        charImg.style.animation = 'none';
+        charImg.style.transform = `perspective(900px) rotateY(${(px * 14).toFixed(2)}deg) rotateX(${(-py * 10).toFixed(2)}deg) translate3d(${(px * 10).toFixed(1)}px, ${(py * 8).toFixed(1)}px, 0)`;
+      });
+      charBox.addEventListener('pointerleave', () => {
+        charImg.style.transform = '';
+        charImg.style.animation = '';
+      });
+    }
   };
 
   /* Boot Render */
