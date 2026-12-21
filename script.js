@@ -63,7 +63,7 @@
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneParts: ['+91', '9050200493'],
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=31',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=32',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -284,6 +284,7 @@
           { name: 'VS 2022', glyph: 'V2' },
           { name: 'Render', glyph: 'Rn' },
           { name: 'Power BI', glyph: 'PB' },
+          { name: 'Tableau', glyph: 'Tb' },
           { name: 'MS Excel', glyph: 'XL' }
         ]
       },
@@ -299,6 +300,14 @@
       }
     ],
     timeline: [
+      {
+        kind: 'internship',
+        verified: true,
+        role: 'Data Analytics Job Simulation (Forage)',
+        org: 'Deloitte Australia',
+        period: '21 Dec 2026',
+        summary: 'Completed a Deloitte job simulation involving data analysis and forensic technology, created a data dashboard using Tableau, and used Excel to classify data and draw business conclusions.'
+      },
       {
         kind: 'internship',
         verified: false,
