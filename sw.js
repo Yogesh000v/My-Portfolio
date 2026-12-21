@@ -1,11 +1,11 @@
-const CACHE_NAME = 'yogesh-os-v30';
+const CACHE_NAME = 'yogesh-os-v31';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=30',
-  './script.js?v=30',
+  './styles.css?v=31',
+  './script.js?v=31',
   './manifest.webmanifest',
-  './Yogesh_Kumar_Resume.pdf',
+  './Yogesh_Kumar_Resume.pdf?v=31',
   './404.html'
 ];
 
@@ -20,9 +20,8 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -35,7 +34,7 @@ self.addEventListener('fetch', (event) => {
   const acceptsHtml = (request.headers.get('accept') || '').includes('text/html');
   if (request.mode === 'navigate' || acceptsHtml) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -48,16 +47,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Network-first for assets/PDFs so updates go live immediately while offline cache stays intact
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((res) => {
+    fetch(request)
+      .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(request, copy)).catch(() => {});
         }
         return res;
-      });
-    })
+      })
+      .catch(() => caches.match(request))
   );
 });

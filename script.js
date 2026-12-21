@@ -63,7 +63,7 @@
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneParts: ['+91', '9050200493'],
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=31',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -4456,8 +4456,10 @@
     });
   });
 
-  // Register minimal offline Service Worker ONLY on https
+  // Register minimal offline Service Worker ONLY on https (bypass HTTP cache for sw.js updates)
   if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      try { reg.update(); } catch (_) {}
+    }).catch(() => {});
   }
 })();
