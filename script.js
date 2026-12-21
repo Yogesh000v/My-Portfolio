@@ -63,7 +63,7 @@
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=38',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=39',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -4439,17 +4439,52 @@
     let targetProg = 0;
     let displayProg = 0;
 
-    // 3D Fibonacci sphere points (42 vertices -> crisp wireframe + nodes)
-    const pts = Array.from({ length: 42 }, (_, i) => {
-      const k = i + 0.5;
-      const phi = Math.acos(1 - (2 * k) / 42);
-      const theta = Math.PI * (1 + Math.sqrt(5)) * k;
-      return {
-        x: Math.cos(theta) * Math.sin(phi),
-        y: Math.sin(theta) * Math.sin(phi),
-        z: Math.cos(phi)
+    // Subdivided geodesic obsidian crystal (42 vertices, 80 shaded triangular facets)
+    const buildCrystal = () => {
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const verts = [];
+      const addV = (x, y, z) => {
+        const len = Math.hypot(x, y, z) || 1;
+        verts.push({ x: x / len, y: y / len, z: z / len });
+        return verts.length - 1;
       };
-    });
+      [
+        [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+        [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+        [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
+      ].forEach(([x, y, z]) => addV(x, y, z));
+
+      const baseFaces = [
+        [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+        [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+        [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+        [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]
+      ];
+      const midCache = new Map();
+      const getMid = (a, b) => {
+        const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+        if (midCache.has(key)) return midCache.get(key);
+        const va = verts[a];
+        const vb = verts[b];
+        const idx = addV((va.x + vb.x) * 0.5, (va.y + vb.y) * 0.5, (va.z + vb.z) * 0.5);
+        midCache.set(key, idx);
+        return idx;
+      };
+      const faces = [];
+      baseFaces.forEach(([a, b, c]) => {
+        const ab = getMid(a, b);
+        const bc = getMid(b, c);
+        const ca = getMid(c, a);
+        faces.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]);
+      });
+      return { verts, faces };
+    };
+    const crystal = buildCrystal();
+    const streaks = Array.from({ length: 18 }, (_, i) => ({
+      angle: (i / 18) * Math.PI * 2 + (i % 3) * 0.14,
+      dist: 0.48 + (i % 5) * 0.12,
+      len: 14 + (i % 4) * 10
+    }));
 
     const resizeCore = () => {
       const r = canvas.getBoundingClientRect();
@@ -4517,76 +4552,226 @@
       const rect = showcase.getBoundingClientRect();
       const sticky = showcase.firstElementChild;
       const stickyH = sticky ? sticky.offsetHeight : window.innerHeight * 0.75;
-      const span = Math.max(1, rect.height - stickyH - 60);
-      targetProg = Math.min(1, Math.max(0, (76 - rect.top) / span));
+      const span = Math.max(1, rect.height - stickyH - 48);
+      targetProg = Math.min(1, Math.max(0, (64 - rect.top) / span));
+      const vel = Math.abs(targetProg - displayProg);
       displayProg += (targetProg - displayProg) * 0.14;
 
       updateOverlays(displayProg);
 
       const accent = ACCENTS[currentAccentKey] || '#ef4444';
-      const radius = Math.min(cw, ch) * (0.28 + displayProg * 0.11);
+      const rightRgb = currentAccentKey === 'cyan'
+        ? [34, 211, 238]
+        : currentAccentKey === 'violet'
+          ? [168, 85, 247]
+          : [239, 68, 68];
+      const rightWarm = currentAccentKey === 'cyan'
+        ? [125, 211, 252]
+        : currentAccentKey === 'violet'
+          ? [232, 121, 249]
+          : [249, 115, 22];
+
+      const minDim = Math.min(cw, ch);
+      const radius = minDim * (0.27 + displayProg * 0.13);
       const cx = cw * 0.5;
-      const cy = ch * 0.52;
-      const rotY = displayProg * Math.PI * 2.1 + now * 0.00028;
-      const rotX = 0.36 + displayProg * 0.75;
+      const cy = ch * 0.5;
+      const rotY = displayProg * Math.PI * 2.4 + now * 0.00032;
+      const rotX = 0.28 + Math.sin(displayProg * Math.PI) * 0.55 + displayProg * 0.45;
       const cosY = Math.cos(rotY);
       const sinY = Math.sin(rotY);
       const cosX = Math.cos(rotX);
       const sinX = Math.sin(rotX);
+      const explode = Math.sin(displayProg * Math.PI) * 0.14;
 
       ctx.clearRect(0, 0, cw, ch);
 
-      // Perspective horizon grid glow
-      ctx.save();
-      ctx.strokeStyle = accent;
-      ctx.globalAlpha = 0.12;
-      ctx.lineWidth = 1;
-      for (let r = 1; r <= 3; r++) {
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + radius * 0.92, radius * (0.55 + r * 0.38), radius * (0.12 + r * 0.07), 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
+      // 1. Dual-tone studio backlight halos behind core (Cobalt Left + Accent Right)
+      const leftHalo = ctx.createRadialGradient(
+        cx - radius * 0.85, cy - radius * 0.12, 4,
+        cx - radius * 0.85, cy - radius * 0.12, radius * 1.9
+      );
+      leftHalo.addColorStop(0, 'rgba(59, 130, 246, 0.34)');
+      leftHalo.addColorStop(0.55, 'rgba(59, 130, 246, 0.09)');
+      leftHalo.addColorStop(1, 'rgba(59, 130, 246, 0)');
+      ctx.fillStyle = leftHalo;
+      ctx.fillRect(0, 0, cw, ch);
 
-      // Project 3D wireframe sphere vertices
-      const proj = pts.map((v) => {
+      const rightHalo = ctx.createRadialGradient(
+        cx + radius * 0.85, cy + radius * 0.12, 4,
+        cx + radius * 0.85, cy + radius * 0.12, radius * 1.95
+      );
+      rightHalo.addColorStop(0, `rgba(${rightRgb[0]}, ${rightRgb[1]}, ${rightRgb[2]}, 0.36)`);
+      rightHalo.addColorStop(0.55, `rgba(${rightWarm[0]}, ${rightWarm[1]}, ${rightWarm[2]}, 0.10)`);
+      rightHalo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = rightHalo;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // 2. Telemetry outer ring ticks + velocity depth streaks
+      if (resolvedPerfTier !== 'lite') {
+        ctx.save();
+        ctx.translate(cx, cy);
+        const tickR = radius * 1.46;
+        for (let t = 0; t < 36; t++) {
+          const a = (t / 36) * Math.PI * 2 + rotY * 0.18;
+          const isMajor = t % 3 === 0;
+          const len = isMajor ? 11 : 5;
+          ctx.strokeStyle = t % 2 === 0 ? accent : '#3b82f6';
+          ctx.globalAlpha = isMajor ? 0.36 : 0.15;
+          ctx.lineWidth = isMajor ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * tickR, Math.sin(a) * tickR);
+          ctx.lineTo(Math.cos(a) * (tickR + len), Math.sin(a) * (tickR + len));
+          ctx.stroke();
+        }
+        const streakBoost = Math.min(28, vel * 380);
+        streaks.forEach((s, idx) => {
+          const d0 = minDim * s.dist;
+          const d1 = d0 + s.len + streakBoost;
+          ctx.strokeStyle = idx % 2 === 0 ? '#60a5fa' : accent;
+          ctx.globalAlpha = 0.16 + Math.min(0.42, vel * 4.5);
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(s.angle) * d0, Math.sin(s.angle) * d0);
+          ctx.lineTo(Math.cos(s.angle) * d1, Math.sin(s.angle) * d1);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // 3. Glowing inner core sphere (revealed when facets breathe outward mid-scroll)
+      const coreR = radius * (0.58 + explode * 0.7);
+      const coreGrad = ctx.createRadialGradient(
+        cx - coreR * 0.25, cy - coreR * 0.2, coreR * 0.08,
+        cx, cy, coreR
+      );
+      coreGrad.addColorStop(0, '#ffffff');
+      coreGrad.addColorStop(0.28, `rgba(${rightWarm[0]}, ${rightWarm[1]}, ${rightWarm[2]}, 0.92)`);
+      coreGrad.addColorStop(0.68, `rgba(${rightRgb[0]}, ${rightRgb[1]}, ${rightRgb[2]}, 0.55)`);
+      coreGrad.addColorStop(1, 'rgba(59, 130, 246, 0)');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Transform 42 geodesic vertices in 3D
+      const xform = crystal.verts.map((v) => {
         const x1 = v.x * cosY - v.z * sinY;
         const z1 = v.x * sinY + v.z * cosY;
         const y2 = v.y * cosX - z1 * sinX;
         const z2 = v.y * sinX + z1 * cosX;
-        const depth = 2.6 / (2.6 - z2 * 0.85);
-        return { x: cx + x1 * radius * depth, y: cy + y2 * radius * depth, z: z2, depth };
+        return { x: x1, y: y2, z: z2 };
       });
 
-      // Connections
-      const maxEdge = radius * 0.78;
-      ctx.lineWidth = 1;
-      for (let i = 0; i < proj.length; i++) {
-        for (let j = i + 1; j < proj.length; j++) {
-          const a = proj[i];
-          const b = proj[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < maxEdge) {
-            const zAlpha = Math.max(0.06, ((a.z + b.z) * 0.5 + 1) * 0.22);
-            ctx.strokeStyle = accent;
-            ctx.globalAlpha = (1 - d / maxEdge) * zAlpha;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
+      // 5. Build, cull, and painter-sort 80 triangular obsidian facets
+      const drawFaces = [];
+      for (let i = 0; i < crystal.faces.length; i++) {
+        const [ia, ib, ic] = crystal.faces[i];
+        const a = xform[ia];
+        const b = xform[ib];
+        const c = xform[ic];
+
+        const cx3 = (a.x + b.x + c.x) / 3;
+        const cy3 = (a.y + b.y + c.y) / 3;
+        const cz3 = (a.z + b.z + c.z) / 3;
+
+        // Outward face normal from cross product, verified against centroid
+        const e1x = b.x - a.x, e1y = b.y - a.y, e1z = b.z - a.z;
+        const e2x = c.x - a.x, e2y = c.y - a.y, e2z = c.z - a.z;
+        let nx = e1y * e2z - e1z * e2y;
+        let ny = e1z * e2x - e1x * e2z;
+        let nz = e1x * e2y - e1y * e2x;
+        const nLen = Math.hypot(nx, ny, nz) || 1;
+        nx /= nLen; ny /= nLen; nz /= nLen;
+        if (nx * cx3 + ny * cy3 + nz * cz3 < 0) {
+          nx = -nx; ny = -ny; nz = -nz;
         }
+        if (nz < -0.14) continue;
+
+        const ox = nx * explode;
+        const oy = ny * explode;
+        const oz = nz * explode;
+        const projectV = (v) => {
+          const vz = v.z + oz;
+          const depth = 2.85 / (2.85 - vz * 0.88);
+          return {
+            x: cx + (v.x + ox) * radius * depth,
+            y: cy + (v.y + oy) * radius * depth
+          };
+        };
+
+        drawFaces.push({
+          z: cz3 + oz,
+          nx,
+          ny,
+          nz,
+          p0: projectV(a),
+          p1: projectV(b),
+          p2: projectV(c)
+        });
+      }
+      drawFaces.sort((u, v) => u.z - v.z);
+
+      // Dual studio lighting on solid obsidian metal facets
+      for (let i = 0; i < drawFaces.length; i++) {
+        const f = drawFaces[i];
+        const blueDiff = Math.max(0, f.nx * -0.85 + f.ny * -0.25 + f.nz * 0.46);
+        const rightDiff = Math.max(0, f.nx * 0.88 + f.ny * -0.16 + f.nz * 0.45);
+        const frontFill = Math.max(0, f.nz) * 0.25;
+        const rim = Math.pow(1 - Math.max(0, f.nz), 2.1);
+        const blueSpec = Math.pow(blueDiff, 2.2);
+        const rightSpec = Math.pow(rightDiff, 2.2);
+
+        const rCol = Math.min(255, Math.round(11 + frontFill * 18 + 42 * blueDiff + rightRgb[0] * (rightDiff * 0.58 + rightSpec * 0.55) + rightWarm[0] * rightSpec * rim * 0.65));
+        const gCol = Math.min(255, Math.round(12 + frontFill * 20 + 115 * blueDiff + 95 * blueSpec * rim + rightRgb[1] * (rightDiff * 0.45 + rightSpec * 0.42)));
+        const bCol = Math.min(255, Math.round(18 + frontFill * 28 + 215 * blueDiff + 185 * blueSpec * (0.4 + rim * 0.7) + rightRgb[2] * (rightDiff * 0.42)));
+
+        ctx.beginPath();
+        ctx.moveTo(f.p0.x, f.p0.y);
+        ctx.lineTo(f.p1.x, f.p1.y);
+        ctx.lineTo(f.p2.x, f.p2.y);
+        ctx.closePath();
+        ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+        ctx.fill();
+
+        const edgeAlpha = (0.09 + rim * 0.34).toFixed(2);
+        ctx.strokeStyle = f.nx < 0
+          ? `rgba(147, 197, 253, ${edgeAlpha})`
+          : `rgba(${rightWarm[0]}, ${rightWarm[1]}, ${rightWarm[2]}, ${edgeAlpha})`;
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
       }
 
-      // Vertices
-      for (let i = 0; i < proj.length; i++) {
-        const p = proj[i];
-        ctx.fillStyle = p.z > 0.25 ? '#fafafa' : accent;
-        ctx.globalAlpha = Math.max(0.2, (p.z + 1) * 0.45);
+      // 6. Dual Orbital Gimbal Rings + glowing traveler nodes
+      const drawOrbit = (tiltRot, rxScale, ryScale, speed, strokeCol, nodeCol) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(tiltRot);
+        const rx = radius * rxScale;
+        const ry = radius * ryScale;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = 0.52;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 1.4 + p.depth * 0.9, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const t = now * speed + displayProg * Math.PI * 3.2;
+        const nx = Math.cos(t) * rx;
+        const ny = Math.sin(t) * ry;
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = nodeCol;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 3.6, 0, Math.PI * 2);
         ctx.fill();
-      }
+        ctx.globalAlpha = 0.28;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      drawOrbit(-0.42 + displayProg * 0.9, 1.34, 0.42, 0.0014, '#3b82f6', '#93c5fd');
+      drawOrbit(0.54 - displayProg * 1.1, 1.44, 0.36, -0.0011, accent, '#fafafa');
       ctx.globalAlpha = 1;
     });
   }
