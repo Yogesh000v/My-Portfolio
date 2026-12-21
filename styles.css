@@ -2867,6 +2867,49 @@ body.kb-open .mobile-dock {
   border: 1px solid rgba(148, 163, 184, 0.24);
 }
 
+/* Interactive 3D GLB Avatar Stage */
+.char-visual--glb {
+  position: relative;
+  width: 100%;
+  height: clamp(380px, 52vw, 500px);
+  border-radius: 22px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, rgba(var(--blue-rgb), 0.12), rgba(4, 6, 11, 0.92) 72%);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  cursor: grab;
+  touch-action: pan-y;
+}
+.char-visual--glb:active { cursor: grabbing; }
+.glb-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.55s var(--ease);
+}
+.char-visual--glb.is-glb-ready .glb-canvas { opacity: 1; }
+.char-visual--glb .char-fallback {
+  max-height: 100%;
+  object-fit: contain;
+  opacity: 0.45;
+}
+.glb-status {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 5;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: rgba(4, 6, 11, 0.85);
+  border: 1px solid rgba(var(--blue-rgb), 0.42);
+  font-size: 11px;
+  color: var(--blue);
+  letter-spacing: 0.08em;
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
