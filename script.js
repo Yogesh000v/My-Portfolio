@@ -51,7 +51,7 @@
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
       whatsapp: '[FILL: wa.me link]',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=41',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=42',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -2004,10 +2004,288 @@
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
 
+  /* =====================================================================
+     11. INTERACTIVE CURSOR-PHYSICS 3D TECH BALLS ("MY TECHSTACK")
+  ===================================================================== */
+  const initTechBalls = () => {
+    const stage = $('#techBallsStage');
+    const canvas = $('#techBallsCanvas');
+    const tooltip = $('#techBallsTooltip');
+    if (!stage || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const palette = {
+      'JS': ['#facc15', '#111827'],
+      'Py': ['#3b82f6', '#fef08a'],
+      'FA': ['#0d9488', '#ffffff'],
+      'Rc': ['#38bdf8', '#082f49'],
+      'SQ': ['#0284c7', '#ffffff'],
+      'PG': ['#336791', '#ffffff'],
+      'SL': ['#0ea5e9', '#ffffff'],
+      'Nd': ['#22c55e', '#052e16'],
+      'Ex': ['#1e293b', '#f8fafc'],
+      'C+': ['#2563eb', '#ffffff'],
+      'C#': ['#7c3aed', '#ffffff'],
+      'Jv': ['#ea580c', '#ffffff'],
+      'H5': ['#f97316', '#ffffff'],
+      'C3': ['#2563eb', '#ffffff'],
+      '.N': ['#6d28d9', '#ffffff'],
+      'AP': ['#06b6d4', '#083344'],
+      'EJ': ['#ef4444', '#ffffff'],
+      'OR': ['#ec4899', '#ffffff'],
+      'VM': ['#14b8a6', '#ffffff'],
+      'Gt': ['#f05032', '#ffffff'],
+      'GH': ['#0f172a', '#ffffff'],
+      'VS': ['#007acc', '#ffffff'],
+      'PB': ['#f59e0b', '#1c1917'],
+      'Tb': ['#e11d48', '#ffffff'],
+      'XL': ['#16a34a', '#ffffff'],
+      'Rn': ['#4338ca', '#ffffff']
+    };
+
+    const items = [];
+    const seen = new Set();
+    PROFILE.skills.filter((g) => g.realTech).forEach((g) => {
+      g.items.forEach((it) => {
+        if (seen.has(it.name)) return;
+        seen.add(it.name);
+        items.push(it);
+      });
+    });
+
+    let cw = 0, ch = 0, inView = true;
+    const pointer = { x: -999, y: -999, active: false, r: 24 };
+    let balls = [];
+
+    const makeBalls = () => {
+      const mobile = cw < 560;
+      const baseR = mobile ? 23 : 33;
+      const cx = cw * 0.5;
+      const cy = ch * 0.56;
+      balls = items.map((it, i) => {
+        const angle = (i / items.length) * Math.PI * 2;
+        const spread = mobile ? 90 : 185;
+        const r = baseR + (i % 4 === 0 ? 7 : i % 3 === 0 ? -3 : 1);
+        const [bg, fg] = palette[it.glyph] || ['#38bdf8', '#ffffff'];
+        return {
+          name: it.name,
+          glyph: it.glyph,
+          bg,
+          fg,
+          r,
+          x: cx + Math.cos(angle) * spread * (0.45 + Math.random() * 0.55),
+          y: cy + Math.sin(angle) * (spread * 0.42) * (0.5 + Math.random() * 0.5),
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: (Math.random() - 0.5) * 1.2,
+          rot: (Math.random() - 0.5) * 0.9,
+          vrot: (Math.random() - 0.5) * 0.015
+        };
+      });
+    };
+
+    const resize = () => {
+      const r = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, resolvedPerfTier === 'lite' ? 1 : 2);
+      cw = Math.max(1, r.width);
+      ch = Math.max(1, r.height);
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!balls.length) makeBalls();
+    };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    const setPointer = (clientX, clientY) => {
+      const r = canvas.getBoundingClientRect();
+      pointer.x = clientX - r.left;
+      pointer.y = clientY - r.top;
+      pointer.active = true;
+    };
+    canvas.addEventListener('pointermove', (e) => setPointer(e.clientX, e.clientY), { passive: true });
+    canvas.addEventListener('pointerdown', (e) => {
+      setPointer(e.clientX, e.clientY);
+      const hit = balls.find((b) => Math.hypot(pointer.x - b.x, pointer.y - b.y) <= b.r + 4);
+      if (hit && tooltip) {
+        const used = findUsedIn(hit.name);
+        tooltip.textContent = used.length ? `${hit.name} · Used in ${used[0]}` : hit.name;
+        tooltip.hidden = false;
+      }
+    }, { passive: true });
+    canvas.addEventListener('pointerleave', () => { pointer.active = false; }, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((ents) => { inView = ents[0].isIntersecting; }, { rootMargin: '120px 0px' }).observe(stage);
+    }
+
+    registerRaf(() => {
+      if (document.hidden || !inView) return;
+      ctx.clearRect(0, 0, cw, ch);
+
+      const cx = cw * 0.5;
+      const cy = ch * 0.58;
+      let hovered = null;
+
+      // Physics step
+      if (!prefersReducedMotion) {
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          // Soft horizontal cluster pull so balls bunch like a wide cloud
+          b.vx += (cx - b.x) * 0.00075;
+          b.vy += (cy - b.y) * 0.00145;
+
+          // Cursor collider push
+          if (pointer.active) {
+            const dx = b.x - pointer.x;
+            const dy = b.y - pointer.y;
+            const d = Math.hypot(dx, dy) || 0.001;
+            const minD = b.r + pointer.r + 18;
+            if (d < minD) {
+              const force = ((minD - d) / minD) * 2.1;
+              b.vx += (dx / d) * force;
+              b.vy += (dy / d) * force;
+              b.vrot += (dx * 0.0008);
+            }
+            if (d < b.r + 4) hovered = b;
+          }
+
+          b.vx *= 0.962;
+          b.vy *= 0.962;
+          b.vrot *= 0.96;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.rot += b.vrot + b.vx * 0.004;
+
+          // Wall bounds
+          if (b.x - b.r < 12) { b.x = b.r + 12; b.vx = Math.abs(b.vx) * 0.72; }
+          if (b.x + b.r > cw - 12) { b.x = cw - b.r - 12; b.vx = -Math.abs(b.vx) * 0.72; }
+          if (b.y - b.r < 68) { b.y = b.r + 68; b.vy = Math.abs(b.vy) * 0.65; }
+          if (b.y + b.r > ch - 28) { b.y = ch - b.r - 28; b.vy = -Math.abs(b.vy) * 0.68; }
+        }
+
+        // Ball-to-ball elastic collisions (2 passes for crisp stacking)
+        for (let pass = 0; pass < 2; pass++) {
+          for (let i = 0; i < balls.length; i++) {
+            for (let j = i + 1; j < balls.length; j++) {
+              const a = balls[i];
+              const b = balls[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy) || 0.001;
+              const minDist = a.r + b.r + 2;
+              if (dist < minDist) {
+                const overlap = (minDist - dist) * 0.5;
+                const nx = dx / dist;
+                const ny = dy / dist;
+                a.x -= nx * overlap;
+                a.y -= ny * overlap;
+                b.x += nx * overlap;
+                b.y += ny * overlap;
+
+                const dvx = b.vx - a.vx;
+                const dvy = b.vy - a.vy;
+                const rel = dvx * nx + dvy * ny;
+                if (rel < 0) {
+                  const imp = rel * 0.58;
+                  a.vx += imp * nx;
+                  a.vy += imp * ny;
+                  b.vx -= imp * nx;
+                  b.vy -= imp * ny;
+                  a.vrot -= imp * 0.004;
+                  b.vrot += imp * 0.004;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      if (tooltip && pointer.active) {
+        if (hovered) {
+          const used = findUsedIn(hovered.name);
+          tooltip.textContent = used.length ? `${hovered.name} · Used in ${used[0]}` : hovered.name;
+          tooltip.hidden = false;
+        }
+      }
+
+      // Draw glossy 3D pearl-white spheres
+      for (let i = 0; i < balls.length; i++) {
+        const b = balls[i];
+        ctx.save();
+        ctx.translate(b.x, b.y);
+
+        // Drop shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.34)';
+        ctx.beginPath();
+        ctx.ellipse(3, b.r * 0.85, b.r * 0.72, b.r * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pearl white 3D sphere shading
+        const g = ctx.createRadialGradient(-b.r * 0.34, -b.r * 0.36, b.r * 0.08, 0, 0, b.r);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.56, '#eef2f6');
+        g.addColorStop(0.86, '#cbd5e1');
+        g.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Clip rotated colored brand sticker on sphere
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r - 1, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.rotate(b.rot);
+
+        const s = b.r * 1.02;
+        ctx.fillStyle = b.bg;
+        ctx.beginPath();
+        ctx.roundRect(-s * 0.56, -s * 0.42, s * 1.12, s * 0.84, 7);
+        ctx.fill();
+
+        ctx.fillStyle = b.fg;
+        ctx.font = `700 ${Math.round(b.r * 0.52)}px "Space Grotesk", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.glyph, 0, 1);
+        ctx.restore();
+
+        // Top-left glossy highlight over sticker
+        const spec = ctx.createRadialGradient(-b.r * 0.32, -b.r * 0.34, 1, -b.r * 0.32, -b.r * 0.34, b.r * 0.6);
+        spec.addColorStop(0, 'rgba(255,255,255,0.62)');
+        spec.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = spec;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Draw purple/accent cursor collider ball (just like Image 1!)
+      if (pointer.active) {
+        const cg = ctx.createRadialGradient(pointer.x - 6, pointer.y - 7, 2, pointer.x, pointer.y, pointer.r);
+        cg.addColorStop(0, '#c084fc');
+        cg.addColorStop(0.55, '#6d28d9');
+        cg.addColorStop(1, '#2e1065');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, pointer.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(216,180,254,0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    });
+  };
+
   /* Boot Render */
   renderHero();
   renderMissions();
   renderArsenal();
+  initTechBalls();
   renderJourney();
   initTerminal();
   initContact();
