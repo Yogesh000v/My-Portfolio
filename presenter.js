@@ -213,9 +213,15 @@
       setSlide(clamped, true);
     }
 
-    // Show presenter HUD smoothly once user starts scrolling (stays compact on hero!)
+    // Show presenter HUD smoothly once user starts scrolling (hide inside #resume so it never overlaps the big PPT stage!)
     function updateVisibility() {
-      const show = window.scrollY > 140;
+      const resumeEl = document.getElementById('resume');
+      let onResume = false;
+      if (resumeEl) {
+        const r = resumeEl.getBoundingClientRect();
+        onResume = r.top < window.innerHeight * 0.6 && r.bottom > window.innerHeight * 0.25;
+      }
+      const show = window.scrollY > 140 && !onResume;
       hud.classList.toggle('is-visible', show);
     }
     updateVisibility();

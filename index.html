@@ -61,8 +61,8 @@
     }
   }
   </script>
-  <link rel="preload" href="./assets/model.glb?v=91" as="fetch" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=91">
+  <link rel="preload" href="./assets/model.glb?v=92" as="fetch" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=92">
 </head>
 <body>
   <noscript>
@@ -70,7 +70,7 @@
       <strong>Yogesh Kumar</strong> — Full-Stack Developer &amp; B.Tech CSE '27.<br>
       <a href="https://github.com/yogesh000v" target="_blank" rel="noopener noreferrer" style="color:#ffb703">GitHub</a> ·
       <a href="https://www.linkedin.com/in/yogesh000v" target="_blank" rel="noopener noreferrer" style="color:#ffb703">LinkedIn</a> ·
-      <a href="Yogesh_Kumar_Resume.pdf?v=91" style="color:#ffb703">Resume PDF</a> ·
+      <a href="Yogesh_Kumar_Resume.pdf?v=92" style="color:#ffb703">Resume PDF</a> ·
       <a href="resume.html" style="color:#ffb703">HTML Resume</a>
     </div>
   </noscript>
@@ -176,7 +176,7 @@
       <a class="drawer-link sfx-tap" href="#resume">05 · Resume</a>
       <a class="drawer-link sfx-tap" href="#credentials">06 · Experience &amp; Certs</a>
       <a class="drawer-link sfx-tap" href="#contact">07 · Contact</a>
-      <a class="drawer-link drawer-link--cta sfx-tap" href="Yogesh_Kumar_Resume.pdf?v=91" download="Yogesh_Kumar_Resume.pdf">Download Resume PDF ↓</a>
+      <a class="drawer-link drawer-link--cta sfx-tap" href="Yogesh_Kumar_Resume.pdf?v=92" download="Yogesh_Kumar_Resume.pdf">Download Resume PDF ↓</a>
     </div>
   </header>
 
@@ -245,7 +245,7 @@
             <a href="#resume" class="ff-btn ff-btn--glass magnetic sfx-tap">
               <span>VIEW RESUME</span>
             </a>
-            <a href="Yogesh_Kumar_Resume.pdf?v=91" download="Yogesh_Kumar_Resume.pdf" class="ff-btn ff-btn--ice magnetic sfx-tap">
+            <a href="Yogesh_Kumar_Resume.pdf?v=92" download="Yogesh_Kumar_Resume.pdf" class="ff-btn ff-btn--ice magnetic sfx-tap">
               <span>PDF ↓</span>
             </a>
           </div>
@@ -291,7 +291,7 @@
 
           <div class="hero-3d-stage" id="hero3dStage" role="img" aria-label="Interactive 3D character of Yogesh Kumar coding at a dual-monitor FastAPI and SQL analytics workstation">
             <img
-              src="./assets/hero-workstation-fallback.webp?v=91"
+              src="./assets/hero-workstation-fallback.webp?v=92"
               alt="Stylized developer workstation preview"
               class="hero-3d-fallback"
               width="800"
@@ -580,7 +580,50 @@
         <div class="section-head reveal">
           <span class="section-eyebrow mono">// CURRICULUM VITAE</span>
           <h2 class="section-title" id="resumeTitle">Official <span class="text-fire">Resume</span></h2>
-          <p class="section-desc">Complete resume integrated directly on the page — preview the original PDF inline, open the print-ready view, or download instantly.</p>
+          <p class="section-desc">Watch my 3D avatar present my resume slide by slide — or inspect, print, and download the official PDF below.</p>
+        </div>
+
+        <!-- ===========================================================
+             3D PPT PRESENTATION STAGE (Mixamo FBX + AnimationMixer)
+             =========================================================== -->
+        <div class="ppt-stage reveal" id="pptStage" aria-label="Interactive 3D resume presentation">
+          <div class="ppt-grid">
+            <div class="ppt-avatar-col">
+              <div class="ppt-avatar-wrap">
+                <canvas id="pptCanvas" aria-label="3D character of Yogesh Kumar presenting resume slides"></canvas>
+              </div>
+              <div class="ppt-state mono" id="pptState">READY TO PRESENT</div>
+            </div>
+
+            <div class="ppt-screen-col">
+              <div class="ppt-screen">
+                <div class="ppt-screen-bar">
+                  <span class="ppt-slide-tag mono" id="pptSlideTag">SLIDE 01 / 04 · INTRO</span>
+                  <span class="ppt-dots" aria-hidden="true">
+                    <button type="button" class="ppt-dot is-active" aria-label="Go to slide 1"></button>
+                    <button type="button" class="ppt-dot" aria-label="Go to slide 2"></button>
+                    <button type="button" class="ppt-dot" aria-label="Go to slide 3"></button>
+                    <button type="button" class="ppt-dot" aria-label="Go to slide 4"></button>
+                  </span>
+                </div>
+                <div class="ppt-slide-body">
+                  <h3 class="ppt-slide-title" id="pptSlideTitle">Yogesh Kumar</h3>
+                  <p class="ppt-slide-sub" id="pptSlideSub">Full-Stack Developer &amp; Data Analytics Enthusiast · B.Tech CSE '27</p>
+                  <ul class="ppt-slide-list" id="pptSlideList"></ul>
+                </div>
+                <div class="ppt-controls">
+                  <button type="button" class="ff-btn ff-btn--sm ff-btn--glass" id="pptPrev" disabled>‹ Previous</button>
+                  <button type="button" class="ff-btn ff-btn--sm ff-btn--glass" id="pptPause" aria-pressed="false">⏸ Pause</button>
+                  <button type="button" class="ff-btn ff-btn--sm ff-btn--gold" id="pptNext">Next ›</button>
+                </div>
+              </div>
+
+              <div class="ppt-caption-box" role="status" aria-live="polite">
+                <span class="ppt-cap-tag mono">SPEAKING</span>
+                <p class="ppt-caption" id="pptCaption"></p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="dossier-card reveal">
@@ -600,7 +643,7 @@
               <a href="resume.html" class="ff-btn ff-btn--sm ff-btn--ice sfx-tap">
                 <span>Print View ↗</span>
               </a>
-              <a href="Yogesh_Kumar_Resume.pdf?v=91" download="Yogesh_Kumar_Resume.pdf" class="ff-btn ff-btn--sm ff-btn--gold sfx-tap">
+              <a href="Yogesh_Kumar_Resume.pdf?v=92" download="Yogesh_Kumar_Resume.pdf" class="ff-btn ff-btn--sm ff-btn--gold sfx-tap">
                 <span>Download PDF ↓</span>
               </a>
             </div>
@@ -858,7 +901,7 @@
             </div>
 
             <div class="resume-row">
-              <a class="ff-btn ff-btn--sm ff-btn--gold sfx-tap" href="Yogesh_Kumar_Resume.pdf?v=91" download="Yogesh_Kumar_Resume.pdf">Download PDF</a>
+              <a class="ff-btn ff-btn--sm ff-btn--gold sfx-tap" href="Yogesh_Kumar_Resume.pdf?v=92" download="Yogesh_Kumar_Resume.pdf">Download PDF</a>
               <a class="ff-btn ff-btn--sm ff-btn--glass sfx-tap" href="resume.html">View HTML Resume</a>
             </div>
           </aside>
@@ -904,15 +947,15 @@
           <h3 class="modal-title" id="pdfModalTitle">Yogesh Kumar — Resume</h3>
         </div>
         <div class="modal-head-actions">
-          <a href="Yogesh_Kumar_Resume.pdf?v=91" download="Yogesh_Kumar_Resume.pdf" class="ff-btn ff-btn--sm ff-btn--gold sfx-tap">Download PDF</a>
+          <a href="Yogesh_Kumar_Resume.pdf?v=92" download="Yogesh_Kumar_Resume.pdf" class="ff-btn ff-btn--sm ff-btn--gold sfx-tap">Download PDF</a>
           <button type="button" class="modal-close sfx-tap" id="pdfModalClose" aria-label="Close PDF viewer">✕</button>
         </div>
       </div>
       <div class="modal-body modal-body--pdf">
-        <iframe src="Yogesh_Kumar_Resume.pdf?v=91#toolbar=1&navpanes=0" title="Yogesh Kumar Resume PDF" class="pdf-iframe"></iframe>
+        <iframe src="Yogesh_Kumar_Resume.pdf?v=92#toolbar=1&navpanes=0" title="Yogesh Kumar Resume PDF" class="pdf-iframe"></iframe>
         <p class="pdf-fallback mono">
           PDF not displaying inline?
-          <a href="Yogesh_Kumar_Resume.pdf?v=91" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
+          <a href="Yogesh_Kumar_Resume.pdf?v=92" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
           or
           <a href="resume.html">View HTML Resume ↗</a>
         </p>
@@ -923,9 +966,10 @@
   <!-- Status Toast Notification -->
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=91" defer></script>
-  <script src="presenter.js?v=91" defer></script>
-  <script type="module" src="presenter-3d.js?v=91"></script>
-  <script type="module" src="avatar-scene.js?v=91"></script>
+  <script src="script.js?v=92" defer></script>
+  <script src="presenter.js?v=92" defer></script>
+  <script type="module" src="presenter-3d.js?v=92"></script>
+  <script type="module" src="resume-presenter.js?v=92"></script>
+  <script type="module" src="avatar-scene.js?v=92"></script>
 </body>
 </html>

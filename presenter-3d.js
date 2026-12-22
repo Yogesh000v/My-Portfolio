@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    slide change, and points toward the active section.
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=91';
+const MODEL_URL = './assets/model.glb?v=92';
 
 function initPresenter3D() {
   const wrap = document.getElementById('presenter3dWrap');
