@@ -19,7 +19,7 @@
       githubDisplay: 'github.com/yogesh000v',
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=51',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=56',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -31,11 +31,12 @@
         simulatedNote: 'Sensor and IoT data in the demo is simulated.',
         hasCropDemo: true,
         title: 'AI Smart Agriculture Assistant',
-        tag: 'AI / Vision · Nov 2026 · Live',
+        tag: 'Featured Project · AI / Vision · Live',
+        screenshot: './assets/project-agri.png',
         description: 'Full-stack farming web platform featuring crop recommendation, plant disease scanning (38 crops), 3-zone irrigation control, produce marketplace, live Open-Meteo weather, vision AI analysis, and 9 language options.',
         tech: ['Python', 'FastAPI', 'JavaScript', 'SQLite', 'PostgreSQL', 'Open-Meteo API', 'Vision AI'],
         problem: 'Farmers need fast crop disease diagnosis, localized language support, and live weather-aware irrigation guidance in one accessible interface.',
-        solution: 'Built a FastAPI + vanilla JS platform integrating vision AI models for 38-crop disease scanning, Open-Meteo live weather, 3-zone irrigation control, and a 9-language interface.',
+        solution: 'Built a 50+ endpoint FastAPI backend, SQLite/PostgreSQL persistence, vision AI analysis for 38 crops, Open-Meteo weather, 3-zone irrigation control, TOTP 2FA admin auth, and a 9-language UI.',
         role: 'Sole full-stack developer — designed the 50+ endpoint FastAPI backend, SQLite/PostgreSQL persistence, hashed auth with admin TOTP 2FA, and responsive UI.',
         result: 'Delivered an end-to-end agricultural web system with simulated-data fallback, multilingual UX, and live deployment.',
         diagram: [
@@ -52,11 +53,12 @@
         id: 'ems',
         honestBadge: 'Front-end demo · simulated OTP/RBAC',
         title: 'Staff Room – Employee Management System',
-        tag: 'Full-Stack Portal · Nov 2026 · Live',
+        tag: 'Full-Stack Portal · Live',
+        screenshot: './assets/project-ems.png',
         description: 'Responsive web application featuring 4 modules (dashboard, employees, departments, login history), full CRUD operations, EmailJS OTP verification, and 3-role RBAC (Admin, HR, Employee).',
         tech: ['JavaScript', 'HTML', 'CSS', 'EmailJS'],
         problem: 'HR teams and employees need structured directory workflows, role-gated access, and verifiable login security without heavy setup.',
-        solution: 'Created a 4-module portal (dashboard, employees, departments, login history) with EmailJS OTP verification, 3-role RBAC, search/filtering, and CSV export.',
+        solution: 'Created a 4-module portal (dashboard, employees, departments, login history) with full CRUD operations, EmailJS OTP verification, 3-role RBAC, search/filtering, and CSV export.',
         role: 'End-to-end frontend & auth flow developer — built CRUD state management, role guards, theme switching, and OTP verification.',
         result: 'Shipped a responsive multi-role portal with dark/light themes, login audit history, and live GitHub Pages deployment.',
         diagram: [
@@ -72,11 +74,11 @@
       {
         id: 'stayhub',
         title: 'StayHub (Airbnb Clone)',
-        tag: 'Web App, Hospitality',
+        tag: 'Web App · Hospitality',
         description: 'A modern property rental and listing platform with responsive UI, structured navigation and collaborative architecture.',
         tech: ['HTML', 'CSS', 'JavaScript', 'Node.js', 'SQL'],
         problem: 'Property renters and hosts need clear, responsive listing navigation backed by structured relational storage.',
-        solution: 'Built a property rental and listing platform with responsive UI layouts, structured navigation, and a Node.js + SQL backend.',
+        solution: 'Built a property rental and listing platform with responsive UI layouts, structured navigation, and a Node.js + SQL backend architecture.',
         role: 'Collaborated on frontend views, navigation structure, and Node.js / SQL integration.',
         result: 'Delivered a structured hospitality listing web application with clean responsive architecture.',
         diagram: [
@@ -86,23 +88,6 @@
           { label: 'Client UI', sub: 'Property Feed' }
         ],
         artType: 'stayhub',
-        liveUrl: '[FILL: Live URL]',
-        repoUrl: '[FILL: GitHub repo]'
-      },
-      {
-        id: 'data-build',
-        isPlaceholderBuild: true,
-        title: 'Data Analytics Build',
-        tag: 'Data / Analytics · NEXT BUILD',
-        description: 'Dedicated slot queued for an upcoming Power BI dashboard or SQL analytics case study.',
-        tech: ['Power BI', 'SQL', 'MS Excel', 'Tableau'],
-        diagram: [
-          { label: 'Raw Data', sub: 'CSV / SQL' },
-          { label: 'Clean & Model', sub: 'Excel / SQL' },
-          { label: 'Dashboard', sub: 'Power BI / Tableau' },
-          { label: 'Insights', sub: 'Decision Ready' }
-        ],
-        artType: 'data',
         liveUrl: '[FILL: Live URL]',
         repoUrl: '[FILL: GitHub repo]'
       }
@@ -140,31 +125,14 @@
   };
 
   /* =====================================================================
-     HELPERS & THEME
+     HELPERS & SINGLE-ACCENT DESIGN SYSTEM
   ===================================================================== */
-  const ACCENTS = { cyan: '#5eead4', crimson: '#ff2e4c', violet: '#c084fc' };
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
   const isPlaceholder = (v) => typeof v === 'string' && v.trim().startsWith('[FILL');
   const getEmail = () => PROFILE.links.emailParts.join('@');
-
-  const safeGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-  const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
-
-  let currentAccent = safeGet('yk-theme-v2') || 'cyan';
-  if (!ACCENTS[currentAccent]) currentAccent = 'cyan';
-  const setAccent = (key, announce = false) => {
-    if (!ACCENTS[key]) return;
-    currentAccent = key;
-    document.documentElement.setAttribute('data-accent', key);
-    safeSet('yk-theme-v2', key);
-    $$('[data-accent-btn]').forEach((b) => b.classList.toggle('is-active', b.dataset.accentBtn === key));
-    if (announce) showToast(`Theme: ${key.toUpperCase()}`);
-  };
-  setAccent(currentAccent, false);
-  $$('[data-accent-btn]').forEach((b) => b.addEventListener('click', () => setAccent(b.dataset.accentBtn, true)));
+  document.documentElement.setAttribute('data-accent', 'cyan');
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -192,31 +160,6 @@
       document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast(msg);
     } catch (_) { showToast('Copy unavailable'); }
   };
-
-  /* Glowing Orb Cursor */
-  if (isFinePointer && !prefersReducedMotion) {
-    const orb = $('#cursorOrb');
-    const lbl = $('#cursorOrbLabel');
-    let tx = -100, ty = -100, rx = -100, ry = -100;
-    window.addEventListener('pointermove', (e) => {
-      tx = e.clientX; ty = e.clientY;
-      const hoverEl = e.target.closest('a, button, .cap-card');
-      orb?.classList.toggle('is-big', Boolean(hoverEl));
-      const slide = e.target.closest('.mission-art');
-      orb?.classList.toggle('is-label', Boolean(slide));
-      if (lbl) lbl.textContent = slide ? 'INSPECT' : '';
-    }, { passive: true });
-    const stepOrb = () => {
-      rx += (tx - rx) * 0.16;
-      ry += (ty - ry) * 0.16;
-      if (orb) {
-        const s = orb.classList.contains('is-big') ? 29 : 17;
-        orb.style.transform = `translate3d(${rx - s}px, ${ry - s}px, 0)`;
-      }
-      requestAnimationFrame(stepOrb);
-    };
-    requestAnimationFrame(stepOrb);
-  }
 
   /* Tap Ripple */
   document.addEventListener('click', (e) => {
@@ -260,25 +203,8 @@
 
   $('#backToTop')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' }));
 
-  /* Hero Role Swap + TL;DR */
+  /* TL;DR Bar */
   const initHeroAndAbout = () => {
-    const stack = $('#heroRoleStack');
-    const ghost = $('#roleGhost');
-    const main = $('#typingRole');
-    if (stack && ghost && main && !prefersReducedMotion) {
-      let idx = 0;
-      setInterval(() => {
-        if (document.hidden) return;
-        stack.classList.add('is-swapping');
-        setTimeout(() => {
-          idx = (idx + 1) % PROFILE.roles.length;
-          ghost.textContent = PROFILE.roles[idx];
-          main.textContent = PROFILE.roles[(idx + 1) % PROFILE.roles.length];
-          stack.classList.remove('is-swapping');
-        }, 280);
-      }, 2600);
-    }
-
     const tldr = $('#tldrBar');
     if (tldr) {
       [['ROLE', PROFILE.tldr.lookingFor], ['BASE', PROFILE.tldr.basedIn], ['STACK', PROFILE.tldr.coreStack]].forEach(([k, v]) => {
@@ -387,212 +313,135 @@
     return wrap;
   };
 
-  let curProjectIdx = 0;
-  const initWorkCarousel = () => {
-    const stage = $('#workStage');
-    const dots = $('#workDots');
-    if (!stage || !dots) return;
+  /* Featured Projects Showcase (Right After Hero) */
+  const renderProjectsGrid = () => {
+    const grid = $('#projectsGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
 
-    const renderSlide = (idx) => {
-      curProjectIdx = (idx + PROFILE.projects.length) % PROFILE.projects.length;
-      const p = PROFILE.projects[curProjectIdx];
-      stage.innerHTML = '';
+    PROFILE.projects.forEach((p, idx) => {
+      const card = el('article', `project-card reveal${p.featured ? ' project-card--featured' : ''}`);
 
-      const slide = el('div', 'work-slide');
-      const left = el('div');
-      left.append(
-        el('div', 'work-index', `0${curProjectIdx + 1}`),
-        el('h3', 'work-name', p.title),
-        el('div', 'work-cat', p.tag),
-        el('p', 'work-desc', p.description),
-        el('span', 'work-tools-lbl', 'TOOLS & FEATURES'),
-        el('div', 'work-tools-txt', p.tech.join(', '))
+      const media = el('div', 'project-media');
+      if (p.featured) media.appendChild(el('span', 'project-badge', '★ FEATURED'));
+      else media.appendChild(el('span', 'project-badge', `0${idx + 1}`));
+
+      if (p.screenshot) {
+        const img = document.createElement('img');
+        img.className = 'project-shot';
+        img.src = p.screenshot;
+        img.alt = `${p.title} live interface screenshot`;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.width = 1280;
+        img.height = 800;
+        img.addEventListener('error', () => img.replaceWith(buildArt(p.artType)), { once: true });
+        media.appendChild(img);
+      } else {
+        media.appendChild(buildArt(p.artType));
+      }
+
+      const body = el('div', 'project-body');
+      body.append(
+        el('span', 'mono project-kicker', p.tag.toUpperCase()),
+        el('h3', 'project-title', p.title)
       );
 
-      const acts = el('div', 'work-actions');
-      const insp = el('button', 'cta-pill cta-pill--primary', 'INSPECT DOSSIER');
-      insp.type = 'button';
-      insp.addEventListener('click', () => openProjectModal(p));
-      acts.appendChild(insp);
+      const facts = el('div', 'project-facts');
+      const probP = el('p', 'project-fact');
+      probP.append(el('strong', '', 'PROBLEM:'), document.createTextNode(p.problem));
+      const builtP = el('p', 'project-fact');
+      builtP.append(el('strong', '', 'WHAT I BUILT:'), document.createTextNode(p.solution));
+      facts.append(probP, builtP);
+      body.appendChild(facts);
 
+      const tags = el('div', 'project-tags');
+      p.tech.forEach((t) => tags.appendChild(el('span', '', t)));
+      body.appendChild(tags);
+
+      if (p.honestBadge) body.appendChild(el('div', 'project-note', p.honestBadge));
+      else if (p.simulatedNote) body.appendChild(el('div', 'project-note', `${p.simulatedNote} Free-tier backend may wake in ~60s.`));
+      else if (isPlaceholder(p.liveUrl) && isPlaceholder(p.repoUrl)) {
+        body.appendChild(el('div', 'project-note', 'Source & live deployment links pending upload.'));
+      }
+
+      const acts = el('div', 'work-actions');
       if (!isPlaceholder(p.liveUrl)) {
-        const liveA = el('a', 'cta-pill');
+        const liveA = el('a', 'cta-pill cta-pill--primary');
         liveA.href = p.liveUrl; liveA.target = '_blank'; liveA.rel = 'noopener noreferrer';
-        liveA.append(el('span', 'live-dot'), document.createTextNode('LIVE DEMO'));
+        liveA.append(el('span', 'live-dot'), document.createTextNode('Live Demo'));
         acts.appendChild(liveA);
       }
       if (!isPlaceholder(p.repoUrl)) {
-        const ghA = el('a', 'cta-pill', 'GITHUB');
+        const ghA = el('a', 'cta-pill', 'GitHub');
         ghA.href = p.repoUrl; ghA.target = '_blank'; ghA.rel = 'noopener noreferrer';
         acts.appendChild(ghA);
       }
-      left.appendChild(acts);
+      const insp = el('button', isPlaceholder(p.liveUrl) ? 'cta-pill cta-pill--primary' : 'cta-pill', 'Architecture & Details');
+      insp.type = 'button';
+      insp.addEventListener('click', () => openProjectModal(p));
+      acts.appendChild(insp);
+      body.appendChild(acts);
 
-      const right = buildArt(p.artType);
-      right.style.cursor = 'pointer';
-      right.addEventListener('click', () => openProjectModal(p));
-
-      slide.append(left, right);
-      stage.appendChild(slide);
-
-      $$('.work-dot', dots).forEach((d, di) => {
-        d.classList.toggle('is-active', di === curProjectIdx);
-        d.setAttribute('aria-selected', di === curProjectIdx ? 'true' : 'false');
-      });
-    };
-
-    PROFILE.projects.forEach((p, i) => {
-      const d = el('button', 'work-dot');
-      d.type = 'button';
-      d.setAttribute('role', 'tab');
-      d.setAttribute('aria-label', `Show project ${i + 1}: ${p.title}`);
-      d.addEventListener('click', () => renderSlide(i));
-      dots.appendChild(d);
+      card.append(media, body);
+      grid.appendChild(card);
     });
-
-    $('#workPrevBtn')?.addEventListener('click', () => renderSlide(curProjectIdx - 1));
-    $('#workNextBtn')?.addEventListener('click', () => renderSlide(curProjectIdx + 1));
-    renderSlide(0);
   };
 
-  /* Interactive Physics Tech Stack Balls */
+  /* Scannable Categorized Skills Grid */
   const findUsedIn = (name) => {
     const low = name.toLowerCase();
     return PROFILE.projects.filter((p) => p.tech.some((t) => t.toLowerCase().includes(low) || low.includes(t.toLowerCase()))).map((p) => p.title);
   };
 
-  const initTechBalls = () => {
-    const stage = $('#techBallsStage');
-    const canvas = $('#techBallsCanvas');
-    const tooltip = $('#techBallsTooltip');
-    if (!stage || !canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+  const CORE_STACK = new Set(['Python', 'FastAPI', 'JavaScript', 'React.js', 'SQL', 'PostgreSQL', 'Power BI']);
 
-    const palette = {
-      JS: ['#facc15', '#111827'], Python: ['#3b82f6', '#fef08a'], FastAPI: ['#0d9488', '#ffffff'],
-      React: ['#38bdf8', '#082f49'], SQL: ['#0284c7', '#ffffff'], Postgres: ['#336791', '#ffffff'],
-      SQLite: ['#0ea5e9', '#ffffff'], 'Node.js': ['#22c55e', '#052e16'], Express: ['#1e293b', '#f8fafc'],
-      'C++': ['#2563eb', '#ffffff'], 'C#': ['#7c3aed', '#ffffff'], Java: ['#ea580c', '#ffffff'],
-      HTML5: ['#f97316', '#ffffff'], CSS3: ['#2563eb', '#ffffff'], '.NET': ['#6d28d9', '#ffffff'],
-      REST: ['#06b6d4', '#083344'], EmailJS: ['#ef4444', '#ffffff'], OpenRouter: ['#ec4899', '#ffffff'],
-      'Vision AI': ['#14b8a6', '#ffffff'], Git: ['#f05032', '#ffffff'], GitHub: ['#0f172a', '#ffffff'],
-      'VS Code': ['#007acc', '#ffffff'], 'Power BI': ['#f59e0b', '#1c1917'], Tableau: ['#e11d48', '#ffffff'],
-      Excel: ['#16a34a', '#ffffff'], Render: ['#4338ca', '#ffffff']
-    };
+  const renderSkillsGrid = () => {
+    const tabsEl = $('#stackTabs');
+    const grid = $('#skillsGrid');
+    if (!tabsEl || !grid) return;
 
-    const items = [];
-    const seen = new Set();
-    PROFILE.skills.forEach((g) => g.items.forEach((it) => { if (!seen.has(it.name)) { seen.add(it.name); items.push(it); } }));
+    let activeCat = 'All';
+    const categories = ['All', ...PROFILE.skills.map((g) => g.category)];
 
-    let cw = 0, ch = 0, inView = true, balls = [];
-    const pointer = { x: -999, y: -999, active: false, r: 24 };
+    const draw = () => {
+      grid.innerHTML = '';
+      const groups = activeCat === 'All' ? PROFILE.skills : PROFILE.skills.filter((g) => g.category === activeCat);
+      groups.forEach((group) => {
+        const card = el('article', 'stack-group reveal is-in');
+        const head = el('div', 'stack-card-head');
+        head.append(el('h3', 'stack-cat', group.category), el('span', 'stack-count', `0${group.items.length}`));
 
-    const makeBalls = () => {
-      const mobile = cw < 560;
-      const baseR = mobile ? 30 : 42;
-      const cx = cw * 0.5, cy = ch * 0.58;
-      balls = items.map((it, i) => {
-        const a = (i / items.length) * Math.PI * 2;
-        const spread = mobile ? 100 : 210;
-        const [bg, fg] = palette[it.glyph] || ['#38bdf8', '#ffffff'];
-        return {
-          name: it.name, label: it.glyph, bg, fg, r: baseR + (i % 4 === 0 ? 7 : i % 3 === 0 ? -3 : 2),
-          x: cx + Math.cos(a) * spread * (0.45 + Math.random() * 0.55),
-          y: cy + Math.sin(a) * (spread * 0.42) * (0.5 + Math.random() * 0.5),
-          vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.5) * 1.2,
-          rot: (Math.random() - 0.5) * 0.55, vrot: (Math.random() - 0.5) * 0.012
-        };
-      });
-    };
-
-    const resize = () => {
-      const r = stage.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cw = Math.max(1, r.width); ch = Math.max(1, r.height);
-      canvas.width = Math.floor(cw * dpr); canvas.height = Math.floor(ch * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!balls.length) makeBalls();
-    };
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-
-    const setPtr = (x, y) => { const r = canvas.getBoundingClientRect(); pointer.x = x - r.left; pointer.y = y - r.top; pointer.active = true; };
-    canvas.addEventListener('pointermove', (e) => setPtr(e.clientX, e.clientY), { passive: true });
-    canvas.addEventListener('pointerdown', (e) => {
-      setPtr(e.clientX, e.clientY);
-      const hit = balls.find((b) => Math.hypot(pointer.x - b.x, pointer.y - b.y) <= b.r + 4);
-      if (hit && tooltip) { const u = findUsedIn(hit.name); tooltip.textContent = u.length ? `${hit.name} · Used in ${u[0]}` : hit.name; tooltip.hidden = false; }
-    }, { passive: true });
-    canvas.addEventListener('pointerleave', () => { pointer.active = false; }, { passive: true });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((ents) => { inView = ents[0].isIntersecting; }, { rootMargin: '120px 0px' }).observe(stage);
-    }
-
-    const frame = () => {
-      requestAnimationFrame(frame);
-      if (document.hidden || !inView) return;
-      ctx.clearRect(0, 0, cw, ch);
-      const cx = cw * 0.5, cy = ch * 0.58;
-      let hovered = null;
-
-      if (!prefersReducedMotion) {
-        balls.forEach((b) => {
-          b.vx += (cx - b.x) * 0.00075; b.vy += (cy - b.y) * 0.00145;
-          if (pointer.active) {
-            const dx = b.x - pointer.x, dy = b.y - pointer.y, d = Math.hypot(dx, dy) || 0.001;
-            const minD = b.r + pointer.r + 18;
-            if (d < minD) { const f = ((minD - d) / minD) * 2.1; b.vx += (dx / d) * f; b.vy += (dy / d) * f; b.vrot += dx * 0.0008; }
-            if (d < b.r + 4) hovered = b;
-          }
-          b.vx *= 0.962; b.vy *= 0.962; b.vrot *= 0.96; b.x += b.vx; b.y += b.vy; b.rot += b.vrot + b.vx * 0.004;
-          if (b.x - b.r < 12) { b.x = b.r + 12; b.vx = Math.abs(b.vx) * 0.72; }
-          if (b.x + b.r > cw - 12) { b.x = cw - b.r - 12; b.vx = -Math.abs(b.vx) * 0.72; }
-          if (b.y - b.r < 68) { b.y = b.r + 68; b.vy = Math.abs(b.vy) * 0.65; }
-          if (b.y + b.r > ch - 24) { b.y = ch - b.r - 24; b.vy = -Math.abs(b.vy) * 0.68; }
+        const pills = el('div', 'stack-pills');
+        group.items.forEach((it) => {
+          const pill = el('span', `stack-pill${CORE_STACK.has(it.name) ? ' stack-pill--core' : ''}`, it.name);
+          const used = findUsedIn(it.name);
+          if (used.length) pill.title = `Used in: ${used.join(', ')}`;
+          pills.appendChild(pill);
         });
 
-        for (let pass = 0; pass < 2; pass++) {
-          for (let i = 0; i < balls.length; i++) {
-            for (let j = i + 1; j < balls.length; j++) {
-              const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.001, md = a.r + b.r + 2;
-              if (d < md) {
-                const ov = (md - d) * 0.5, nx = dx / d, ny = dy / d;
-                a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
-                const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-                if (rel < 0) { const imp = rel * 0.58; a.vx += imp * nx; a.vy += imp * ny; b.vx -= imp * nx; b.vy -= imp * ny; }
-              }
-            }
-          }
-        }
-      }
-
-      if (tooltip && hovered) { const u = findUsedIn(hovered.name); tooltip.textContent = u.length ? `${hovered.name} · Used in ${u[0]}` : hovered.name; tooltip.hidden = false; }
-
-      balls.forEach((b) => {
-        ctx.save(); ctx.translate(b.x, b.y);
-        ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.beginPath(); ctx.ellipse(3, b.r * 0.85, b.r * 0.72, b.r * 0.22, 0, 0, Math.PI * 2); ctx.fill();
-        const g = ctx.createRadialGradient(-b.r * 0.34, -b.r * 0.36, b.r * 0.08, 0, 0, b.r);
-        g.addColorStop(0, '#fff'); g.addColorStop(0.56, '#eef2f6'); g.addColorStop(0.86, '#cbd5e1'); g.addColorStop(1, '#94a3b8');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill();
-        ctx.save(); ctx.beginPath(); ctx.arc(0, 0, b.r - 1, 0, Math.PI * 2); ctx.clip(); ctx.rotate(b.rot);
-        const s = b.r * 1.28; ctx.fillStyle = b.bg; ctx.beginPath(); ctx.roundRect(-s * 0.62, -b.r * 0.34, s * 1.24, b.r * 0.68, 8); ctx.fill();
-        const fSize = b.label.length >= 9 ? b.r * 0.27 : b.label.length >= 6 ? b.r * 0.32 : b.r * 0.42;
-        ctx.fillStyle = b.fg; ctx.font = `700 ${Math.round(fSize)}px "Space Grotesk", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.label, 0, 1);
-        ctx.restore();
-        const spec = ctx.createRadialGradient(-b.r * 0.32, -b.r * 0.34, 1, -b.r * 0.32, -b.r * 0.34, b.r * 0.6);
-        spec.addColorStop(0, 'rgba(255,255,255,0.62)'); spec.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = spec; ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
+        card.append(head, pills);
+        grid.appendChild(card);
       });
 
-      if (pointer.active) {
-        const cg = ctx.createRadialGradient(pointer.x - 6, pointer.y - 7, 2, pointer.x, pointer.y, pointer.r);
-        cg.addColorStop(0, '#c084fc'); cg.addColorStop(0.55, '#6d28d9'); cg.addColorStop(1, '#2e1065');
-        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(pointer.x, pointer.y, pointer.r, 0, Math.PI * 2); ctx.fill();
-      }
+      $$('.stack-tab', tabsEl).forEach((b) => {
+        const on = b.dataset.cat === activeCat;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
     };
-    requestAnimationFrame(frame);
+
+    categories.forEach((cat) => {
+      const btn = el('button', `stack-tab${cat === activeCat ? ' is-active' : ''}`, cat);
+      btn.type = 'button';
+      btn.dataset.cat = cat;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', cat === activeCat ? 'true' : 'false');
+      btn.addEventListener('click', () => { activeCat = cat; draw(); });
+      tabsEl.appendChild(btn);
+    });
+
+    draw();
   };
 
   /* Certifications */
@@ -603,7 +452,7 @@
       const card = el('article', 'cert-card reveal');
       const col = /deloitte/i.test(c.issuer) ? '#86bc25' : /simplilearn/i.test(c.issuer) ? '#f59e0b' : /chegg/i.test(c.issuer) ? '#ff6600' : '#0a66c2';
       const thumb = el('button', 'cert-thumb-btn'); thumb.type = 'button'; thumb.setAttribute('aria-label', `Preview ${c.title}`);
-      const img = document.createElement('img'); img.src = c.preview; img.alt = c.title; img.loading = 'lazy'; img.decoding = 'async';
+      const img = document.createElement('img'); img.src = c.preview; img.alt = c.title; img.decoding = 'async'; img.width = 640; img.height = 400;
       img.addEventListener('error', () => img.replaceWith(el('span', 'mono', `${c.issuer} // PREVIEW`)), { once: true });
       thumb.append(el('span', 'cert-verified-pill', '✓ VERIFIED'), img);
       thumb.addEventListener('click', () => openCertModal(c));
@@ -626,10 +475,43 @@
     });
   };
 
-  /* Modals */
+  /* Modals with Accessible Focus Trap & Focus Restoration */
   let activeModal = null;
-  const closeModal = (m) => { if (m && !m.hidden) { m.hidden = true; activeModal = null; document.body.style.overflow = ''; } };
-  const openModal = (m) => { m.hidden = false; activeModal = m; document.body.style.overflow = 'hidden'; };
+  let lastTriggerEl = null;
+  const getFocusable = (c) => $$('a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])', c);
+
+  const closeModal = (m) => {
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    activeModal = null;
+    document.body.style.overflow = '';
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') lastTriggerEl.focus();
+    lastTriggerEl = null;
+  };
+  const openModal = (m) => {
+    lastTriggerEl = document.activeElement;
+    m.hidden = false;
+    activeModal = m;
+    document.body.style.overflow = 'hidden';
+    const focusables = getFocusable(m);
+    if (focusables.length) focusables[0].focus();
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeDrawer();
+      if (activeModal) closeModal(activeModal);
+      $('#termWindow')?.classList.remove('is-fullscreen');
+      return;
+    }
+    if (e.key === 'Tab' && activeModal) {
+      const focusables = getFocusable(activeModal);
+      if (!focusables.length) return;
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
 
   const openProjectModal = (p) => {
     const m = $('#projectModal'), body = $('#modalBody');
@@ -684,7 +566,6 @@
   $('#projectModal')?.addEventListener('click', (e) => { if (e.target.id === 'projectModal') closeModal($('#projectModal')); });
   $('#certModalClose')?.addEventListener('click', () => closeModal($('#certModal')));
   $('#certModal')?.addEventListener('click', (e) => { if (e.target.id === 'certModal') closeModal($('#certModal')); });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); if (activeModal) closeModal(activeModal); $('#termWindow')?.classList.remove('is-fullscreen'); } });
 
   /* Terminal */
   const initTerminal = () => {
@@ -695,13 +576,12 @@
       const cmd = raw.trim().toLowerCase();
       if (!cmd) return;
       print(`visitor@yogesh.os:~$ ${raw}`, 't-cmd');
-      if (cmd === 'help') print('Commands: about, work, skills, contact, resume, theme [cyan|crimson|violet], clear', 't-key');
+      if (cmd === 'help') print('Commands: about, work, skills, contact, resume, clear', 't-key');
       else if (cmd === 'about') print(`${PROFILE.name} — B.Tech CSE '27 (CGPA 6.74/10), Gateway Institute, Sonipat`, 't-ok');
       else if (cmd === 'work') PROFILE.projects.forEach((p, i) => print(`0${i + 1}. ${p.title} (${p.tag})`));
       else if (cmd === 'skills') PROFILE.skills.forEach((g) => print(`${g.category.padEnd(10)}: ${g.items.map((i) => i.name).join(', ')}`));
       else if (cmd === 'contact') print(`Email: ${getEmail()} | GitHub: ${PROFILE.links.githubDisplay} | LinkedIn: ${PROFILE.links.linkedinDisplay}`);
       else if (cmd === 'resume') { print('Opening Resume PDF...', 't-ok'); window.open(PROFILE.links.resume, '_blank', 'noopener'); }
-      else if (cmd.startsWith('theme ')) { const k = cmd.split(' ')[1]; if (ACCENTS[k]) { setAccent(k, true); print(`Theme set: ${k}`, 't-ok'); } }
       else if (cmd === 'clear') out.innerHTML = '';
       else print(`command not found: ${cmd} (try \`help\`)`, 't-muted');
     };
@@ -731,11 +611,21 @@
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
       if ($('#contactWebsite')?.value) return;
-      const n = $('#contactName').value.trim(), em = $('#contactEmail').value.trim(), msg = $('#contactMessage').value.trim();
-      $('#errName').textContent = n.length < 2 ? 'Enter your name.' : '';
-      $('#errEmail').textContent = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? 'Enter a valid email.' : '';
-      $('#errMessage').textContent = msg.length < 10 ? 'Min 10 characters.' : '';
-      if (n.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) || msg.length < 10) return;
+      const nameEl = $('#contactName'), emailEl = $('#contactEmail'), msgEl = $('#contactMessage');
+      const n = nameEl.value.trim(), em = emailEl.value.trim(), msg = msgEl.value.trim();
+      const badName = n.length < 2;
+      const badEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+      const badMsg = msg.length < 10;
+
+      $('#errName').textContent = badName ? 'Enter your name.' : '';
+      $('#errEmail').textContent = badEmail ? 'Enter a valid email.' : '';
+      $('#errMessage').textContent = badMsg ? 'Min 10 characters.' : '';
+      nameEl.setAttribute('aria-invalid', badName ? 'true' : 'false');
+      emailEl.setAttribute('aria-invalid', badEmail ? 'true' : 'false');
+      msgEl.setAttribute('aria-invalid', badMsg ? 'true' : 'false');
+
+      const firstBad = badName ? nameEl : badEmail ? emailEl : badMsg ? msgEl : null;
+      if (firstBad) { firstBad.focus(); return; }
       $('#formStatus').textContent = 'Form relay not configured — opening your mail app (nothing was sent automatically).';
       setTimeout(() => { window.location.href = `mailto:${getEmail()}?subject=${encodeURIComponent(`Portfolio Inquiry from ${n}`)}&body=${encodeURIComponent(`${msg}\n\nReply: ${em}`)}`; }, 450);
     });
@@ -744,7 +634,7 @@
   /* Reveals & Scroll Spy */
   const initScrollSpyAndReveals = () => {
     if ('IntersectionObserver' in window) {
-      const ro = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); ro.unobserve(en.target); } }), { threshold: 0.08 });
+      const ro = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); ro.unobserve(en.target); } }), { threshold: 0, rootMargin: '160px 0px' });
       $$('.reveal').forEach((n) => prefersReducedMotion ? n.classList.add('is-in') : ro.observe(n));
 
       const spy = new IntersectionObserver((ents) => {
@@ -753,17 +643,85 @@
           $$('.top-link').forEach((a) => a.classList.toggle('is-active', a.dataset.section === en.target.id));
         });
       }, { rootMargin: '-45% 0px -50% 0px' });
-      ['about', 'missions', 'arsenal', 'journey', 'contact'].forEach((id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
+      ['overview', 'missions', 'about', 'journey', 'arsenal', 'contact'].forEach((id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
     } else {
       $$('.reveal').forEach((n) => n.classList.add('is-in'));
     }
   };
 
+  /* Lazy 3D Loader with Weak-Device & Reduced-Motion Fallback */
+  const initLazy3DLoader = () => {
+    const stage = $('#stage3d');
+    const canvas = $('#stage3dCanvas');
+    const status = $('#stage3dStatus');
+    const modeBtn = $('#stage3dModeBtn');
+    const modeTxt = $('#stage3dModeText');
+    if (!stage || !canvas) return;
+
+    const hasWebGL = () => {
+      try {
+        const testC = document.createElement('canvas');
+        return Boolean(testC.getContext('webgl2') || testC.getContext('webgl'));
+      } catch (_) { return false; }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const forceStatic = params.get('rm') === '1' || prefersReducedMotion;
+    const lowSpec = Boolean(
+      params.get('lite') === '1' ||
+      navigator.connection?.saveData ||
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
+      (navigator.deviceMemory && navigator.deviceMemory <= 2)
+    );
+
+    let loaded = false;
+    const mount3D = () => {
+      if (loaded) return;
+      loaded = true;
+      if (status) { status.hidden = false; status.textContent = 'LOADING 3D...'; }
+      if (modeTxt) modeTxt.textContent = '3D WORKSTATION';
+      modeBtn?.classList.remove('live-pill--static');
+      import('./glb-avatar.js?v=56').catch(() => {
+        if (status) status.hidden = true;
+        if (modeTxt) modeTxt.textContent = 'IMAGE PREVIEW';
+        modeBtn?.classList.add('live-pill--static');
+      });
+    };
+
+    if (forceStatic || !hasWebGL() || lowSpec) {
+      if (status) status.hidden = true;
+      modeBtn?.classList.add('live-pill--static');
+      if (modeTxt) modeTxt.textContent = !forceStatic && hasWebGL() ? 'LITE · LOAD 3D' : 'STATIC PREVIEW';
+      if (!forceStatic && hasWebGL() && modeBtn) {
+        modeBtn.addEventListener('click', mount3D, { once: true });
+      }
+      return;
+    }
+
+    const scheduleMount = () => {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(mount3D, { timeout: 350 });
+      } else {
+        setTimeout(mount3D, 120);
+      }
+    };
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((ents) => {
+        if (ents[0].isIntersecting) { io.disconnect(); scheduleMount(); }
+      }, { rootMargin: '120px 0px' });
+      io.observe(stage);
+    } else {
+      scheduleMount();
+    }
+  };
+
   initHeroAndAbout();
+  initLazy3DLoader();
   initCapAccordion();
+  renderProjectsGrid();
   renderCareer();
-  initWorkCarousel();
-  initTechBalls();
+  renderSkillsGrid();
   renderCerts();
   initTerminal();
   initContact();
