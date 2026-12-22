@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    • Zero gaming lobby gear — 100% Full-Stack & Data Analytics resume focus
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=92';
+const MODEL_URL = './assets/model.glb?v=93';
 const BASE_CAM_ANGLE = 2.38;
 const MIN_CAM_ANGLE = 1.72;
 const MAX_CAM_ANGLE = 2.74;
@@ -27,14 +27,14 @@ const tmpQ1 = new THREE.Quaternion();
 const tmpQ2 = new THREE.Quaternion();
 
 const PALETTE = {
-  bg: '#090a10',
-  bgElev: '#121520',
-  gold: 0xffb703,
-  ice: 0x38bdf8,
-  crimson: 0xef4444,
-  deskTop: 0x151720,
-  frame: 0x0b0c12,
-  chair: 0x141620
+  bg: '#0B0D10',
+  bgElev: '#14171C',
+  gold: 0xB8F34A,
+  ice: 0x9AA3AD,
+  crimson: 0xB8F34A,
+  deskTop: 0x1A1E24,
+  frame: 0x0E1014,
+  chair: 0x161A20
 };
 
 function aimBone(bone, targetWorldPos, poleXWorld = null) {

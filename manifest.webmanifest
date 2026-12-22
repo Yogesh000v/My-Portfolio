@@ -1,12 +1,12 @@
 {
-  "name": "Yogesh Kumar — FF Lobby Portfolio",
+  "name": "Yogesh Kumar — Portfolio",
   "short_name": "Yogesh",
-  "description": "Free Fire Lobby–inspired portfolio of Yogesh Kumar — Full-Stack Developer & AI Builder, B.Tech CSE '27.",
+  "description": "Full-Stack Developer & Data Analytics portfolio of Yogesh Kumar (B.Tech CSE '27).",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a0b10",
-  "theme_color": "#0a0b10",
+  "background_color": "#0B0D10",
+  "theme_color": "#0B0D10",
   "icons": [
     {
       "src": "./assets/icon-192.png",
