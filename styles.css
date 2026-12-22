@@ -1878,11 +1878,14 @@ button.dc-item:hover, a.dc-item:hover { border-color: var(--gold); color: var(--
   object-fit: contain;
   pointer-events: none;
   border-radius: 18px;
-  transition: opacity 240ms var(--ease), visibility 240ms var(--ease);
+  display: none;
 }
-.hero-3d-stage.is-glb-ready .hero-3d-fallback {
-  opacity: 0;
-  visibility: hidden;
+.hero-3d-stage.is-webgl-failed .hero-3d-fallback {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-3d-fallback { display: block; }
+  .hero-3d-canvas { display: none; }
 }
 .hero-3d-canvas {
   position: relative;
