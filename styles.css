@@ -1860,14 +1860,37 @@ button.dc-item:hover, a.dc-item:hover { border-color: var(--gold); color: var(--
 }
 
 /* Dual-Mode Borderless 3D Stage (DESK <-> LOBBY) */
+.hero-stage-wrap {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
 .hero-3d-stage {
   position: relative;
   width: 100%;
-  max-width: 580px;
-  aspect-ratio: 4 / 3.85;
+  max-width: 680px;
+  aspect-ratio: 4 / 3.55;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
   cursor: grab;
   touch-action: pan-y;
   z-index: 1;
+}
+@media (min-width: 1024px) {
+  .hero-3d-stage {
+    width: 114%;
+    max-width: 780px;
+    margin-left: -4%;
+    aspect-ratio: 4 / 3.4;
+  }
 }
 .hero-3d-stage:active { cursor: grabbing; }
 .hero-3d-fallback {
@@ -1877,7 +1900,6 @@ button.dc-item:hover, a.dc-item:hover { border-color: var(--gold); color: var(--
   height: 100%;
   object-fit: contain;
   pointer-events: none;
-  border-radius: 18px;
   display: none;
 }
 .hero-3d-stage.is-webgl-failed .hero-3d-fallback {
@@ -1893,7 +1915,11 @@ button.dc-item:hover, a.dc-item:hover { border-color: var(--gold); color: var(--
   width: 100%;
   height: 100%;
   opacity: 0;
+  background: transparent;
+  border: 0;
   transition: opacity 480ms var(--ease);
+  mask-image: radial-gradient(ellipse 88% 86% at 50% 50%, #000 72%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 88% 86% at 50% 50%, #000 72%, transparent 100%);
 }
 .hero-3d-stage.is-glb-ready .hero-3d-canvas { opacity: 1; }
 
