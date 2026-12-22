@@ -19,7 +19,7 @@
       githubDisplay: 'github.com/yogesh000v',
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=58',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=59',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -423,6 +423,7 @@
         card.append(head, pills);
         grid.appendChild(card);
       });
+      initInteractiveTilt(grid);
 
       $$('.stack-tab', tabsEl).forEach((b) => {
         const on = b.dataset.cat === activeCat;
@@ -632,6 +633,46 @@
     });
   };
 
+  /* Fine-Pointer 3D Interactive Tilt & Spotlight Across All Sections */
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const attachTilt = (node, maxDeg = 3.5, noSpot = false) => {
+    if (!node || !finePointer || prefersReducedMotion || node.dataset.tiltBound) return;
+    node.dataset.tiltBound = '1';
+    node.classList.add('tilt-card');
+    if (noSpot) node.classList.add('tilt-no-spot');
+
+    node.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const r = node.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const nx = (x / Math.max(1, r.width)) * 2 - 1;
+      const ny = (y / Math.max(1, r.height)) * 2 - 1;
+      const rx = (-ny * maxDeg).toFixed(2);
+      const ry = (nx * maxDeg).toFixed(2);
+      node.style.setProperty('--mx', `${Math.round(x)}px`);
+      node.style.setProperty('--my', `${Math.round(y)}px`);
+      node.classList.add('is-tilting');
+      node.style.transform = `perspective(950px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    }, { passive: true });
+
+    node.addEventListener('pointerleave', () => {
+      node.classList.remove('is-tilting');
+      node.style.transform = 'perspective(950px) rotateX(0deg) rotateY(0deg)';
+    }, { passive: true });
+  };
+
+  const initInteractiveTilt = (root = document) => {
+    if (!finePointer || prefersReducedMotion) return;
+    $$('.project-card', root).forEach((el) => attachTilt(el, 3));
+    $$('.cap-card', root).forEach((el) => attachTilt(el, 4));
+    $$('.career-row', root).forEach((el) => attachTilt(el, 2.5, true));
+    $$('.stack-group', root).forEach((el) => attachTilt(el, 4));
+    $$('.cert-card', root).forEach((el) => attachTilt(el, 4));
+    $$('.term-window', root).forEach((el) => attachTilt(el, 2));
+    $$('.contact-side .channel-list', root).forEach((el) => attachTilt(el, 3.5));
+  };
+
   /* Lazy Loader for Contact 3D Signal Module */
   const initContactSignalLoader = () => {
     const contactEl = $('#contact');
@@ -639,7 +680,7 @@
     if (!contactEl || !canvas) return;
 
     const loadMod = () => {
-      import('./contact-signal.js?v=58').catch(() => {});
+      import('./contact-signal.js?v=59').catch(() => {});
     };
 
     if ('IntersectionObserver' in window) {
@@ -655,6 +696,7 @@
   /* Reveals & Scroll Spy */
   const initScrollSpyAndReveals = () => {
     if ('IntersectionObserver' in window) {
+      if (!prefersReducedMotion) document.documentElement.classList.add('has-js');
       const ro = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); ro.unobserve(en.target); } }), { threshold: 0, rootMargin: '160px 0px' });
       $$('.reveal').forEach((n) => prefersReducedMotion ? n.classList.add('is-in') : ro.observe(n));
 
@@ -702,7 +744,7 @@
       if (status) { status.hidden = false; status.textContent = 'LOADING 3D...'; }
       if (modeTxt) modeTxt.textContent = '3D WORKSTATION';
       modeBtn?.classList.remove('live-pill--static');
-      import('./glb-avatar.js?v=58').catch(() => {
+      import('./glb-avatar.js?v=59').catch(() => {
         if (status) status.hidden = true;
         if (modeTxt) modeTxt.textContent = 'IMAGE PREVIEW';
         modeBtn?.classList.add('live-pill--static');
@@ -737,6 +779,24 @@
     }
   };
 
+  const initAmbient3DLoader = () => {
+    const canvas = $('#ambient3dCanvas');
+    if (!canvas || prefersReducedMotion) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('rm') === '1' || params.get('lite') === '1' || navigator.connection?.saveData) return;
+    try {
+      const t = document.createElement('canvas');
+      if (!t.getContext('webgl2') && !t.getContext('webgl')) return;
+    } catch (_) { return; }
+
+    const loadAtmo = () => import('./site-atmosphere.js?v=59').catch(() => {});
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(loadAtmo, { timeout: 650 });
+    } else {
+      setTimeout(loadAtmo, 250);
+    }
+  };
+
   initHeroAndAbout();
   initLazy3DLoader();
   initCapAccordion();
@@ -746,6 +806,8 @@
   renderCerts();
   initTerminal();
   initContact();
+  initInteractiveTilt();
+  initAmbient3DLoader();
   initContactSignalLoader();
   initScrollSpyAndReveals();
 

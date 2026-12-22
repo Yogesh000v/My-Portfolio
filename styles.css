@@ -128,12 +128,36 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
   50% { transform: scale(0.75); opacity: 0.55; }
 }
 
-.reveal {
-  opacity: 1;
-  transform: translate3d(0, 12px, 0);
-  transition: transform 0.5s var(--ease);
+html.has-js .reveal {
+  opacity: 0.08;
+  transform: translate3d(0, 22px, 0) scale(0.96);
+  transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
 }
-.reveal.is-in { transform: translate3d(0, 0, 0); }
+html.has-js .reveal.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tilt-card {
+    position: relative;
+    will-change: transform;
+    transition: transform 0.22s var(--ease), border-color 0.25s;
+  }
+  .tilt-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--accent-rgb), 0.09), transparent 62%);
+    transition: opacity 0.25s var(--ease);
+  }
+  .tilt-card.is-tilting::before { opacity: 1; }
+  .tilt-card.tilt-no-spot::before { display: none; }
+}
 
 /* =========================================================================
    AMBIENT BACKDROP & SCROLL PROGRESS BAR
@@ -158,6 +182,18 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
     radial-gradient(ellipse 48% 44% at 50% 42%, rgba(var(--accent-rgb), 0.10), transparent 72%),
     radial-gradient(ellipse 36% 40% at 14% 28%, rgba(var(--accent-rgb), 0.06), transparent 70%);
 }
+
+.ambient-3d-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.85s var(--ease);
+}
+.ambient-3d-canvas.is-ready { opacity: 1; }
 
 .confetti-canvas {
   position: fixed;
@@ -827,7 +863,7 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
   transition: transform 0.25s var(--ease), border-color 0.25s;
 }
 @media (hover: hover) and (pointer: fine) {
-  .project-card:hover { transform: translateY(-3px); border-color: rgba(var(--accent-rgb), 0.48); }
+  .project-card:hover { border-color: rgba(var(--accent-rgb), 0.48); }
 }
 
 .project-card--featured {
@@ -1125,7 +1161,7 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
   transition: transform 0.25s var(--ease), border-color 0.25s;
 }
 @media (hover: hover) and (pointer: fine) {
-  .cert-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .cert-card:hover { border-color: var(--accent); }
 }
 .cert-thumb-btn {
   position: relative;
@@ -1449,4 +1485,5 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
   }
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; }
+  .ambient-3d-canvas { display: none; }
 }
