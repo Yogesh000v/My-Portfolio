@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const MODEL_URL = './assets/model.glb?v=56';
-const BASE_CAM_ANGLE = -1.04;
-const MIN_CAM_ANGLE = -1.55;
-const MAX_CAM_ANGLE = -0.55;
-const CAM_DIST = 2.68;
-const LOOK_AT = new THREE.Vector3(0.02, 0.78, 0.30);
+const MODEL_URL = './assets/model.glb?v=57';
+const BASE_CAM_ANGLE = 2.08;
+const MIN_CAM_ANGLE = 1.62;
+const MAX_CAM_ANGLE = 2.58;
+const CAM_DIST = 2.86;
+const LOOK_AT = new THREE.Vector3(0.02, 0.78, 0.28);
 
 const UP = new THREE.Vector3(0, 1, 0);
 const tmpV1 = new THREE.Vector3();
@@ -133,10 +133,10 @@ function createCodeScreenTexture(theme) {
     ctx.fillRect(0, 32, c.width, 2);
     ctx.globalAlpha = 1;
 
-    const colMap = { accent: theme.accent, text: '#f8fafc', soft: '#cbd5e1', muted: '#94a3b8', warm: '#fde68a', live: '#4ade80' };
-    ctx.font = '500 15px monospace';
-    const progress = (tick % 140) / 140;
-    const totalChars = Math.floor(progress * 260) + 25;
+    const colMap = { accent: theme.accent, text: '#f8fafc', soft: '#e2e8f0', muted: '#cbd5e1', warm: '#fde68a', live: '#4ade80' };
+    ctx.font = '600 16px monospace';
+    const progress = (tick % 120) / 120;
+    const totalChars = Math.floor(progress * 230) + 65;
     let drawn = 0;
 
     lines.forEach((segs, row) => {
@@ -563,11 +563,11 @@ function initHeroWorkstation() {
       });
 
       if (bones.Neck) {
-        bones.Neck.rotation.y = curLook.x * 0.18;
-        bones.Neck.rotation.x = 0.12 + curLook.y * 0.06;
+        bones.Neck.rotation.y = curLook.x * 0.18 - 0.10;
+        bones.Neck.rotation.x = 0.10 + curLook.y * 0.06;
       }
       if (bones.Head) {
-        bones.Head.rotation.y = curLook.x * 0.38;
+        bones.Head.rotation.y = curLook.x * 0.36 - 0.16;
         bones.Head.rotation.x = 0.04 + curLook.y * 0.12;
       }
 

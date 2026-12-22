@@ -19,7 +19,7 @@
       githubDisplay: 'github.com/yogesh000v',
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=56',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=57',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -681,7 +681,7 @@
       if (status) { status.hidden = false; status.textContent = 'LOADING 3D...'; }
       if (modeTxt) modeTxt.textContent = '3D WORKSTATION';
       modeBtn?.classList.remove('live-pill--static');
-      import('./glb-avatar.js?v=56').catch(() => {
+      import('./glb-avatar.js?v=57').catch(() => {
         if (status) status.hidden = true;
         if (modeTxt) modeTxt.textContent = 'IMAGE PREVIEW';
         modeBtn?.classList.add('live-pill--static');

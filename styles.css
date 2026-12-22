@@ -462,11 +462,9 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 .hero-3d-frame {
   position: relative;
   width: 100%;
-  height: clamp(320px, 50vw, 460px);
-  border-radius: 22px;
-  border: 1px dashed rgba(148, 163, 184, 0.28);
-  background: radial-gradient(circle at 50% 42%, rgba(var(--accent-rgb), 0.11) 0%, rgba(11, 15, 22, 0.94) 68%, #080a0c 100%);
-  overflow: hidden;
+  height: clamp(340px, 52vw, 490px);
+  background: transparent;
+  overflow: visible;
   display: grid;
   place-items: center;
   cursor: grab;
@@ -487,15 +485,15 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 
 .hero-aura {
   position: absolute;
-  width: 240px;
-  height: 240px;
+  width: clamp(240px, 34vw, 340px);
+  height: clamp(240px, 34vw, 340px);
   border-radius: 50%;
-  filter: blur(80px);
+  filter: blur(88px);
   pointer-events: none;
-  opacity: 0.26;
+  opacity: 0.24;
   z-index: 1;
 }
-.hero-aura--accent { top: 18%; left: 26%; background: var(--accent); }
+.hero-aura--accent { top: 20%; left: 22%; background: var(--accent); }
 
 .glb-loading {
   position: absolute;
@@ -533,15 +531,15 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 
 .live-pill {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  bottom: 8px;
+  right: 8px;
   z-index: 5;
   display: inline-flex;
   align-items: center;
   padding: 5px 12px;
   border-radius: 99px;
-  background: rgba(8, 10, 12, 0.9);
-  border: 1px solid rgba(var(--live-rgb), 0.45);
+  background: rgba(8, 10, 12, 0.84);
+  border: 1px solid rgba(var(--live-rgb), 0.42);
   font-size: 12px;
   letter-spacing: 0.08em;
   white-space: nowrap;
