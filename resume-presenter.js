@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    Wave, Point at Screen, Explaining (alternating palms), and Thank You nod.
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=92';
+const MODEL_URL = './assets/model.glb?v=93';
 const FADE_SEC = 0.38;
 
 const SLIDES = [
@@ -342,10 +342,10 @@ function initResumePresenter() {
     const key = new THREE.DirectionalLight(0xfff6ea, 1.85);
     key.position.set(1.6, 2.8, 2.6);
     scene.add(key);
-    const goldRim = new THREE.DirectionalLight(0xffb703, 1.45);
+    const goldRim = new THREE.DirectionalLight(0xB8F34A, 1.0);
     goldRim.position.set(-2.2, 2.0, -1.0);
     scene.add(goldRim);
-    const iceRim = new THREE.DirectionalLight(0x38bdf8, 1.15);
+    const iceRim = new THREE.DirectionalLight(0x9AA3AD, 0.9);
     iceRim.position.set(2.0, 1.8, -0.8);
     scene.add(iceRim);
 
