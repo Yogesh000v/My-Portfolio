@@ -1,13 +1,14 @@
-const CACHE_NAME = 'yogesh-resume-3d-v88';
+const CACHE_NAME = 'yogesh-resume-3d-v89';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=88',
-  './script.js?v=88',
-  './avatar-scene.js?v=88',
-  './assets/model.glb?v=88',
+  './styles.css?v=89',
+  './script.js?v=89',
+  './presenter.js?v=89',
+  './avatar-scene.js?v=89',
+  './assets/model.glb?v=89',
   './manifest.webmanifest',
-  './Yogesh_Kumar_Resume.pdf?v=88',
+  './Yogesh_Kumar_Resume.pdf?v=89',
   './404.html'
 ];
 
