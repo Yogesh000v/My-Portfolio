@@ -8,7 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 const LIME = 0xc8ff00;
 const GREY = 0x525866;
 const FAINT = 0x262932;
-const MODEL_URL = './assets/model.glb?v=71';
+const MODEL_URL = './assets/model.glb?v=72';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const tmpV1 = new THREE.Vector3();
@@ -416,19 +416,42 @@ function initFollowTheRequest3D() {
   scene.add(softRim);
 
   // =========================================================================
-  // SCENE 1 CHARACTER + WORKSTATION (SYNCED TO #heroCharSlot AT z = 0.4)
+  // SCENE 1 CHARACTER + WORKSTATION (SYNCED TO LEFT #heroCharSlot AT z = 0.4)
   // =========================================================================
   const charRootGroup = new THREE.Group();
-  charRootGroup.position.set(2.0, -1.0, 0.4);
-  charRootGroup.rotation.y = 2.08;
+  charRootGroup.position.set(-2.0, -1.0, 0.4);
+  charRootGroup.rotation.y = 1.98;
   scene.add(charRootGroup);
 
   const ws = buildWorkstation();
   charRootGroup.add(ws.group);
 
   let avatarModel = null;
+  let avatarScale = 1;
   const bones = {};
   let blinkRig = null;
+
+  const slotPos = new THREE.Vector3(-2.0, -1.0, 0.4);
+  let slotScale = 1.65;
+
+  const poseSeatedLegs = () => {
+    if (!avatarModel || !bones.LeftUpLeg || !bones.RightUpLeg) return;
+    charRootGroup.position.copy(slotPos);
+    charRootGroup.scale.setScalar(slotScale);
+    charRootGroup.rotation.y = 1.98;
+    charRootGroup.updateWorldMatrix(true, true);
+
+    const legPoleW = new THREE.Vector3(-1, 0, 0).transformDirection(charRootGroup.matrixWorld).normalize();
+    const lKnee = new THREE.Vector3(0.11, 0.535, 0.30).applyMatrix4(charRootGroup.matrixWorld);
+    const lAnkle = new THREE.Vector3(0.11, 0.085, 0.34).applyMatrix4(charRootGroup.matrixWorld);
+    const rKnee = new THREE.Vector3(-0.11, 0.535, 0.30).applyMatrix4(charRootGroup.matrixWorld);
+    const rAnkle = new THREE.Vector3(-0.11, 0.085, 0.34).applyMatrix4(charRootGroup.matrixWorld);
+
+    aimBone(bones.LeftUpLeg, lKnee, legPoleW);
+    aimBone(bones.LeftLeg, lAnkle, legPoleW);
+    aimBone(bones.RightUpLeg, rKnee, legPoleW);
+    aimBone(bones.RightLeg, rAnkle, legPoleW);
+  };
 
   if (charStatus) charStatus.textContent = 'LOADING 3D...';
   const gltfLoader = new GLTFLoader();
@@ -438,8 +461,8 @@ function initFollowTheRequest3D() {
       avatarModel = gltf.scene;
       const box = new THREE.Box3().setFromObject(avatarModel);
       const size = box.getSize(new THREE.Vector3());
-      const scale = 1.66 / Math.max(0.01, size.y);
-      avatarModel.scale.setScalar(scale);
+      avatarScale = 1.66 / Math.max(0.01, size.y);
+      avatarModel.scale.setScalar(avatarScale);
       avatarModel.traverse((o) => {
         if (o.isMesh) o.frustumCulled = false;
         if (o.isBone) bones[o.name] = o;
@@ -450,18 +473,15 @@ function initFollowTheRequest3D() {
       blinkRig = createBlinkRig(bones.Head, skinHex);
 
       if (bones.Hips) {
-        bones.Hips.position.set(0, 0.565 / scale, -0.045 / scale);
+        bones.Hips.position.set(0, 0.565 / avatarScale, -0.045 / avatarScale);
         bones.Hips.rotation.set(0.04, 0, 0);
       }
       if (bones.Spine) bones.Spine.rotation.set(0.06, 0, 0);
       if (bones.Spine1) bones.Spine1.rotation.set(0.06, 0, 0);
       if (bones.Spine2) bones.Spine2.rotation.set(0.05, 0, 0);
 
-      const legPole = new THREE.Vector3(-1, 0, 0);
-      aimBone(bones.LeftUpLeg, new THREE.Vector3(0.11, 0.535, 0.30), legPole);
-      aimBone(bones.LeftLeg, new THREE.Vector3(0.11, 0.085, 0.34), legPole);
-      aimBone(bones.RightUpLeg, new THREE.Vector3(-0.11, 0.535, 0.30), legPole);
-      aimBone(bones.RightLeg, new THREE.Vector3(-0.11, 0.085, 0.34), legPole);
+      syncHeroSlot();
+      poseSeatedLegs();
 
       charSlot?.classList.add('is-glb-ready');
       if (charStatus) charStatus.textContent = '3D LIVE · CODING';
@@ -524,7 +544,7 @@ function initFollowTheRequest3D() {
     depthWrite: false
   });
   const heroParticles = new THREE.Points(heroGeo, heroMat);
-  heroParticles.position.set(isMobile ? 0 : -1.5, 0.45, 0);
+  heroParticles.position.set(isMobile ? 0 : 1.9, 0.45, -1.2);
   scene.add(heroParticles);
 
   // =========================================================================
@@ -536,18 +556,18 @@ function initFollowTheRequest3D() {
 
   const uiLayers = [];
   const layerSpecs = [
-    { w: 3.8, h: 2.5, start: [-1.4, 0.6, 4.2], end: [0, 0, 0], col: LIME },
-    { w: 3.5, h: 0.34, start: [1.5, 1.3, 2.5], end: [0, 0.92, 0.14], col: 0xf3f3ef },
+    { w: 3.8, h: 2.5, start: [-1.4, 0.6, 3.4], end: [0, 0, 0], col: LIME },
+    { w: 3.5, h: 0.34, start: [1.5, 1.3, 2.0], end: [0, 0.92, 0.14], col: 0xf3f3ef },
     { w: 1.0, h: 1.55, start: [-1.8, -0.7, -2.4], end: [-1.15, -0.22, 0.24], col: GREY },
     { w: 2.35, h: 1.55, start: [1.7, -0.8, -3.5], end: [0.58, -0.22, 0.32], col: LIME }
   ];
   layerSpecs.forEach((sp) => {
     const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(sp.w, sp.h, 0.04));
-    const mat = new THREE.LineBasicMaterial({ color: sp.col, transparent: true, opacity: 0.85 });
+    const mat = new THREE.LineBasicMaterial({ color: sp.col, transparent: true, opacity: 0 });
     const mesh = new THREE.LineSegments(edges, mat);
     mesh.position.set(...sp.start);
     browserGroup.add(mesh);
-    uiLayers.push({ mesh, start: sp.start, end: sp.end });
+    uiLayers.push({ mesh, mat, start: sp.start, end: sp.end });
   });
 
   // =========================================================================
@@ -659,10 +679,7 @@ function initFollowTheRequest3D() {
   // =========================================================================
   // SYNC #heroCharSlot DOM POSITION TO 3D WORKSTATION COORDINATES
   // =========================================================================
-  const slotPos = new THREE.Vector3(2.1, -1.1, 0.4);
-  let slotScale = 1.65;
-
-  const syncHeroSlot = () => {
+  function syncHeroSlot() {
     const w = Math.max(1, window.innerWidth);
     const h = Math.max(1, window.innerHeight);
     renderer.setSize(w, h, false);
@@ -681,11 +698,11 @@ function initFollowTheRequest3D() {
       const centerWorldY = 0.35 + ndcY * (worldH * 0.5);
       const boxWorldH = (sr.height / h) * worldH;
       const boxWorldW = (sr.width / w) * worldW;
-      slotScale = Math.max(0.75, Math.min(boxWorldH / 1.92, boxWorldW / 1.75));
+      slotScale = Math.max(0.75, Math.min(boxWorldH / 1.88, boxWorldW / 1.72));
       slotPos.set(ndcX * (worldW * 0.5), centerWorldY - slotScale * 0.78, 0.4);
     }
     ScrollTrigger.refresh();
-  };
+  }
   syncHeroSlot();
   window.addEventListener('resize', syncHeroSlot, { passive: true });
 
@@ -782,20 +799,22 @@ function initFollowTheRequest3D() {
 
     camera.position.z += (state.camZ - camera.position.z) * 0.14;
     const packetTargetZ = camera.position.z - 8.2;
+    const packetVisible = Math.min(1, Math.max(0, (8 - camera.position.z) / 2.2));
+    packetGroup.visible = packetVisible > 0.04;
     packetGroup.position.z = packetTargetZ;
     packetGroup.position.x = Math.sin(camera.position.z * 0.045) * (isMobile ? 0.35 : 0.75);
     packetGroup.position.y = 0.15 + Math.cos(t * 2.2) * 0.08;
     packetCore.rotation.y += dt * 2.4;
     packetCore.rotation.x += dt * 1.4;
     packetWire.rotation.z -= dt * 1.2;
-    packetGroup.scale.setScalar(1 + state.pulse * 0.85);
+    packetGroup.scale.setScalar((0.35 + 0.65 * packetVisible) * (1 + state.pulse * 0.85));
 
     // 1. Update Character & Workstation in Scene 1
     charRootGroup.visible = camera.position.z > -10;
     if (charRootGroup.visible) {
       charRootGroup.position.copy(slotPos);
       charRootGroup.scale.setScalar(slotScale);
-      charRootGroup.rotation.y = 2.08 + curLook.x * 0.16;
+      charRootGroup.rotation.y = 1.98 + curLook.x * 0.16;
 
       if (frameCounter % 3 === 0) ws.screenObj.redraw();
       ws.keys.forEach((k, idx) => {
@@ -811,6 +830,7 @@ function initFollowTheRequest3D() {
         const driftR = Math.cos(t * 2.7) * 0.030;
 
         charRootGroup.updateWorldMatrix(true, false);
+        worldRight.set(1, 0, 0).transformDirection(charRootGroup.matrixWorld).normalize();
         elbowL.set(0.24, 0.83, 0.14).applyMatrix4(charRootGroup.matrixWorld);
         wristL.set(0.095 + driftL, 0.788 + tapL, 0.33).applyMatrix4(charRootGroup.matrixWorld);
         palmL.set(0.085 + driftL, 0.770 + tapL * 0.4, 0.43).applyMatrix4(charRootGroup.matrixWorld);
@@ -844,7 +864,7 @@ function initFollowTheRequest3D() {
       }
     }
 
-    // Hero particles break into packet
+    // Hero particles break into packet as Scene 1 scrolls
     const s1Ease = Math.min(1, state.s1 * 1.45);
     const hAttr = heroGeo.getAttribute('position');
     for (let i = 0; i < heroCount; i++) {
@@ -854,11 +874,14 @@ function initFollowTheRequest3D() {
       hAttr.array[ix + 2] = THREE.MathUtils.lerp(heroBase[ix + 2], heroDirs[ix + 2], s1Ease);
     }
     hAttr.needsUpdate = true;
-    heroMat.opacity = Math.max(0.04, 0.42 - s1Ease * 0.34);
+    heroMat.opacity = s1Ease > 0.03 ? Math.max(0, 0.85 * Math.sin(Math.min(1, s1Ease) * Math.PI)) : 0;
 
-    // 2. Frontend UI layers lock into browser
+    // 2. Frontend UI layers fade in and lock into browser frame
     const s2Lock = Math.min(1, state.s2 * 1.1);
+    const s2Alpha = Math.max(0, Math.min(0.88, (camera.position.z < 5 ? (5 - camera.position.z) / 10 : 0)));
     uiLayers.forEach((l) => {
+      l.mat.opacity = s2Alpha;
+      l.mesh.visible = s2Alpha > 0.02;
       l.mesh.position.set(
         THREE.MathUtils.lerp(l.start[0], l.end[0], s2Lock),
         THREE.MathUtils.lerp(l.start[1], l.end[1], s2Lock),

@@ -12,7 +12,7 @@
       githubDisplay: 'github.com/yogesh000v',
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=71',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=72',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -468,7 +468,7 @@
     }
 
     const load3D = () => {
-      import('./follow-request-3d.js?v=71').catch(() => {
+      import('./follow-request-3d.js?v=72').catch(() => {
         document.documentElement.classList.add('is-static');
       });
     };
