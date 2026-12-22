@@ -67,6 +67,11 @@
       </button>
 
       <div class="presenter-card" id="presenterCard">
+        <div class="presenter-3d-stage" id="presenter3dWrap" aria-hidden="true">
+          <canvas id="presenter3dCanvas"></canvas>
+          <span class="presenter-3d-badge mono">3D</span>
+        </div>
+
         <div class="presenter-head">
           <div class="presenter-id">
             <div class="presenter-avatar-ring" aria-hidden="true">
@@ -160,10 +165,12 @@
       if (typeTimer) clearTimeout(typeTimer);
       if (REDUCED_MOTION) {
         textEl.textContent = text;
+        window.dispatchEvent(new CustomEvent('presenter:speaking', { detail: { speaking: false } }));
         return;
       }
       textEl.textContent = '';
       if (eqEl) eqEl.classList.add('is-speaking');
+      window.dispatchEvent(new CustomEvent('presenter:speaking', { detail: { speaking: true } }));
       let i = 0;
       const tick = () => {
         i += 2;
@@ -172,6 +179,7 @@
           typeTimer = setTimeout(tick, 18);
         } else if (!voiceOn && eqEl) {
           eqEl.classList.remove('is-speaking');
+          window.dispatchEvent(new CustomEvent('presenter:speaking', { detail: { speaking: false } }));
         }
       };
       tick();
@@ -188,6 +196,7 @@
       dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
       prevBtn.disabled = idx <= 0;
       nextBtn.disabled = idx >= SLIDES.length - 1;
+      window.dispatchEvent(new CustomEvent('presenter:slide', { detail: { index: idx, id: s.id } }));
 
       if (!minimized) {
         typeText(s.text);

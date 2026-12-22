@@ -2253,3 +2253,57 @@ button.dc-item:hover, a.dc-item:hover { border-color: var(--gold); color: var(--
   .presenter-card { padding: 10px 12px; }
   .presenter-text { font-size: 12px; min-height: 44px; }
 }
+
+/* =========================================================================
+   v90 LIVE 3D MINI-PRESENTER BUST INSIDE PRESENTATION GUIDE
+   ========================================================================= */
+.presenter-card {
+  position: relative;
+  overflow: visible;
+}
+.presenter-3d-stage {
+  position: absolute;
+  left: -18px;
+  top: -86px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 183, 3, 0.24), rgba(11, 13, 20, 0.92) 72%);
+  border: 2px solid rgba(255, 183, 3, 0.55);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 20px rgba(255, 183, 3, 0.22);
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 320ms var(--ease), transform 320ms var(--ease);
+}
+.presenter-3d-stage.is-3d-ready {
+  opacity: 1;
+  transform: scale(1);
+}
+.presenter-3d-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.presenter-3d-badge {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 4px;
+  padding: 1px 6px;
+  font-size: 9px;
+  font-weight: 700;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #09090b;
+  line-height: 1.2;
+}
+@media (max-width: 480px) {
+  .presenter-3d-stage {
+    left: -8px;
+    top: -66px;
+    width: 72px;
+    height: 72px;
+  }
+}
