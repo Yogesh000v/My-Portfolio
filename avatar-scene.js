@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    keyboard with an animated crimson-themed code monitor visible to camera.
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=74';
+const MODEL_URL = './assets/model.glb?v=75';
 const BASE_CAM_ANGLE = 2.08;
 const MIN_CAM_ANGLE = 1.60;
 const MAX_CAM_ANGLE = 2.58;
@@ -360,6 +360,66 @@ function buildWorkstation() {
   screenMesh.rotation.y = Math.PI;
   monitorGroup.add(screenMesh);
 
+  // Matte obsidian desk mat with subtle crimson edge accent
+  const deskPad = new THREE.Mesh(
+    createRoundedSlab(0.84, 0.005, 0.34, 0.025),
+    new THREE.MeshStandardMaterial({ color: 0x0d0e13, roughness: 0.88, metalness: 0.05 })
+  );
+  deskPad.position.set(0.03, 0.742, 0.42);
+  group.add(deskPad);
+
+  // Sleek wireless mouse on right side of desk mat
+  const mouseBody = new THREE.Mesh(
+    createRoundedSlab(0.056, 0.024, 0.095, 0.026),
+    new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.32, metalness: 0.45 })
+  );
+  mouseBody.position.set(0.30, 0.752, 0.40);
+  group.add(mouseBody);
+  const mouseScroll = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.008, 0.018), accentGlowMat);
+  mouseScroll.position.set(0.30, 0.764, 0.42);
+  group.add(mouseScroll);
+
+  // Minimalist dark studio coffee mug on left side of desk
+  const mugMat = new THREE.MeshStandardMaterial({ color: 0x1f1f24, roughness: 0.38, metalness: 0.15 });
+  const mugBody = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.078, 18), mugMat);
+  mugBody.position.set(-0.42, 0.781, 0.42);
+  group.add(mugBody);
+  const mugRim = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.003, 8, 20), accentGlowMat);
+  mugRim.rotation.x = Math.PI / 2;
+  mugRim.position.set(-0.42, 0.82, 0.42);
+  group.add(mugRim);
+  const mugCoffee = new THREE.Mesh(
+    new THREE.CircleGeometry(0.027, 16),
+    new THREE.MeshBasicMaterial({ color: 0x3b1d12 })
+  );
+  mugCoffee.rotation.x = -Math.PI / 2;
+  mugCoffee.position.set(-0.42, 0.816, 0.42);
+  group.add(mugCoffee);
+
+  // Gentle floating crimson ambient motes around the workstation
+  const moteCount = 26;
+  const motePos = new Float32Array(moteCount * 3);
+  for (let i = 0; i < moteCount; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const rad = 0.65 + Math.random() * 0.85;
+    motePos[i * 3] = Math.cos(a) * rad;
+    motePos[i * 3 + 1] = 0.25 + Math.random() * 1.45;
+    motePos[i * 3 + 2] = 0.2 + Math.sin(a) * rad;
+  }
+  const moteGeo = new THREE.BufferGeometry();
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+  const motePoints = new THREE.Points(
+    moteGeo,
+    new THREE.PointsMaterial({
+      color: 0xf87171,
+      size: 0.026,
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false
+    })
+  );
+  group.add(motePoints);
+
   // Mechanical Keyboard with crimson underglow
   const kbBase = new THREE.Mesh(createRoundedSlab(0.39, 0.018, 0.14, 0.014), frameMat);
   kbBase.position.set(0, 0.750, 0.39);
@@ -383,7 +443,7 @@ function buildWorkstation() {
     }
   }
 
-  return { group, keys, screenObj };
+  return { group, keys, screenObj, motePoints };
 }
 
 function createBlinkRig(headBone, skinHex = '#9a6852') {
@@ -689,6 +749,10 @@ function initHero3D() {
     camera.lookAt(LOOK_AT);
 
     if (frameCounter % 3 === 0) ws.screenObj.redraw();
+    if (ws.motePoints) {
+      ws.motePoints.rotation.y = elapsed * 0.08;
+      ws.motePoints.position.y = Math.sin(elapsed * 0.7) * 0.03;
+    }
     ws.keys.forEach((k, idx) => {
       k.position.y = k.userData.baseY - (Math.sin(elapsed * 14 + idx * 1.9) > 0.88 ? 0.006 : 0);
     });
@@ -723,12 +787,12 @@ function initHero3D() {
       });
 
       if (bones.Neck) {
-        bones.Neck.rotation.y = curLook.x * 0.20 - 0.10;
-        bones.Neck.rotation.x = 0.10 + curLook.y * 0.06;
+        bones.Neck.rotation.y = curLook.x * 0.20 - 0.10 + Math.sin(elapsed * 0.9) * 0.035;
+        bones.Neck.rotation.x = 0.10 + curLook.y * 0.06 + Math.cos(elapsed * 1.1) * 0.018;
       }
       if (bones.Head) {
-        bones.Head.rotation.y = curLook.x * 0.42 - 0.16;
-        bones.Head.rotation.x = 0.04 + curLook.y * 0.12;
+        bones.Head.rotation.y = curLook.x * 0.42 - 0.16 + Math.sin(elapsed * 0.7) * 0.05;
+        bones.Head.rotation.x = 0.04 + curLook.y * 0.12 + Math.sin(elapsed * 1.3) * 0.025;
       }
 
       if (blinkRig) blinkRig.updateBlink(elapsed, dt);

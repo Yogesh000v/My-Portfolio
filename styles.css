@@ -479,12 +479,116 @@ html.has-js .reveal:not(.is-in) {
    HERO SECTION
    ========================================================================= */
 .hero {
+  position: relative;
   min-height: 100vh;
   min-height: 100svh;
-  padding-top: calc(94px + var(--safe-t));
-  padding-bottom: 36px;
+  padding-top: calc(92px + var(--safe-t));
+  padding-bottom: 58px;
   display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.scroll-cue {
+  display: none;
+}
+@media (min-width: 960px) {
+  .scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--muted);
+    transition: color 200ms var(--ease);
+  }
+  .scroll-cue:hover { color: var(--accent-soft); }
+  .scroll-cue-line {
+    width: 1px;
+    height: 26px;
+    background: linear-gradient(180deg, rgba(239, 68, 68, 0.9), rgba(239, 68, 68, 0));
+    animation: cuePulse 1.8s ease-in-out infinite;
+  }
+  @keyframes cuePulse {
+    0%, 100% { transform: scaleY(1); opacity: 0.9; transform-origin: top; }
+    50% { transform: scaleY(0.55); opacity: 0.35; transform-origin: top; }
+  }
+}
+
+/* Quick-Proof Metrics Strip */
+.metrics-section {
+  padding: 12px 0 36px;
+}
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 24px 22px;
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+@media (min-width: 768px) {
+  .metrics-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 28px 34px;
+    gap: 24px;
+  }
+}
+.metric-item {
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  text-align: center;
+  gap: 4px;
+  position: relative;
+}
+@media (min-width: 768px) {
+  .metric-item + .metric-item::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 16%;
+    bottom: 16%;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+.metric-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  background: var(--text-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.metric-label {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+/* Tactile Press & Editorial Project Numbers */
+.btn:active, .contact-pill:active, .cert-preview-btn:active {
+  transform: scale(0.97);
+}
+
+.project-index {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-soft);
+  opacity: 0.85;
+  margin-left: auto;
 }
 
 .hero-grid {
@@ -875,7 +979,8 @@ html.has-js .reveal:not(.is-in) {
 }
 
 .project-card--featured {
-  border-color: rgba(var(--accent-rgb), 0.28);
+  border-color: rgba(var(--accent-rgb), 0.34);
+  box-shadow: 0 24px 70px rgba(239, 68, 68, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .project-media {

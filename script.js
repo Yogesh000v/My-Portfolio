@@ -20,7 +20,7 @@
     emailParts: ['yogesh000v', 'gmail.com'],
     github: 'https://github.com/yogesh000v',
     linkedin: 'https://www.linkedin.com/in/yogesh000v',
-    resumePdf: 'Yogesh_Kumar_Resume.pdf?v=74',
+    resumePdf: 'Yogesh_Kumar_Resume.pdf?v=75',
     projects: [
       {
         id: 'agri',
@@ -33,7 +33,7 @@
         note: 'Simulated IoT/sensor data in demo.',
         live: 'https://yogesh000v.github.io/Ai-smart-Agriculture-Assistant/',
         github: 'https://github.com/yogesh000v/Ai-smart-Agriculture-Assistant',
-        image: 'assets/project-agri.png?v=74',
+        image: 'assets/project-agri.png?v=75',
         imageAlt: 'AI Smart Agriculture Assistant interface screenshot'
       },
       {
@@ -47,7 +47,7 @@
         note: 'Front-end demo · simulated OTP/RBAC.',
         live: 'https://yogesh000v.github.io/staffroom000v/',
         github: 'https://github.com/yogesh000v/staffroom000v',
-        image: 'assets/project-ems.png?v=74',
+        image: 'assets/project-ems.png?v=75',
         imageAlt: 'Staff Room Employee Management System dashboard screenshot'
       },
       {
@@ -171,7 +171,7 @@
     if (!container) return;
 
     container.innerHTML = PROFILE.projects
-      .map((p) => {
+      .map((p, idx) => {
         const mediaHtml = p.image
           ? `<img class="project-img" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.imageAlt)}" loading="lazy" decoding="async">`
           : renderStayHubMock();
@@ -208,6 +208,7 @@
               <div class="project-tags-top">
                 ${featuredBadge}
                 <span class="project-tag mono">${escapeHtml(p.tag)}</span>
+                <span class="project-index mono" aria-hidden="true">0${idx + 1}</span>
               </div>
               <h3 class="project-title">${escapeHtml(p.title)}</h3>
               <p class="project-summary">${escapeHtml(p.summary)}</p>
@@ -400,13 +401,13 @@
       idx++;
       renderSlice(idx);
       if (idx < chars.length) {
-        const delay = chars[idx - 1].ch === '\n' ? 95 : 22;
+        const delay = chars[idx - 1].ch === '\n' ? 48 : 14;
         timer = setTimeout(step, delay);
       } else {
         timer = setTimeout(() => {
           idx = 0;
           step();
-        }, 4200);
+        }, 6500);
       }
     }
 
@@ -885,9 +886,44 @@
   function registerSW() {
     if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=74').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=75').catch(() => {});
       });
     }
+  }
+
+  /* -----------------------------------------------------------------------
+     METRICS COUNT-UP ANIMATION
+     ----------------------------------------------------------------------- */
+  function initCounters() {
+    const els = document.querySelectorAll('.metric-value[data-count]');
+    if (!els.length || REDUCED_MOTION || !('IntersectionObserver' in window)) return;
+
+    const runCounter = (el) => {
+      const target = Number(el.getAttribute('data-count')) || 0;
+      const suffix = el.getAttribute('data-suffix') || '';
+      const duration = 900;
+      const start = performance.now();
+      const step = (now) => {
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * target) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            runCounter(entry.target);
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.45 }
+    );
+    els.forEach((el) => io.observe(el));
   }
 
   /* -----------------------------------------------------------------------
@@ -897,6 +933,7 @@
   renderCertificates();
   initDrawer();
   initObservers();
+  initCounters();
   initScrollFX();
   initSpotlights();
   initContact();
