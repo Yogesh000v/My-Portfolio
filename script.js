@@ -20,7 +20,7 @@
     emailParts: ['yogesh000v', 'gmail.com'],
     github: 'https://github.com/yogesh000v',
     linkedin: 'https://www.linkedin.com/in/yogesh000v',
-    resumePdf: 'Yogesh_Kumar_Resume.pdf?v=75',
+    resumePdf: 'Yogesh_Kumar_Resume.pdf?v=76',
     projects: [
       {
         id: 'agri',
@@ -33,7 +33,7 @@
         note: 'Simulated IoT/sensor data in demo.',
         live: 'https://yogesh000v.github.io/Ai-smart-Agriculture-Assistant/',
         github: 'https://github.com/yogesh000v/Ai-smart-Agriculture-Assistant',
-        image: 'assets/project-agri.png?v=75',
+        image: 'assets/project-agri.png?v=76',
         imageAlt: 'AI Smart Agriculture Assistant interface screenshot'
       },
       {
@@ -47,7 +47,7 @@
         note: 'Front-end demo · simulated OTP/RBAC.',
         live: 'https://yogesh000v.github.io/staffroom000v/',
         github: 'https://github.com/yogesh000v/staffroom000v',
-        image: 'assets/project-ems.png?v=75',
+        image: 'assets/project-ems.png?v=76',
         imageAlt: 'Staff Room Employee Management System dashboard screenshot'
       },
       {
@@ -647,29 +647,71 @@
   }
 
   /* -----------------------------------------------------------------------
-     SCROLL-LINKED PROGRESS BAR & TIMELINE LINE FILL
+     UNIFIED SCROLL-LINKED EFFECTS (Progress, Timeline, Parallax, Navbar)
      ----------------------------------------------------------------------- */
   function initScrollFX() {
     const progressBar = document.getElementById('scrollProgress');
     const timeline = document.getElementById('timeline');
     const timelineProgress = document.getElementById('timelineProgress');
+    const navbar = document.getElementById('navbar');
+    const heroStage = document.querySelector('.hero-stage-wrap');
+    const heroCopy = document.querySelector('.hero-copy');
+    const glow1 = document.querySelector('.glow--1');
+    const glow2 = document.querySelector('.glow--2');
+    const glow3 = document.querySelector('.glow--3');
+    const projectImgs = Array.from(document.querySelectorAll('.project-img'));
     let ticking = false;
 
     function update() {
       ticking = false;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+      const y = window.scrollY;
+      const vh = Math.max(1, window.innerHeight);
+      const docHeight = document.documentElement.scrollHeight - vh;
+      const pct = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
+
       if (progressBar) {
         progressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
       }
 
+      if (navbar) {
+        navbar.classList.toggle('is-scrolled', y > 48);
+      }
+
       if (timeline && timelineProgress) {
         const rect = timeline.getBoundingClientRect();
-        const vh = window.innerHeight;
         const start = vh * 0.78;
         const raw = (start - rect.top) / Math.max(rect.height, 1);
         const clamped = Math.min(1, Math.max(0.12, raw));
         timelineProgress.style.transform = `scaleY(${clamped.toFixed(4)})`;
+      }
+
+      if (REDUCED_MOTION) return;
+
+      // Subtle hero depth drift & gentle fade as user scrolls past the fold
+      if (y < vh * 1.25) {
+        const hp = Math.min(1, Math.max(0, y / (vh * 0.95)));
+        if (heroStage) {
+          heroStage.style.transform = `translate3d(0, ${(hp * 42).toFixed(1)}px, 0) scale(${(1 - hp * 0.045).toFixed(3)})`;
+          heroStage.style.opacity = (1 - hp * 0.52).toFixed(3);
+        }
+        if (heroCopy) {
+          heroCopy.style.transform = `translate3d(0, ${(hp * 26).toFixed(1)}px, 0)`;
+          heroCopy.style.opacity = (1 - hp * 0.45).toFixed(3);
+        }
+      }
+
+      // Ambient crimson radial glow parallax drift
+      if (glow1) glow1.style.transform = `translate3d(0, ${(y * 0.06).toFixed(1)}px, 0)`;
+      if (glow2) glow2.style.transform = `translate3d(0, ${(-y * 0.045).toFixed(1)}px, 0)`;
+      if (glow3) glow3.style.transform = `translate3d(0, ${(y * 0.035).toFixed(1)}px, 0)`;
+
+      // Subtle inner parallax on project showcase screenshots
+      for (let i = 0; i < projectImgs.length; i++) {
+        const img = projectImgs[i];
+        const r = img.parentElement.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > vh + 80) continue;
+        const rel = ((r.top + r.height * 0.5) / vh - 0.5) * 2;
+        img.style.transform = `scale(1.06) translate3d(0, ${(rel * -14).toFixed(1)}px, 0)`;
       }
     }
 
@@ -686,9 +728,16 @@
   }
 
   /* -----------------------------------------------------------------------
-     INTERSECTION OBSERVER: SCROLL REVEALS & NAV SCROLL-SPY
+     INTERSECTION OBSERVER: STAGGERED SCROLL REVEALS & NAV SCROLL-SPY
      ----------------------------------------------------------------------- */
   function initObservers() {
+    // Assign subtle staggered delays inside grids so cards cascade smoothly
+    document.querySelectorAll('.bento-grid, .projects-list, .certs-grid, .timeline').forEach((group) => {
+      group.querySelectorAll('.reveal').forEach((el, idx) => {
+        el.style.setProperty('--reveal-delay', `${Math.min(idx * 75, 300)}ms`);
+      });
+    });
+
     const reveals = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window && !REDUCED_MOTION) {
       const io = new IntersectionObserver(
@@ -886,7 +935,7 @@
   function registerSW() {
     if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=75').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=76').catch(() => {});
       });
     }
   }

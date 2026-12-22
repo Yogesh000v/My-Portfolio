@@ -458,11 +458,27 @@ body.cursor-hover .cursor-ring {
 .reveal {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
-  transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+  filter: blur(0);
+  transition:
+    opacity 680ms var(--ease) var(--reveal-delay, 0ms),
+    transform 680ms var(--ease) var(--reveal-delay, 0ms),
+    filter 680ms var(--ease) var(--reveal-delay, 0ms);
 }
 html.has-js .reveal:not(.is-in) {
   opacity: 0;
-  transform: translate3d(0, 22px, 0) scale(0.98);
+  transform: translate3d(0, 28px, 0) scale(0.965);
+  filter: blur(6px);
+}
+
+/* Navbar Scroll Compression & Crimson Sheen */
+.nav-wrapper.is-scrolled .nav-pill {
+  background: rgba(12, 12, 16, 0.86);
+  border-color: rgba(239, 68, 68, 0.24);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(239, 68, 68, 0.10);
+}
+
+.project-img {
+  will-change: transform;
 }
 
 /* Hero Staggered Entrance */

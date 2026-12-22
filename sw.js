@@ -1,13 +1,13 @@
-const CACHE_NAME = 'yogesh-obsidian-3d-v75';
+const CACHE_NAME = 'yogesh-obsidian-3d-v76';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=75',
-  './script.js?v=75',
-  './avatar-scene.js?v=75',
-  './assets/hero-workstation-fallback.webp?v=75',
+  './styles.css?v=76',
+  './script.js?v=76',
+  './avatar-scene.js?v=76',
+  './assets/hero-workstation-fallback.webp?v=76',
   './manifest.webmanifest',
-  './Yogesh_Kumar_Resume.pdf?v=75',
+  './Yogesh_Kumar_Resume.pdf?v=76',
   './404.html'
 ];
 

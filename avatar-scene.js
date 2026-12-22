@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    keyboard with an animated crimson-themed code monitor visible to camera.
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=75';
+const MODEL_URL = './assets/model.glb?v=76';
 const BASE_CAM_ANGLE = 2.08;
 const MIN_CAM_ANGLE = 1.60;
 const MAX_CAM_ANGLE = 2.58;
@@ -651,6 +651,14 @@ function initHero3D() {
   stage.addEventListener('pointercancel', endDrag, { passive: true });
 
   let inView = true;
+  let scrollProgress = 0;
+  let smoothScroll = 0;
+  const updateScroll = () => {
+    const vh = Math.max(1, window.innerHeight);
+    scrollProgress = Math.max(0, Math.min(1, window.scrollY / (vh * 0.95)));
+  };
+  updateScroll();
+  window.addEventListener('scroll', updateScroll, { passive: true });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(
       (ents) => {
@@ -732,21 +740,24 @@ function initHero3D() {
 
     curLook.x += (targetLook.x - curLook.x) * 0.08;
     curLook.y += (targetLook.y - curLook.y) * 0.08;
+    smoothScroll += (scrollProgress - smoothScroll) * 0.09;
 
     if (!dragging) {
       targetAngle = Math.max(
         MIN_CAM_ANGLE,
-        Math.min(MAX_CAM_ANGLE, BASE_CAM_ANGLE + curLook.x * 0.28)
+        Math.min(MAX_CAM_ANGLE, BASE_CAM_ANGLE + curLook.x * 0.28 + smoothScroll * 0.42)
       );
     }
     curAngle += (targetAngle - curAngle) * 0.08;
 
+    const dynDist = CAM_DIST - smoothScroll * 0.36;
+    const dynY = 1.28 + curLook.y * -0.05 + smoothScroll * 0.22;
     camera.position.set(
-      Math.sin(curAngle) * CAM_DIST,
-      1.28 + curLook.y * -0.05,
-      Math.cos(curAngle) * CAM_DIST + 0.12
+      Math.sin(curAngle) * dynDist,
+      dynY,
+      Math.cos(curAngle) * dynDist + 0.12
     );
-    camera.lookAt(LOOK_AT);
+    camera.lookAt(LOOK_AT.x, LOOK_AT.y + smoothScroll * 0.06, LOOK_AT.z);
 
     if (frameCounter % 3 === 0) ws.screenObj.redraw();
     if (ws.motePoints) {
