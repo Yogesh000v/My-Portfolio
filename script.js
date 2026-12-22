@@ -20,7 +20,7 @@
     emailParts: ['yogesh000v', 'gmail.com'],
     github: 'https://github.com/yogesh000v',
     linkedin: 'https://www.linkedin.com/in/yogesh000v',
-    resumePdf: 'Yogesh_Kumar_Resume.pdf?v=73',
+    resumePdf: 'Yogesh_Kumar_Resume.pdf?v=74',
     projects: [
       {
         id: 'agri',
@@ -33,7 +33,7 @@
         note: 'Simulated IoT/sensor data in demo.',
         live: 'https://yogesh000v.github.io/Ai-smart-Agriculture-Assistant/',
         github: 'https://github.com/yogesh000v/Ai-smart-Agriculture-Assistant',
-        image: 'assets/project-agri.png?v=73',
+        image: 'assets/project-agri.png?v=74',
         imageAlt: 'AI Smart Agriculture Assistant interface screenshot'
       },
       {
@@ -47,7 +47,7 @@
         note: 'Front-end demo · simulated OTP/RBAC.',
         live: 'https://yogesh000v.github.io/staffroom000v/',
         github: 'https://github.com/yogesh000v/staffroom000v',
-        image: 'assets/project-ems.png?v=73',
+        image: 'assets/project-ems.png?v=74',
         imageAlt: 'Staff Room Employee Management System dashboard screenshot'
       },
       {
@@ -885,7 +885,7 @@
   function registerSW() {
     if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=73').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=74').catch(() => {});
       });
     }
   }
