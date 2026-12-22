@@ -1,12 +1,12 @@
-const CACHE_NAME = 'yogesh-os-v57';
+const CACHE_NAME = 'yogesh-os-v58';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=57',
-  './script.js?v=57',
-  './assets/hero-workstation-fallback.webp?v=57',
+  './styles.css?v=58',
+  './script.js?v=58',
+  './assets/hero-workstation-fallback.webp?v=58',
   './manifest.webmanifest',
-  './Yogesh_Kumar_Resume.pdf?v=57',
+  './Yogesh_Kumar_Resume.pdf?v=58',
   './404.html'
 ];
 

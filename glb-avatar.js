@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const MODEL_URL = './assets/model.glb?v=57';
+const MODEL_URL = './assets/model.glb?v=58';
 const BASE_CAM_ANGLE = 2.08;
 const MIN_CAM_ANGLE = 1.62;
 const MAX_CAM_ANGLE = 2.58;

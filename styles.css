@@ -1243,12 +1243,94 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 .term-prompt { font-size: 12px; color: var(--accent); white-space: nowrap; }
 .term-input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; font-family: var(--font-mono); font-size: 16px; color: #fff; }
 
-.contact-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-@media (min-width: 900px) { .contact-grid { grid-template-columns: 1.2fr 0.8fr; } }
-.contact-form, .contact-side {
+.contact-section {
+  background: #070a10;
+  overflow: hidden;
+}
+.signal-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 2;
+}
+.contact-inner { position: relative; z-index: 3; }
+
+.contact-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+@media (min-width: 900px) { .contact-grid { grid-template-columns: 1.08fr 0.92fr; } }
+
+.contact-form {
   padding: 24px;
   border-radius: 20px;
-  background: var(--glass);
+  background: rgba(10, 14, 22, 0.86);
+  border: 1px solid var(--border-subtle);
+  transition: transform 0.22s var(--ease);
+  will-change: transform;
+}
+.contact-side {
+  display: grid;
+  gap: 14px;
+}
+
+.signal-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(270px, 50vw, 310px);
+  border-radius: 20px;
+  border: 1px solid rgba(var(--accent-rgb), 0.18);
+  background: radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.06), transparent 72%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  z-index: 4;
+}
+.signal-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.4s var(--ease);
+}
+.signal-fallback-svg { width: min(210px, 72%); height: auto; }
+.is-signal-ready .signal-fallback { opacity: 0; pointer-events: none; }
+
+.signal-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: rgba(7, 10, 16, 0.86);
+  border: 1px solid rgba(var(--live-rgb), 0.4);
+  font-size: 12px;
+  color: var(--text);
+  pointer-events: none;
+}
+.signal-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: rgba(7, 10, 16, 0.94);
+  border: 1px solid var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.contact-side .channel-list {
+  padding: 18px;
+  border-radius: 20px;
+  background: rgba(10, 14, 22, 0.86);
   border: 1px solid var(--border-subtle);
 }
 .hp-field { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }

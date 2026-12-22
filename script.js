@@ -19,7 +19,7 @@
       githubDisplay: 'github.com/yogesh000v',
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=57',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=58',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -626,9 +626,30 @@
 
       const firstBad = badName ? nameEl : badEmail ? emailEl : badMsg ? msgEl : null;
       if (firstBad) { firstBad.focus(); return; }
-      $('#formStatus').textContent = 'Form relay not configured — opening your mail app (nothing was sent automatically).';
-      setTimeout(() => { window.location.href = `mailto:${getEmail()}?subject=${encodeURIComponent(`Portfolio Inquiry from ${n}`)}&body=${encodeURIComponent(`${msg}\n\nReply: ${em}`)}`; }, 450);
+      window.dispatchEvent(new CustomEvent('yk:contact-signal'));
+      $('#formStatus').textContent = 'Signal launched — opening your mail app (nothing was sent automatically).';
+      setTimeout(() => { window.location.href = `mailto:${getEmail()}?subject=${encodeURIComponent(`Portfolio Inquiry from ${n}`)}&body=${encodeURIComponent(`${msg}\n\nReply: ${em}`)}`; }, 1950);
     });
+  };
+
+  /* Lazy Loader for Contact 3D Signal Module */
+  const initContactSignalLoader = () => {
+    const contactEl = $('#contact');
+    const canvas = $('#signalCanvas');
+    if (!contactEl || !canvas) return;
+
+    const loadMod = () => {
+      import('./contact-signal.js?v=58').catch(() => {});
+    };
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((ents) => {
+        if (ents[0].isIntersecting) { io.disconnect(); loadMod(); }
+      }, { rootMargin: '200px 0px' });
+      io.observe(contactEl);
+    } else {
+      loadMod();
+    }
   };
 
   /* Reveals & Scroll Spy */
@@ -681,7 +702,7 @@
       if (status) { status.hidden = false; status.textContent = 'LOADING 3D...'; }
       if (modeTxt) modeTxt.textContent = '3D WORKSTATION';
       modeBtn?.classList.remove('live-pill--static');
-      import('./glb-avatar.js?v=57').catch(() => {
+      import('./glb-avatar.js?v=58').catch(() => {
         if (status) status.hidden = true;
         if (modeTxt) modeTxt.textContent = 'IMAGE PREVIEW';
         modeBtn?.classList.add('live-pill--static');
@@ -725,6 +746,7 @@
   renderCerts();
   initTerminal();
   initContact();
+  initContactSignalLoader();
   initScrollSpyAndReveals();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
