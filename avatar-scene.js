@@ -10,12 +10,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    • Zero gaming lobby gear — 100% Full-Stack & Data Analytics resume focus
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=86';
-const BASE_CAM_ANGLE = 2.22;
-const MIN_CAM_ANGLE = 1.68;
-const MAX_CAM_ANGLE = 2.66;
-const CAM_DIST = 3.24;
-const LOOK_AT = new THREE.Vector3(0.08, 0.84, 0.30);
+const MODEL_URL = './assets/model.glb?v=87';
+const BASE_CAM_ANGLE = 2.38;
+const MIN_CAM_ANGLE = 1.72;
+const MAX_CAM_ANGLE = 2.74;
+const CAM_DIST = 3.38;
+const LOOK_AT = new THREE.Vector3(0.06, 0.86, 0.32);
 
 const UP = new THREE.Vector3(0, 1, 0);
 const tmpV1 = new THREE.Vector3();
@@ -519,12 +519,12 @@ function buildWorkstation() {
     }
   }
 
-  // Subtle Floating Resume Tech Sprites in clear open space around the dual monitors
+  // Subtle Floating Resume Tech Sprites with clean spacing (zero overlap)
   const spriteDefs = [
-    { label: 'FastAPI', color: '#ffb703', pos: [0.58, 1.54, 0.60] },
-    { label: 'React.js', color: '#38bdf8', pos: [0.00, 1.56, 0.72] },
-    { label: 'Python', color: '#22c55e', pos: [-0.46, 1.52, 0.22] },
-    { label: 'SQL / BI', color: '#ef4444', pos: [0.92, 1.18, 0.42] }
+    { label: 'FastAPI', color: '#ffb703', pos: [0.64, 1.56, 0.62] },
+    { label: 'React.js', color: '#38bdf8', pos: [-0.04, 1.60, 0.72] },
+    { label: 'Python', color: '#22c55e', pos: [-0.54, 1.50, 0.16] },
+    { label: 'SQL / BI', color: '#ef4444', pos: [0.96, 1.08, 0.56] }
   ];
   const sprites = spriteDefs.map((d, i) => {
     const sp = createTechSprite(d.label, d.color);
@@ -790,7 +790,7 @@ function initResumeWorkstation() {
     const dist = CAM_DIST - smoothScroll * 0.36;
     camera.position.set(
       Math.sin(curAngle) * dist,
-      1.30 + curLook.y * -0.05 + smoothScroll * 0.22,
+      1.42 + curLook.y * -0.05 + smoothScroll * 0.22,
       Math.cos(curAngle) * dist + 0.12
     );
     camera.lookAt(LOOK_AT.x, LOOK_AT.y + smoothScroll * 0.06, LOOK_AT.z);
