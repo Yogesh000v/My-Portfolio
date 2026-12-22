@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const MODEL_URL = './assets/model.glb?v=59';
+const MODEL_URL = './assets/model.glb?v=67';
 const BASE_CAM_ANGLE = 2.08;
 const MIN_CAM_ANGLE = 1.62;
 const MAX_CAM_ANGLE = 2.58;
-const CAM_DIST = 2.86;
-const LOOK_AT = new THREE.Vector3(0.02, 0.78, 0.28);
+const CAM_DIST = 3.04;
+const LOOK_AT = new THREE.Vector3(0.02, 0.72, 0.25);
 
 const UP = new THREE.Vector3(0, 1, 0);
 const tmpV1 = new THREE.Vector3();
@@ -20,8 +20,8 @@ const tmpQ2 = new THREE.Quaternion();
 function readThemePalette() {
   const cs = getComputedStyle(document.documentElement);
   return {
-    bg: cs.getPropertyValue('--bg').trim() || '#080a0c',
-    bgElev: cs.getPropertyValue('--bg-elev').trim() || '#0f1217',
+    bg: cs.getPropertyValue('--bg').trim() || '#070a10',
+    bgElev: cs.getPropertyValue('--bg-elev').trim() || '#0e131d',
     accent: cs.getPropertyValue('--accent').trim() || '#5eead4',
     softRim: '#e2e8f0'
   };

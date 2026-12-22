@@ -19,7 +19,7 @@
       githubDisplay: 'github.com/yogesh000v',
       emailParts: ['yogesh000v', 'gmail.com'],
       phoneMasked: '+91 90xxxxxxxx',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=59',
+      resume: 'Yogesh_Kumar_Resume.pdf?v=67',
       linkedin: 'https://www.linkedin.com/in/yogesh000v',
       linkedinDisplay: 'in/yogesh000v'
     },
@@ -132,7 +132,6 @@
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
   const isPlaceholder = (v) => typeof v === 'string' && v.trim().startsWith('[FILL');
   const getEmail = () => PROFILE.links.emailParts.join('@');
-  document.documentElement.setAttribute('data-accent', 'cyan');
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -203,51 +202,27 @@
 
   $('#backToTop')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' }));
 
-  /* TL;DR Bar */
-  const initHeroAndAbout = () => {
-    const tldr = $('#tldrBar');
-    if (tldr) {
-      [['ROLE', PROFILE.tldr.lookingFor], ['BASE', PROFILE.tldr.basedIn], ['STACK', PROFILE.tldr.coreStack]].forEach(([k, v]) => {
-        const sp = el('span');
-        sp.appendChild(document.createTextNode(`${k}: `));
-        sp.appendChild(el('strong', '', v));
-        tldr.appendChild(sp);
-      });
-    }
-  };
-
-  /* What I Do Accordion */
-  const initCapAccordion = () => {
-    const cards = $$('#capAccordion .cap-card');
-    cards.forEach((card) => {
-      $('.cap-trigger', card)?.addEventListener('click', () => {
-        const open = !card.classList.contains('is-open');
-        cards.forEach((c) => { c.classList.remove('is-open'); $('.cap-trigger', c)?.setAttribute('aria-expanded', 'false'); });
-        if (open) { card.classList.add('is-open'); $('.cap-trigger', card)?.setAttribute('aria-expanded', 'true'); }
-      });
-    });
-  };
-
-  /* Career Timeline (Clip 3-Col Layout) */
+  /* Career Timeline (Left-Rail Clean Cards) */
   const renderCareer = () => {
     const list = $('#timelineList');
     if (!list) return;
     list.innerHTML = '';
     PROFILE.timeline.filter((t) => t.verified).forEach((item) => {
-      const row = el('article', 'career-row reveal');
-      const left = el('div');
-      left.append(el('h3', 'career-role', item.role), el('div', 'career-org', item.org));
-
-      const mid = el('div', 'career-year');
-      mid.textContent = item.period;
+      const row = el('article', `career-row reveal${item.current ? ' career-row--current' : ''}`);
+      const top = el('div', 'career-top');
+      top.appendChild(el('span', 'career-year', item.period));
       if (item.current) {
-        const cur = el('div', 'career-current');
-        cur.append(el('span', 'live-dot'), document.createTextNode('CURRENT'));
-        mid.appendChild(cur);
+        const cur = el('span', 'career-current');
+        cur.append(el('span', 'live-dot'), document.createTextNode('Current'));
+        top.appendChild(cur);
       }
 
-      const right = el('p', 'career-desc', item.summary);
-      row.append(left, mid, right);
+      row.append(
+        top,
+        el('h3', 'career-role', item.role),
+        el('div', 'career-org', item.org),
+        el('p', 'career-desc', item.summary)
+      );
       list.appendChild(row);
     });
   };
@@ -313,7 +288,7 @@
     return wrap;
   };
 
-  /* Featured Projects Showcase (Right After Hero) */
+  /* Featured Projects Showcase (All Projects Grid: Screenshot, Problem, My Role, Tech & Links) */
   const renderProjectsGrid = () => {
     const grid = $('#projectsGrid');
     if (!grid) return;
@@ -323,8 +298,7 @@
       const card = el('article', `project-card reveal${p.featured ? ' project-card--featured' : ''}`);
 
       const media = el('div', 'project-media');
-      if (p.featured) media.appendChild(el('span', 'project-badge', '★ FEATURED'));
-      else media.appendChild(el('span', 'project-badge', `0${idx + 1}`));
+      media.appendChild(el('span', 'project-badge mono', p.featured ? 'Featured' : `0${idx + 1}`));
 
       if (p.screenshot) {
         const img = document.createElement('img');
@@ -343,26 +317,27 @@
 
       const body = el('div', 'project-body');
       body.append(
-        el('span', 'mono project-kicker', p.tag.toUpperCase()),
+        el('span', 'mono project-kicker', p.tag),
         el('h3', 'project-title', p.title)
       );
 
       const facts = el('div', 'project-facts');
       const probP = el('p', 'project-fact');
-      probP.append(el('strong', '', 'PROBLEM:'), document.createTextNode(p.problem));
-      const builtP = el('p', 'project-fact');
-      builtP.append(el('strong', '', 'WHAT I BUILT:'), document.createTextNode(p.solution));
-      facts.append(probP, builtP);
+      probP.append(el('strong', '', 'Problem:'), document.createTextNode(p.problem));
+      const roleP = el('p', 'project-fact');
+      roleP.append(el('strong', '', 'My Role:'), document.createTextNode(p.role));
+      facts.append(probP, roleP);
       body.appendChild(facts);
 
       const tags = el('div', 'project-tags');
       p.tech.forEach((t) => tags.appendChild(el('span', '', t)));
       body.appendChild(tags);
 
-      if (p.honestBadge) body.appendChild(el('div', 'project-note', p.honestBadge));
-      else if (p.simulatedNote) body.appendChild(el('div', 'project-note', `${p.simulatedNote} Free-tier backend may wake in ~60s.`));
+      const footer = el('div', 'work-footer');
+      if (p.honestBadge) footer.appendChild(el('div', 'project-note', p.honestBadge));
+      else if (p.simulatedNote) footer.appendChild(el('div', 'project-note', `${p.simulatedNote} Free-tier backend may wake in ~60s.`));
       else if (isPlaceholder(p.liveUrl) && isPlaceholder(p.repoUrl)) {
-        body.appendChild(el('div', 'project-note', 'Source & live deployment links pending upload.'));
+        footer.appendChild(el('div', 'project-note', 'Live demo & GitHub repository links pending upload.'));
       }
 
       const acts = el('div', 'work-actions');
@@ -377,11 +352,13 @@
         ghA.href = p.repoUrl; ghA.target = '_blank'; ghA.rel = 'noopener noreferrer';
         acts.appendChild(ghA);
       }
-      const insp = el('button', isPlaceholder(p.liveUrl) ? 'cta-pill cta-pill--primary' : 'cta-pill', 'Architecture & Details');
+      const insp = el('button', isPlaceholder(p.liveUrl) ? 'cta-pill cta-pill--primary' : 'cta-pill', 'Details');
       insp.type = 'button';
       insp.addEventListener('click', () => openProjectModal(p));
       acts.appendChild(insp);
-      body.appendChild(acts);
+
+      footer.appendChild(acts);
+      body.appendChild(footer);
 
       card.append(media, body);
       grid.appendChild(card);
@@ -406,11 +383,13 @@
 
     const draw = () => {
       grid.innerHTML = '';
+      grid.classList.toggle('is-all', activeCat === 'All');
       const groups = activeCat === 'All' ? PROFILE.skills : PROFILE.skills.filter((g) => g.category === activeCat);
       groups.forEach((group) => {
-        const card = el('article', 'stack-group reveal is-in');
+        const isWide = activeCat === 'All' && group.items.length >= 7;
+        const card = el('article', `stack-group reveal is-in${isWide ? ' stack-group--wide' : ''}`);
         const head = el('div', 'stack-card-head');
-        head.append(el('h3', 'stack-cat', group.category), el('span', 'stack-count', `0${group.items.length}`));
+        head.append(el('h3', 'stack-cat', group.category), el('span', 'stack-count', `${group.items.length} skills`));
 
         const pills = el('div', 'stack-pills');
         group.items.forEach((it) => {
@@ -423,7 +402,6 @@
         card.append(head, pills);
         grid.appendChild(card);
       });
-      initInteractiveTilt(grid);
 
       $$('.stack-tab', tabsEl).forEach((b) => {
         const on = b.dataset.cat === activeCat;
@@ -445,30 +423,38 @@
     draw();
   };
 
-  /* Certifications */
+  /* Certifications (Compact Cards with Preview & Download Links) */
   const renderCerts = () => {
     const grid = $('#certsGrid');
     if (!grid) return;
     PROFILE.certifications.forEach((c) => {
       const card = el('article', 'cert-card reveal');
-      const col = /deloitte/i.test(c.issuer) ? '#86bc25' : /simplilearn/i.test(c.issuer) ? '#f59e0b' : /chegg/i.test(c.issuer) ? '#ff6600' : '#0a66c2';
-      const thumb = el('button', 'cert-thumb-btn'); thumb.type = 'button'; thumb.setAttribute('aria-label', `Preview ${c.title}`);
-      const img = document.createElement('img'); img.src = c.preview; img.alt = c.title; img.decoding = 'async'; img.width = 640; img.height = 400;
-      img.addEventListener('error', () => img.replaceWith(el('span', 'mono', `${c.issuer} // PREVIEW`)), { once: true });
-      thumb.append(el('span', 'cert-verified-pill', '✓ VERIFIED'), img);
+      const thumb = el('button', 'cert-thumb-btn');
+      thumb.type = 'button';
+      thumb.setAttribute('aria-label', `Preview ${c.title}`);
+      const img = document.createElement('img');
+      img.src = c.preview;
+      img.alt = c.title;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.width = 640;
+      img.height = 400;
+      img.addEventListener('error', () => img.replaceWith(el('span', 'mono', c.issuer)), { once: true });
+      thumb.appendChild(img);
       thumb.addEventListener('click', () => openCertModal(c));
 
       const body = el('div', 'cert-body');
       const hr = el('div', 'cert-head-row');
-      const iss = el('div', 'cert-issuer');
-      const dot = el('span', 'cert-issuer-dot'); dot.style.setProperty('--issuer-color', col);
-      iss.append(dot, document.createTextNode(c.issuer));
-      hr.append(iss, el('span', 'cert-date', c.date));
+      hr.append(el('span', 'cert-issuer', c.issuer), el('span', 'cert-date', c.date));
       body.append(hr, el('h3', 'cert-title', c.title), el('div', 'cert-code-box', c.code));
 
       const acts = el('div', 'cert-actions');
-      const vb = el('button', 'cert-btn', 'VIEW CERT'); vb.type = 'button'; vb.addEventListener('click', () => openCertModal(c));
-      const db = el('a', 'cert-btn cert-btn--dl', 'DOWNLOAD PDF'); db.href = c.file; db.download = c.downloadName;
+      const vb = el('button', 'cert-btn', 'Verify / Preview');
+      vb.type = 'button';
+      vb.addEventListener('click', () => openCertModal(c));
+      const db = el('a', 'cert-btn cert-btn--dl', 'Download PDF');
+      db.href = c.file;
+      db.download = c.downloadName;
       acts.append(vb, db);
       body.appendChild(acts);
       card.append(thumb, body);
@@ -503,6 +489,7 @@
       closeDrawer();
       if (activeModal) closeModal(activeModal);
       $('#termWindow')?.classList.remove('is-fullscreen');
+      $('#terminal')?.classList.remove('is-term-open');
       return;
     }
     if (e.key === 'Tab' && activeModal) {
@@ -590,13 +577,21 @@
       const b = el('button', 'term-chip', c); b.type = 'button'; b.addEventListener('click', () => run(c)); chips?.appendChild(b);
     });
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { run(inp.value); inp.value = ''; } });
-    $('#termCollapseBtn')?.addEventListener('click', () => win?.classList.toggle('is-collapsed'));
-    $('#termExpandBtn')?.addEventListener('click', () => win?.classList.toggle('is-fullscreen'));
-    $('#termCloseFs')?.addEventListener('click', () => win?.classList.remove('is-fullscreen'));
+    const setTermFullscreen = (on) => {
+      win?.classList.toggle('is-fullscreen', on);
+      $('#terminal')?.classList.toggle('is-term-open', on);
+      if (on) win?.classList.remove('is-collapsed');
+    };
+    $('#termCollapseBtn')?.addEventListener('click', () => {
+      const col = win?.classList.toggle('is-collapsed');
+      $('#termCollapseBtn')?.setAttribute('aria-expanded', col ? 'false' : 'true');
+    });
+    $('#termExpandBtn')?.addEventListener('click', () => setTermFullscreen(!win?.classList.contains('is-fullscreen')));
+    $('#termCloseFs')?.addEventListener('click', () => setTermFullscreen(false));
     run('help');
   };
 
-  /* Contact + Channels */
+  /* Contact + Channels (Inline Validation + Sending -> Success States) */
   const initContact = () => {
     const list = $('#channelList');
     if (list) {
@@ -608,96 +603,81 @@
       pb.addEventListener('click', () => showToast(`Masked: ${PROFILE.links.phoneMasked}`));
       list.appendChild(pb);
     }
+
     const form = $('#contactForm');
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if ($('#contactWebsite')?.value) return;
-      const nameEl = $('#contactName'), emailEl = $('#contactEmail'), msgEl = $('#contactMessage');
-      const n = nameEl.value.trim(), em = emailEl.value.trim(), msg = msgEl.value.trim();
-      const badName = n.length < 2;
-      const badEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
-      const badMsg = msg.length < 10;
+    if (!form) return;
+    const nameEl = $('#contactName'), emailEl = $('#contactEmail'), msgEl = $('#contactMessage');
+    const submitBtn = $('#contactSubmitBtn'), statusEl = $('#formStatus');
+    let sending = false;
 
-      $('#errName').textContent = badName ? 'Enter your name.' : '';
-      $('#errEmail').textContent = badEmail ? 'Enter a valid email.' : '';
-      $('#errMessage').textContent = badMsg ? 'Min 10 characters.' : '';
-      nameEl.setAttribute('aria-invalid', badName ? 'true' : 'false');
-      emailEl.setAttribute('aria-invalid', badEmail ? 'true' : 'false');
-      msgEl.setAttribute('aria-invalid', badMsg ? 'true' : 'false');
-
-      const firstBad = badName ? nameEl : badEmail ? emailEl : badMsg ? msgEl : null;
-      if (firstBad) { firstBad.focus(); return; }
-      window.dispatchEvent(new CustomEvent('yk:contact-signal'));
-      $('#formStatus').textContent = 'Signal launched — opening your mail app (nothing was sent automatically).';
-      setTimeout(() => { window.location.href = `mailto:${getEmail()}?subject=${encodeURIComponent(`Portfolio Inquiry from ${n}`)}&body=${encodeURIComponent(`${msg}\n\nReply: ${em}`)}`; }, 1950);
-    });
-  };
-
-  /* Fine-Pointer 3D Interactive Tilt & Spotlight Across All Sections */
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const attachTilt = (node, maxDeg = 3.5, noSpot = false) => {
-    if (!node || !finePointer || prefersReducedMotion || node.dataset.tiltBound) return;
-    node.dataset.tiltBound = '1';
-    node.classList.add('tilt-card');
-    if (noSpot) node.classList.add('tilt-no-spot');
-
-    node.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch') return;
-      const r = node.getBoundingClientRect();
-      const x = e.clientX - r.left;
-      const y = e.clientY - r.top;
-      const nx = (x / Math.max(1, r.width)) * 2 - 1;
-      const ny = (y / Math.max(1, r.height)) * 2 - 1;
-      const rx = (-ny * maxDeg).toFixed(2);
-      const ry = (nx * maxDeg).toFixed(2);
-      node.style.setProperty('--mx', `${Math.round(x)}px`);
-      node.style.setProperty('--my', `${Math.round(y)}px`);
-      node.classList.add('is-tilting');
-      node.style.transform = `perspective(950px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-    }, { passive: true });
-
-    node.addEventListener('pointerleave', () => {
-      node.classList.remove('is-tilting');
-      node.style.transform = 'perspective(950px) rotateX(0deg) rotateY(0deg)';
-    }, { passive: true });
-  };
-
-  const initInteractiveTilt = (root = document) => {
-    if (!finePointer || prefersReducedMotion) return;
-    $$('.project-card', root).forEach((el) => attachTilt(el, 3));
-    $$('.cap-card', root).forEach((el) => attachTilt(el, 4));
-    $$('.career-row', root).forEach((el) => attachTilt(el, 2.5, true));
-    $$('.stack-group', root).forEach((el) => attachTilt(el, 4));
-    $$('.cert-card', root).forEach((el) => attachTilt(el, 4));
-    $$('.term-window', root).forEach((el) => attachTilt(el, 2));
-    $$('.contact-side .channel-list', root).forEach((el) => attachTilt(el, 3.5));
-  };
-
-  /* Lazy Loader for Contact 3D Signal Module */
-  const initContactSignalLoader = () => {
-    const contactEl = $('#contact');
-    const canvas = $('#signalCanvas');
-    if (!contactEl || !canvas) return;
-
-    const loadMod = () => {
-      import('./contact-signal.js?v=59').catch(() => {});
+    const checkField = (fieldEl, errId, testFn, errMsg) => {
+      const errEl = document.getElementById(errId);
+      const bad = !testFn(fieldEl.value.trim());
+      if (errEl) errEl.textContent = bad ? errMsg : '';
+      fieldEl.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      return !bad;
     };
 
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((ents) => {
-        if (ents[0].isIntersecting) { io.disconnect(); loadMod(); }
-      }, { rootMargin: '200px 0px' });
-      io.observe(contactEl);
-    } else {
-      loadMod();
-    }
+    const rules = [
+      [nameEl, 'errName', (v) => v.length >= 2, 'Please enter your name (at least 2 characters).'],
+      [emailEl, 'errEmail', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Please enter a valid email address.'],
+      [msgEl, 'errMessage', (v) => v.length >= 10, 'Please include a short message (at least 10 characters).']
+    ];
+
+    rules.forEach(([f, errId, fn, msg]) => {
+      f?.addEventListener('blur', () => {
+        if (f.value.trim().length > 0 || f.getAttribute('aria-invalid') === 'true') checkField(f, errId, fn, msg);
+      });
+      f?.addEventListener('input', () => {
+        if (f.getAttribute('aria-invalid') === 'true') checkField(f, errId, fn, msg);
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (sending || $('#contactWebsite')?.value) return;
+
+      let firstBad = null;
+      rules.forEach(([f, errId, fn, msg]) => {
+        if (!checkField(f, errId, fn, msg) && !firstBad) firstBad = f;
+      });
+      if (firstBad) {
+        if (statusEl) {
+          statusEl.className = 'form-status is-err';
+          statusEl.textContent = 'Please fix the highlighted fields before sending.';
+        }
+        firstBad.focus();
+        return;
+      }
+
+      const n = nameEl.value.trim(), em = emailEl.value.trim(), msg = msgEl.value.trim();
+      sending = true;
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Preparing email...'; }
+      if (statusEl) {
+        statusEl.className = 'form-status';
+        statusEl.textContent = 'Opening your default mail app...';
+      }
+
+      setTimeout(() => {
+        sending = false;
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send Another Message'; }
+        if (statusEl) {
+          statusEl.className = 'form-status is-ok';
+          statusEl.textContent = `Success — ready to send via your email app (or copy ${getEmail()}).`;
+        }
+        const mailtoUrl = `mailto:${getEmail()}?subject=${encodeURIComponent(`Portfolio Inquiry from ${n}`)}&body=${encodeURIComponent(`${msg}\n\nReply: ${em}`)}`;
+        form.reset();
+        rules.forEach(([f]) => f.setAttribute('aria-invalid', 'false'));
+        window.location.href = mailtoUrl;
+      }, 450);
+    });
   };
 
   /* Reveals & Scroll Spy */
   const initScrollSpyAndReveals = () => {
     if ('IntersectionObserver' in window) {
       if (!prefersReducedMotion) document.documentElement.classList.add('has-js');
-      const ro = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); ro.unobserve(en.target); } }), { threshold: 0, rootMargin: '160px 0px' });
+      const ro = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); ro.unobserve(en.target); } }), { threshold: 0, rootMargin: '240px 0px' });
       $$('.reveal').forEach((n) => prefersReducedMotion ? n.classList.add('is-in') : ro.observe(n));
 
       const spy = new IntersectionObserver((ents) => {
@@ -741,12 +721,12 @@
     const mount3D = () => {
       if (loaded) return;
       loaded = true;
-      if (status) { status.hidden = false; status.textContent = 'LOADING 3D...'; }
-      if (modeTxt) modeTxt.textContent = '3D WORKSTATION';
+      if (status) { status.hidden = false; status.textContent = 'Loading 3D...'; }
+      if (modeTxt) modeTxt.textContent = 'Interactive 3D';
       modeBtn?.classList.remove('live-pill--static');
-      import('./glb-avatar.js?v=59').catch(() => {
+      import('./glb-avatar.js?v=67').catch(() => {
         if (status) status.hidden = true;
-        if (modeTxt) modeTxt.textContent = 'IMAGE PREVIEW';
+        if (modeTxt) modeTxt.textContent = 'Static Preview';
         modeBtn?.classList.add('live-pill--static');
       });
     };
@@ -754,7 +734,7 @@
     if (forceStatic || !hasWebGL() || lowSpec) {
       if (status) status.hidden = true;
       modeBtn?.classList.add('live-pill--static');
-      if (modeTxt) modeTxt.textContent = !forceStatic && hasWebGL() ? 'LITE · LOAD 3D' : 'STATIC PREVIEW';
+      if (modeTxt) modeTxt.textContent = !forceStatic && hasWebGL() ? 'Load 3D' : 'Static Preview';
       if (!forceStatic && hasWebGL() && modeBtn) {
         modeBtn.addEventListener('click', mount3D, { once: true });
       }
@@ -779,36 +759,13 @@
     }
   };
 
-  const initAmbient3DLoader = () => {
-    const canvas = $('#ambient3dCanvas');
-    if (!canvas || prefersReducedMotion) return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('rm') === '1' || params.get('lite') === '1' || navigator.connection?.saveData) return;
-    try {
-      const t = document.createElement('canvas');
-      if (!t.getContext('webgl2') && !t.getContext('webgl')) return;
-    } catch (_) { return; }
-
-    const loadAtmo = () => import('./site-atmosphere.js?v=59').catch(() => {});
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(loadAtmo, { timeout: 650 });
-    } else {
-      setTimeout(loadAtmo, 250);
-    }
-  };
-
-  initHeroAndAbout();
   initLazy3DLoader();
-  initCapAccordion();
   renderProjectsGrid();
   renderCareer();
   renderSkillsGrid();
   renderCerts();
   initTerminal();
   initContact();
-  initInteractiveTilt();
-  initAmbient3DLoader();
-  initContactSignalLoader();
   initScrollSpyAndReveals();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

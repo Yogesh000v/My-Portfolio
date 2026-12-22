@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-accent="cyan">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Yogesh Kumar — Full-Stack Web Developer &amp; AI Builder</title>
   <meta name="description" content="Portfolio of Yogesh Kumar — Full-Stack Web Developer, AI & FastAPI Builder, Data & SQL Enthusiast, B.Tech CSE '27 undergraduate in India.">
-  <meta name="theme-color" content="#080a0c">
+  <meta name="theme-color" content="#070a10">
   <meta name="color-scheme" content="dark">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,7 +31,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070a10'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%235eead4' stroke-width='2.5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23f8fafc' font-family='monospace' font-weight='700' font-size='25'%3EYK%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..700&family=Space+Grotesk:wght@500..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -67,7 +67,7 @@
     }
   }
   </script>
-  <link rel="stylesheet" href="styles.css?v=59">
+  <link rel="stylesheet" href="styles.css?v=67">
 </head>
 <body>
   <noscript>
@@ -76,7 +76,7 @@
       <span>Projects: AI Smart Agriculture Assistant · Staff Room EMS · StayHub | Skills: Python, FastAPI, JavaScript, SQL, Power BI</span><br>
       Links: <a href="https://github.com/yogesh000v" target="_blank" rel="noopener noreferrer" style="color:#5eead4">GitHub</a> ·
       <a href="https://www.linkedin.com/in/yogesh000v" target="_blank" rel="noopener noreferrer" style="color:#5eead4">LinkedIn (in/yogesh000v)</a> ·
-      <a href="Yogesh_Kumar_Resume.pdf?v=59" style="color:#5eead4">Resume PDF</a> ·
+      <a href="Yogesh_Kumar_Resume.pdf?v=67" style="color:#5eead4">Resume PDF</a> ·
       <a href="resume.html" style="color:#5eead4">HTML Resume</a>
     </div>
   </noscript>
@@ -86,8 +86,6 @@
   <!-- Scroll Progress & Ambient Backdrop -->
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   <div class="ambient-bg" aria-hidden="true"></div>
-  <canvas class="ambient-3d-canvas" id="ambient3dCanvas" aria-hidden="true"></canvas>
-  <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
 
   <!-- Minimal Top Header -->
   <header class="topbar" id="navbar">
@@ -118,10 +116,10 @@
 
     <div class="nav-drawer" id="navDrawer" hidden>
       <a class="drawer-link" href="#overview">HOME</a>
-      <a class="drawer-link" href="#missions">MY WORK</a>
+      <a class="drawer-link" href="#missions">WORK</a>
       <a class="drawer-link" href="#about">ABOUT</a>
       <a class="drawer-link" href="#journey">CAREER</a>
-      <a class="drawer-link" href="#arsenal">TECHSTACK</a>
+      <a class="drawer-link" href="#arsenal">STACK</a>
       <a class="drawer-link" href="#certsSection">CERTIFICATES</a>
       <a class="drawer-link" href="#terminal">TERMINAL</a>
       <a class="drawer-link" href="#contact">CONTACT</a>
@@ -137,7 +135,7 @@
       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.3c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4V9z"/></svg>
     </a>
   </div>
-  <a href="Yogesh_Kumar_Resume.pdf?v=59" target="_blank" rel="noopener" class="side-resume mono" aria-label="Open Resume PDF">
+  <a href="Yogesh_Kumar_Resume.pdf?v=67" target="_blank" rel="noopener" class="side-resume mono" aria-label="Open Resume PDF">
     <span>RESUME</span>
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
   </a>
@@ -149,27 +147,18 @@
     <section class="hero-stage" id="overview" aria-label="Introduction">
       <div class="container hero-grid">
         <div class="hero-copy" id="heroLeft">
-          <div class="hero-avail mono">
+          <div class="hero-avail">
             <span class="live-dot" aria-hidden="true"></span>
-            <span>OPEN TO WORK · INDIA · B.TECH CSE '27</span>
+            <span>Open to work · India</span>
           </div>
           <h1 class="hero-name" id="heroName">Yogesh Kumar</h1>
-          <p class="hero-role">Full-Stack Web Developer &amp; AI Builder</p>
+          <p class="hero-role">Full-Stack Developer &amp; AI Builder</p>
           <p class="hero-pitch">
-            Building fast web apps, 50+ endpoint FastAPI backends, and vision AI tools from database to live deployment.
+            Building FastAPI backends, vision AI systems, and responsive web products from database to live deployment.
           </p>
-          <ul class="hero-stack-list mono" aria-label="Core technologies">
-            <li>Python</li>
-            <li>FastAPI</li>
-            <li>JavaScript</li>
-            <li>React</li>
-            <li>Three.js</li>
-            <li>SQL / PostgreSQL</li>
-            <li>Power BI</li>
-          </ul>
           <div class="hero-cta-row">
             <a href="#missions" class="cta-pill cta-pill--primary" data-ripple>View Work</a>
-            <a href="Yogesh_Kumar_Resume.pdf?v=59" target="_blank" rel="noopener noreferrer" class="cta-pill" data-ripple>Resume</a>
+            <a href="Yogesh_Kumar_Resume.pdf?v=67" target="_blank" rel="noopener noreferrer" class="cta-pill" data-ripple>Resume</a>
           </div>
         </div>
 
@@ -177,16 +166,16 @@
           <div class="hero-3d-frame" id="stage3d">
             <div class="hero-aura hero-aura--accent" aria-hidden="true"></div>
 
-            <!-- Real raster fallback image shown immediately while loading, under reduced motion, & on weak devices -->
+            <!-- Static raster fallback shown immediately before 3D loads, on WebGL fail, or reduced motion -->
             <div class="char-fallback-card" id="stage3dFallback">
-              <img class="hero-fallback-img" src="./assets/hero-workstation-fallback.webp?v=59" alt="3D Developer Workstation preview showing Yogesh coding" width="468" height="448" fetchpriority="high" decoding="async">
+              <img class="hero-fallback-img" src="./assets/hero-workstation-fallback.webp?v=67" alt="3D Developer Workstation preview showing Yogesh coding" width="468" height="448" fetchpriority="high" decoding="async">
             </div>
 
             <canvas class="stage-3d-canvas" id="stage3dCanvas" aria-label="Interactive 3D developer workstation showing Yogesh coding live"></canvas>
-            <div class="glb-loading mono" id="stage3dStatus" hidden>LOADING 3D...</div>
-            <button type="button" class="live-pill live-pill--btn mono" id="stage3dModeBtn" aria-label="Interactive 3D workstation status">
+            <div class="glb-loading mono" id="stage3dStatus" hidden>Loading 3D...</div>
+            <button type="button" class="live-pill live-pill--btn" id="stage3dModeBtn" aria-label="Interactive 3D workstation status">
               <span class="live-dot" aria-hidden="true"></span>
-              <span id="stage3dModeText">3D WORKSTATION</span>
+              <span id="stage3dModeText">Interactive 3D</span>
             </button>
           </div>
         </div>
@@ -198,140 +187,143 @@
       <div class="container">
         <div class="subhead-row reveal">
           <div>
-            <span class="eyebrow mono">// FEATURED WORK</span>
-            <h2 class="section-heading" id="missionsTitle">Projects Built for <span class="accent-text">Proof</span></h2>
+            <span class="eyebrow mono">SELECTED WORK</span>
+            <h2 class="section-heading" id="missionsTitle">Featured Projects</h2>
           </div>
-          <div class="work-view-hint mono">AGRICULTURE FEATURED · 03 PROJECTS</div>
         </div>
         <div class="projects-grid" id="projectsGrid"></div>
       </div>
     </section>
 
-    <!-- 3. ABOUT & CAPABILITIES -->
+    <!-- 3. ABOUT & WHAT I DO -->
     <section class="section about-section" id="about" aria-labelledby="aboutTitle">
-      <div class="container about-grid">
-        <div class="about-copy reveal" id="aboutCopy">
-          <span class="eyebrow mono" id="aboutTitle">ABOUT ME</span>
-          <h2 class="about-headline">Building fast, clean web products &amp; <span class="accent-text">AI-powered systems</span>.</h2>
-          <p class="about-body" id="heroIntro">
-            B.Tech Computer Science &amp; Engineering undergraduate (Class of 2027) at Gateway Institute of Engineering and Technology, Sonipat, focused on full-stack web applications, FastAPI REST APIs, and data-driven solutions across Python, JavaScript, SQL/PostgreSQL, and responsive UIs.
-          </p>
-          <div class="about-chips">
-            <span>CGPA: 6.74 / 10</span>
-            <span>Charkhi Dadri, Haryana</span>
-            <span>50+ REST Endpoints</span>
-            <span>38 Crops Vision AI</span>
+      <div class="container">
+        <div class="about-summary reveal" id="aboutCopy">
+          <div class="about-lead">
+            <span class="eyebrow mono" id="aboutTitle">ABOUT</span>
+            <h2 class="section-heading">Building fast web apps &amp; <span class="accent-text">AI-powered systems</span>.</h2>
+            <p class="about-body" id="heroIntro">
+              B.Tech Computer Science &amp; Engineering undergraduate (Class of 2027) at Gateway Institute of Engineering and Technology, Sonipat. Focused on full-stack web applications, FastAPI REST APIs, and data-driven solutions across Python, JavaScript, SQL/PostgreSQL, and responsive UIs.
+            </p>
           </div>
-          <div class="about-tldr" id="tldrBar"></div>
+          <dl class="about-facts" aria-label="Key facts">
+            <div class="fact-card">
+              <dt class="fact-label mono">Education</dt>
+              <dd class="fact-val">B.Tech CSE '27 · CGPA 6.74 / 10</dd>
+            </div>
+            <div class="fact-card">
+              <dt class="fact-label mono">Experience Built</dt>
+              <dd class="fact-val">50+ FastAPI Endpoints · 38 Crops Vision AI</dd>
+            </div>
+            <div class="fact-card">
+              <dt class="fact-label mono">Location &amp; Target</dt>
+              <dd class="fact-val">Charkhi Dadri, Haryana · Full-Stack Developer</dd>
+            </div>
+          </dl>
         </div>
 
-        <div class="cap-accordion reveal" id="capAccordion">
-          <article class="cap-card is-open">
-            <span class="cap-corner cap-corner--tl" aria-hidden="true"></span>
-            <span class="cap-corner cap-corner--tr" aria-hidden="true"></span>
-            <span class="cap-corner cap-corner--bl" aria-hidden="true"></span>
-            <span class="cap-corner cap-corner--br" aria-hidden="true"></span>
-            <button type="button" class="cap-trigger" aria-expanded="true">
-              <div>
-                <h3 class="cap-title">FRONTEND</h3>
-                <span class="cap-sub">Building Interactive UIs</span>
-              </div>
-              <span class="cap-chevron" aria-hidden="true"></span>
-            </button>
-            <div class="cap-panel">
-              <p>Crafting performant, responsive web interfaces with clean motion, accessibility, and pixel-sharp mobile-first layouts.</p>
-              <span class="cap-lbl">Skillset &amp; tools</span>
-              <div class="cap-tags">
+        <div class="what-block reveal" aria-labelledby="whatTitle">
+          <div class="what-head">
+            <span class="eyebrow mono">WHAT I DO</span>
+            <h3 class="what-heading" id="whatTitle">Core Engineering Focus</h3>
+          </div>
+          <div class="what-grid">
+            <article class="what-card">
+              <span class="what-index mono">01</span>
+              <h4 class="what-title">Frontend</h4>
+              <p class="what-desc">Building clean, mobile-first web interfaces with accessible navigation, readable hierarchy, and responsive layouts.</p>
+              <div class="what-tags mono">
                 <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>React.js</span><span>Three.js</span>
               </div>
-            </div>
-          </article>
+            </article>
 
-          <article class="cap-card">
-            <span class="cap-corner cap-corner--tl" aria-hidden="true"></span>
-            <span class="cap-corner cap-corner--tr" aria-hidden="true"></span>
-            <span class="cap-corner cap-corner--bl" aria-hidden="true"></span>
-            <span class="cap-corner cap-corner--br" aria-hidden="true"></span>
-            <button type="button" class="cap-trigger" aria-expanded="false">
-              <div>
-                <h3 class="cap-title">BACKEND</h3>
-                <span class="cap-sub">Scalable APIs, AI &amp; Data</span>
+            <article class="what-card">
+              <span class="what-index mono">02</span>
+              <h4 class="what-title">Backend &amp; AI</h4>
+              <p class="what-desc">Engineering structured FastAPI services (50+ REST endpoints), OTP/RBAC workflows, and OpenRouter vision pipelines.</p>
+              <div class="what-tags mono">
+                <span>Python</span><span>FastAPI</span><span>Node.js</span><span>Express.js</span><span>REST APIs</span>
               </div>
-              <span class="cap-chevron" aria-hidden="true"></span>
-            </button>
-            <div class="cap-panel">
-              <p>Engineering FastAPI backends (50+ REST endpoints), EmailJS OTP auth &amp; RBAC, OpenRouter vision pipelines, and SQL/BI analytics.</p>
-              <span class="cap-lbl">Skillset &amp; tools</span>
-              <div class="cap-tags">
-                <span>Python</span><span>FastAPI</span><span>Node.js</span><span>Express.js</span><span>SQL</span><span>SQLite</span><span>PostgreSQL</span><span>OpenRouter AI</span><span>Power BI</span><span>Git</span>
+            </article>
+
+            <article class="what-card">
+              <span class="what-index mono">03</span>
+              <h4 class="what-title">Data</h4>
+              <p class="what-desc">Designing relational schemas, query-backed persistence, and clear analytical dashboards in BI &amp; spreadsheet tools.</p>
+              <div class="what-tags mono">
+                <span>PostgreSQL</span><span>SQLite</span><span>SQL</span><span>Power BI</span><span>Tableau</span><span>MS Excel</span>
               </div>
-            </div>
-          </article>
+            </article>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. MY CAREER & EXPERIENCE (Clip Center-Spine 3-Column Timeline) -->
+    <!-- 4. CAREER & EDUCATION (Clean Left-Rail Timeline) -->
     <section class="section career-section" id="journey" aria-labelledby="journeyTitle">
       <div class="container">
-        <h2 class="career-heading reveal" id="journeyTitle">My career &amp;<br><span class="accent-text">experience</span></h2>
+        <div class="subhead-row reveal">
+          <div>
+            <span class="eyebrow mono">CAREER</span>
+            <h2 class="section-heading" id="journeyTitle">Education &amp; Experience</h2>
+          </div>
+        </div>
         <div class="career-timeline" id="careerTimeline">
           <div class="career-spine" aria-hidden="true">
             <div class="career-spine-fill" id="timelineFill"></div>
-            <span class="career-spine-node" id="timelineNode"></span>
           </div>
           <div class="career-rows" id="timelineList"></div>
         </div>
       </div>
     </section>
 
-    <!-- 5. TECHNICAL STACK (Scannable Categorized Skills & Tools) -->
+    <!-- 5. TECH STACK (Scannable Categorized Skills & Tools) -->
     <section class="section stack-section" id="arsenal" aria-labelledby="arsenalTitle">
       <div class="container">
         <div class="subhead-row reveal">
           <div>
-            <span class="eyebrow mono">// TECHNICAL STACK</span>
-            <h2 class="section-heading" id="arsenalTitle">Skills &amp; <span class="accent-text">Tools</span></h2>
+            <span class="eyebrow mono">TECH STACK</span>
+            <h2 class="section-heading" id="arsenalTitle">Skills &amp; Tools</h2>
           </div>
           <div class="stack-tabs" id="stackTabs" role="tablist" aria-label="Filter skills by category"></div>
         </div>
-        <div class="stack-groups" id="skillsGrid"></div>
+        <div class="stack-groups" id="skillsGrid" role="tabpanel"></div>
       </div>
     </section>
 
-    <!-- 7. VERIFIED CERTIFICATIONS VAULT (2x2 Clean Showcase) -->
+    <!-- 6. VERIFIED CERTIFICATES (Compact Credential Cards) -->
     <section class="section certs-section" id="certsSection" aria-labelledby="certsTitle">
       <div class="container">
         <div class="subhead-row reveal">
           <div>
-            <span class="eyebrow mono">// CREDENTIALS</span>
-            <h2 class="section-heading" id="certsTitle">Verified <span class="accent-text">Certificates</span></h2>
+            <span class="eyebrow mono">CREDENTIALS</span>
+            <h2 class="section-heading" id="certsTitle">Verified Certificates</h2>
           </div>
-          <span class="certs-count mono" id="certsCount"><span class="live-dot"></span>04 VERIFIED</span>
+          <span class="certs-count mono" id="certsCount">4 verified credentials</span>
         </div>
         <div class="certs-grid" id="certsGrid"></div>
       </div>
     </section>
 
-    <!-- 8. INTERACTIVE COMMAND TERMINAL -->
+    <!-- 7. INTERACTIVE TERMINAL (Optional Extra) -->
     <section class="section term-section" id="terminal" aria-labelledby="terminalTitle">
       <div class="container">
         <div class="subhead-row reveal">
           <div>
-            <span class="eyebrow mono">// INTERACTIVE CLI</span>
-            <h2 class="section-heading" id="terminalTitle">Command <span class="accent-text">Terminal</span></h2>
+            <span class="eyebrow mono">OPTIONAL EXTRA</span>
+            <h2 class="section-heading" id="terminalTitle">Command Terminal</h2>
           </div>
+          <span class="certs-count">Quick CLI · Optional</span>
         </div>
         <div class="term-window reveal" id="termWindow">
-          <canvas class="matrix-canvas" id="matrixCanvas" aria-hidden="true"></canvas>
           <div class="term-bar">
             <div class="term-lights">
-              <button type="button" class="term-light term-light--red" id="termCollapseBtn" aria-label="Collapse terminal"></button>
+              <button type="button" class="term-light term-light--red" id="termCollapseBtn" aria-expanded="true" aria-label="Collapse or expand terminal"></button>
               <span class="term-light term-light--amber" aria-hidden="true"></span>
-              <button type="button" class="term-light term-light--green" id="termExpandBtn" aria-label="Expand terminal fullscreen"></button>
+              <button type="button" class="term-light term-light--green" id="termExpandBtn" aria-label="Toggle fullscreen terminal"></button>
             </div>
             <span class="mono term-title">visitor@yogesh.os: ~</span>
-            <button type="button" class="term-close-fs" id="termCloseFs" aria-label="Exit fullscreen">CLOSE</button>
+            <button type="button" class="term-close-fs" id="termCloseFs" aria-label="Exit fullscreen">Close</button>
           </div>
           <div class="term-body" id="termBody">
             <div class="term-output" id="termOutput" role="log" aria-live="polite" aria-label="Terminal output"></div>
@@ -345,15 +337,15 @@
       </div>
     </section>
 
-    <!-- 9. CONTACT + 3D SENDING SIGNAL SCENE -->
+    <!-- 8. CONTACT FORM & DIRECT CHANNELS -->
     <section class="section contact-section" id="contact" aria-labelledby="contactTitle">
-      <canvas class="signal-canvas" id="signalCanvas" aria-hidden="true"></canvas>
-      <div class="container contact-inner">
+      <div class="container">
         <div class="subhead-row reveal">
           <div>
-            <span class="eyebrow mono">// LET'S CONNECT · SENDING A SIGNAL</span>
-            <h2 class="section-heading" id="contactTitle">Get In <span class="accent-text">Touch</span></h2>
+            <span class="eyebrow mono">CONTACT</span>
+            <h2 class="section-heading" id="contactTitle">Get In Touch</h2>
           </div>
+          <span class="certs-count">Open to Full-Stack &amp; AI roles</span>
         </div>
 
         <div class="contact-grid">
@@ -363,58 +355,42 @@
               <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off">
             </div>
             <div class="field">
-              <input type="text" id="contactName" name="name" required autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder=" ">
-              <label for="contactName">Your Name</label>
-              <span class="field-line" aria-hidden="true"></span>
+              <label class="field-label" for="contactName">Your Name</label>
+              <input class="field-control" type="text" id="contactName" name="name" required autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Yogesh Recruiter" aria-describedby="errName">
               <span class="field-err" id="errName" aria-live="polite"></span>
             </div>
             <div class="field">
-              <input type="email" id="contactEmail" name="email" required inputmode="email" autocomplete="email" autocapitalize="off" enterkeyhint="next" placeholder=" ">
-              <label for="contactEmail">Email Address</label>
-              <span class="field-line" aria-hidden="true"></span>
+              <label class="field-label" for="contactEmail">Email Address</label>
+              <input class="field-control" type="email" id="contactEmail" name="email" required inputmode="email" autocomplete="email" autocapitalize="off" enterkeyhint="next" placeholder="name@company.com" aria-describedby="errEmail">
               <span class="field-err" id="errEmail" aria-live="polite"></span>
             </div>
             <div class="field">
-              <textarea id="contactMessage" name="message" rows="4" required enterkeyhint="send" placeholder=" "></textarea>
-              <label for="contactMessage">Message (min 10 characters)</label>
-              <span class="field-line" aria-hidden="true"></span>
+              <label class="field-label" for="contactMessage">Message</label>
+              <textarea class="field-control" id="contactMessage" name="message" rows="4" required enterkeyhint="send" placeholder="Role details or project message (min 10 characters)" aria-describedby="errMessage"></textarea>
               <span class="field-err" id="errMessage" aria-live="polite"></span>
             </div>
-            <button type="submit" class="cta-pill cta-pill--primary cta-pill--full" id="contactSubmitBtn" data-ripple>SEND MESSAGE</button>
+            <button type="submit" class="cta-pill cta-pill--primary cta-pill--full" id="contactSubmitBtn" data-ripple>Send Message</button>
             <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
           </form>
 
-          <aside class="contact-side reveal" aria-label="Interactive 3D signal globe and communication channels">
-            <div class="signal-stage" id="signalStage" aria-label="Interactive 3D wireframe globe centered on India with orbiting GitHub, LinkedIn, and Resume nodes">
-              <div class="signal-fallback" id="signalFallback" aria-hidden="true">
-                <svg class="signal-fallback-svg" viewBox="0 0 220 220" fill="none">
-                  <circle cx="110" cy="110" r="66" stroke="#5eead4" stroke-opacity="0.45" stroke-width="1.3" stroke-dasharray="4 4"/>
-                  <ellipse cx="110" cy="110" rx="66" ry="26" stroke="#5eead4" stroke-opacity="0.32" stroke-width="1.1"/>
-                  <ellipse cx="110" cy="110" rx="28" ry="66" stroke="#5eead4" stroke-opacity="0.32" stroke-width="1.1"/>
-                  <circle cx="122" cy="96" r="5" fill="#5eead4"/>
-                  <circle cx="122" cy="96" r="12" stroke="#5eead4" stroke-opacity="0.4"/>
-                  <circle cx="48" cy="76" r="5" fill="#99f6e4"/>
-                  <circle cx="176" cy="96" r="5" fill="#5eead4"/>
-                  <circle cx="152" cy="166" r="5" fill="#f8fafc"/>
-                </svg>
+          <aside class="contact-side reveal" aria-label="Direct contact channels and links">
+            <div class="channel-card">
+              <h3 class="channel-card-title">Direct Channels</h3>
+              <p class="channel-card-note">Fastest way to reach me is email or LinkedIn.</p>
+              <div class="channel-list" id="channelList">
+                <a class="channel-btn" href="https://github.com/yogesh000v" target="_blank" rel="noopener noreferrer">
+                  <span>GitHub</span><span class="mono channel-meta">github.com/yogesh000v</span>
+                </a>
+                <a class="channel-btn" href="https://www.linkedin.com/in/yogesh000v" target="_blank" rel="noopener noreferrer">
+                  <span>LinkedIn</span><span class="mono channel-meta">in/yogesh000v</span>
+                </a>
+                <a class="channel-btn" href="Yogesh_Kumar_Resume.pdf?v=67" download="Yogesh_Kumar_Resume.pdf">
+                  <span>Download Resume</span><span class="mono channel-meta">PDF</span>
+                </a>
+                <a class="channel-btn" href="resume.html">
+                  <span>HTML Resume</span><span class="mono channel-meta">resume.html</span>
+                </a>
               </div>
-              <span class="signal-badge mono" aria-hidden="true"><span class="live-dot"></span>INDIA · SIGNAL READY</span>
-              <span class="signal-label mono" id="signalLabel" hidden></span>
-            </div>
-
-            <div class="channel-list" id="channelList">
-              <a class="channel-btn" href="https://github.com/yogesh000v" target="_blank" rel="noopener noreferrer">
-                <span>GitHub</span><span class="mono channel-meta">github.com/yogesh000v</span>
-              </a>
-              <a class="channel-btn" href="https://www.linkedin.com/in/yogesh000v" target="_blank" rel="noopener noreferrer">
-                <span>LinkedIn</span><span class="mono channel-meta">in/yogesh000v</span>
-              </a>
-              <a class="channel-btn" href="Yogesh_Kumar_Resume.pdf?v=59" download="Yogesh_Kumar_Resume.pdf">
-                <span>Download Resume</span><span class="mono channel-meta">PDF</span>
-              </a>
-              <a class="channel-btn" href="resume.html">
-                <span>HTML Resume</span><span class="mono channel-meta">resume.html</span>
-              </a>
             </div>
           </aside>
         </div>
@@ -462,6 +438,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=59" defer></script>
+  <script src="script.js?v=67" defer></script>
 </body>
 </html>
