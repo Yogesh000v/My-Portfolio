@@ -1,13 +1,13 @@
-const CACHE_NAME = 'yogesh-ff-lobby-v77';
+const CACHE_NAME = 'yogesh-ff-lobby-v78';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=77',
-  './script.js?v=77',
-  './avatar-scene.js?v=77',
-  './assets/hero-workstation-fallback.webp?v=77',
+  './styles.css?v=78',
+  './script.js?v=78',
+  './avatar-scene.js?v=78',
+  './assets/hero-workstation-fallback.webp?v=78',
   './manifest.webmanifest',
-  './Yogesh_Kumar_Resume.pdf?v=77',
+  './Yogesh_Kumar_Resume.pdf?v=78',
   './404.html'
 ];
 

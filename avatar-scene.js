@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    blinking eyes, cursor glance, drag-to-rotate 360°, & scroll camera zoom.
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=77';
+const MODEL_URL = './assets/model.glb?v=78';
 const BASE_CAM_DIST = 3.38;
 const BASE_CAM_Y = 1.24;
 const LOOK_AT = new THREE.Vector3(0, 0.82, 0);
@@ -261,6 +261,212 @@ function buildLobbyPedestal() {
   return { group, outerRing, midRing, embers, emberSpeeds: speeds, sparks, sparkSpeeds: sSpd };
 }
 
+function createTacticalGear(bones, charGroup, rootScale) {
+  const gearRefs = {};
+
+  // Helper to convert a desired world size (meters) into a bone's local scale
+  const invBoneScale = (bone) => {
+    const s = new THREE.Vector3(1, 1, 1);
+    if (bone) bone.getWorldScale(s);
+    return {
+      x: 1 / Math.max(0.001, s.x),
+      y: 1 / Math.max(0.001, s.y),
+      z: 1 / Math.max(0.001, s.z)
+    };
+  };
+
+  const obsidianMat = new THREE.MeshStandardMaterial({
+    color: 0x0f1119,
+    roughness: 0.28,
+    metalness: 0.85
+  });
+  const goldTrimMat = new THREE.MeshStandardMaterial({
+    color: 0xffb703,
+    emissive: 0xff9f1c,
+    emissiveIntensity: 1.15,
+    roughness: 0.22,
+    metalness: 0.9
+  });
+  const crimsonGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xef4444,
+    emissive: 0xef4444,
+    emissiveIntensity: 1.35,
+    roughness: 0.2,
+    metalness: 0.6
+  });
+  const visorLensMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffb703,
+    emissive: 0xff8c00,
+    emissiveIntensity: 0.95,
+    roughness: 0.08,
+    metalness: 0.85,
+    transparent: true,
+    opacity: 0.82
+  });
+
+  charGroup.updateMatrixWorld(true);
+
+  // 1. Glowing Gold-Amber Tactical AR Visor (attached to Head)
+  if (bones.Head) {
+    const headPos = new THREE.Vector3();
+    bones.Head.getWorldPosition(headPos);
+    const visor = new THREE.Group();
+    const is = invBoneScale(bones.Head);
+
+    // Visor positioned squarely across eyes (matches calibrated blinkRig coords)
+    const lensGeo = new THREE.BoxGeometry(0.118, 0.028, 0.022);
+    const lens = new THREE.Mesh(lensGeo, visorLensMat);
+    visor.add(lens);
+
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.128, 0.007, 0.028), obsidianMat);
+    topBar.position.set(0, 0.015, -0.002);
+    visor.add(topBar);
+
+    const goldLine = new THREE.Mesh(new THREE.BoxGeometry(0.124, 0.0035, 0.025), goldTrimMat);
+    goldLine.position.set(0, 0.016, 0.003);
+    visor.add(goldLine);
+
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.008, 0.028), obsidianMat);
+    bridge.position.set(0, -0.012, 0.001);
+    visor.add(bridge);
+
+    // Side temple arms
+    [-0.062, 0.062].forEach((sx) => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.010, 0.085), obsidianMat);
+      arm.position.set(sx, 0.002, -0.042);
+      visor.add(arm);
+      const sideGlow = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.004, 0.028), crimsonGlowMat);
+      sideGlow.position.set(sx, 0.002, -0.028);
+      visor.add(sideGlow);
+    });
+
+    visor.position.set(0, 0.112, 0.095);
+    visor.scale.set(is.x * 1.56, is.y * 1.56, is.z * 1.56);
+    bones.Head.add(visor);
+    gearRefs.visor = visor;
+  }
+
+  // 2. Shoulder Armor Pauldrons with Gold Neon Trim (snug onto leather jacket shoulders)
+  if (bones.LeftShoulder || bones.LeftArm) {
+    [-1, 1].forEach((side) => {
+      const pGroup = new THREE.Group();
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.036, 0.126), obsidianMat);
+      plate.rotation.z = side * -0.52;
+      pGroup.add(plate);
+
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.010, 0.132), goldTrimMat);
+      trim.position.set(side * 0.006, 0.018, 0);
+      trim.rotation.z = side * -0.52;
+      pGroup.add(trim);
+
+      const accent = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.009, 0.136), crimsonGlowMat);
+      accent.position.set(side * 0.026, 0.006, 0);
+      accent.rotation.z = side * -0.52;
+      pGroup.add(accent);
+
+      const anchorBone = side === 1 ? (bones.LeftArm || bones.LeftShoulder) : (bones.RightArm || bones.RightShoulder);
+      const bp = new THREE.Vector3();
+      anchorBone.getWorldPosition(bp);
+      charGroup.worldToLocal(bp);
+      pGroup.position.set(bp.x + side * 0.008, bp.y + 0.012, bp.z);
+      charGroup.add(pGroup);
+      if (side === 1) gearRefs.pauldronL = pGroup;
+      else gearRefs.pauldronR = pGroup;
+    });
+  }
+
+  // 3. Chest Tactical Core Emblem (mounted on Spine2 front)
+  const chestGroup = new THREE.Group();
+  const frameGeo = new THREE.OctahedronGeometry(0.042, 0);
+  const frame = new THREE.Mesh(frameGeo, obsidianMat);
+  frame.scale.set(1, 1.15, 0.45);
+  chestGroup.add(frame);
+
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.024, 0), goldTrimMat);
+  core.position.z = 0.016;
+  core.scale.set(1, 1.15, 0.5);
+  chestGroup.add(core);
+
+  const chestRing = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.005, 8, 24), crimsonGlowMat);
+  chestRing.position.z = 0.008;
+  chestGroup.add(chestRing);
+
+  const spinePos = new THREE.Vector3();
+  if (bones.Spine2) {
+    bones.Spine2.getWorldPosition(spinePos);
+    charGroup.worldToLocal(spinePos);
+    chestGroup.position.set(0, spinePos.y + 0.03, spinePos.z + 0.135);
+  } else {
+    chestGroup.position.set(0, 1.12, 0.135);
+  }
+  charGroup.add(chestGroup);
+  gearRefs.chestCore = chestGroup;
+
+  // 4. Floating Battle-Royale Energy Halo Ring behind shoulders (rotates continuously!)
+  const haloGroup = new THREE.Group();
+  haloGroup.position.set(0, 1.24, -0.26);
+
+  const mainHalo = new THREE.Mesh(
+    new THREE.TorusGeometry(0.46, 0.012, 10, 64),
+    new THREE.MeshBasicMaterial({ color: 0xffb703, transparent: true, opacity: 0.85 })
+  );
+  haloGroup.add(mainHalo);
+
+  const innerHalo = new THREE.Mesh(
+    new THREE.TorusGeometry(0.38, 0.007, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.78 })
+  );
+  haloGroup.add(innerHalo);
+
+  // 6 glowing diamond nodes around the halo
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const node = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.026, 0),
+      i % 2 === 0 ? goldTrimMat : crimsonGlowMat
+    );
+    node.position.set(Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0);
+    haloGroup.add(node);
+  }
+
+  charGroup.add(haloGroup);
+  gearRefs.haloGroup = haloGroup;
+  gearRefs.mainHalo = mainHalo;
+  gearRefs.innerHalo = innerHalo;
+
+  // 5. Sleek Wrist Bracer Glow Bands hugging forearms flush
+  ['LeftForeArm', 'RightForeArm'].forEach((bName) => {
+    const b = bones[bName];
+    if (!b) return;
+    const is = invBoneScale(b);
+    const band = new THREE.Mesh(
+      new THREE.TorusGeometry(0.028, 0.0055, 8, 20),
+      goldTrimMat
+    );
+    band.rotation.x = Math.PI / 2;
+    band.position.set(0, 0.17 / rootScale, 0);
+    band.scale.set(is.x, is.y, is.z);
+    b.add(band);
+  });
+
+  // 6. Subtle glowing gold stance ring right around his boots on the pedestal
+  const stanceRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.28, 0.31, 32),
+    new THREE.MeshBasicMaterial({
+      color: 0xffb703,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.72
+    })
+  );
+  stanceRing.rotation.x = -Math.PI / 2;
+  stanceRing.position.set(0, 0.020, 0);
+  charGroup.add(stanceRing);
+  gearRefs.stanceRing = stanceRing;
+
+  return gearRefs;
+}
+
 function initLobby3D() {
   const stage = document.getElementById('hero3dStage');
   const canvas = document.getElementById('hero3dCanvas');
@@ -411,6 +617,7 @@ function initLobby3D() {
   let charGroup = null;
   let bones = {};
   let blinkRig = null;
+  let gear = null;
 
   const loader = new GLTFLoader();
   loader.load(
@@ -434,6 +641,9 @@ function initLobby3D() {
       charGroup = new THREE.Group();
       charGroup.add(root);
       scene.add(charGroup);
+
+      // Attach Free Fire–style 3D tactical gear (AR visor, pauldrons, chest core, energy halo)
+      gear = createTacticalGear(bones, charGroup, scale);
 
       // Natural heroic relaxed Free Fire lobby arms pose (eliminates stiff T-pose)
       charGroup.updateMatrixWorld(true);
@@ -508,6 +718,13 @@ function initLobby3D() {
       charGroup.rotation.y = curRotY + smoothScroll * 0.65;
 
       // Subtle breathing, relaxed arm sway & confident idle head glance (locked to 360° turntable angle!)
+      if (gear) {
+        gear.haloGroup.rotation.z = elapsed * 0.42;
+        gear.innerHalo.rotation.z = -elapsed * 0.92;
+        const pulse = 1 + Math.sin(elapsed * 2.8) * 0.06;
+        gear.stanceRing.scale.set(pulse, pulse, 1);
+        gear.chestCore.position.y = (gear.chestCore.userData.baseY ??= gear.chestCore.position.y) + Math.sin(elapsed * 2.1) * 0.008;
+      }
       if (bones.Spine2) {
         bones.Spine2.rotation.x = Math.sin(elapsed * 2.1) * 0.022;
       }

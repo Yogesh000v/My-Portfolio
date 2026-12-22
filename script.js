@@ -27,7 +27,7 @@
         note: 'Simulated IoT/sensor data in demo.',
         live: 'https://yogesh000v.github.io/Ai-smart-Agriculture-Assistant/',
         github: 'https://github.com/yogesh000v/Ai-smart-Agriculture-Assistant',
-        image: 'assets/project-agri.png?v=77',
+        image: 'assets/project-agri.png?v=78',
         imageAlt: 'AI Smart Agriculture Assistant interface screenshot'
       },
       {
@@ -42,7 +42,7 @@
         note: 'Front-end demo · simulated OTP/RBAC.',
         live: 'https://yogesh000v.github.io/staffroom000v/',
         github: 'https://github.com/yogesh000v/staffroom000v',
-        image: 'assets/project-ems.png?v=77',
+        image: 'assets/project-ems.png?v=78',
         imageAlt: 'Staff Room Employee Management System dashboard screenshot'
       },
       {
@@ -739,7 +739,7 @@
   function registerSW() {
     if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=77').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=78').catch(() => {});
       });
     }
   }
