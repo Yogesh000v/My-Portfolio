@@ -1,12 +1,12 @@
-const CACHE_NAME = 'yogesh-os-v67';
+const CACHE_NAME = 'yogesh-req-v70';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=67',
-  './script.js?v=67',
-  './assets/hero-workstation-fallback.webp?v=67',
+  './styles.css?v=70',
+  './script.js?v=70',
+  './follow-request-3d.js?v=70',
   './manifest.webmanifest',
-  './Yogesh_Kumar_Resume.pdf?v=67',
+  './Yogesh_Kumar_Resume.pdf?v=70',
   './404.html'
 ];
 
@@ -48,7 +48,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for assets/PDFs so updates go live immediately while offline cache stays intact
   event.respondWith(
     fetch(request)
       .then((res) => {
