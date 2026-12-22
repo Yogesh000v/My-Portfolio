@@ -1,14 +1,13 @@
-const CACHE_NAME = 'yogesh-fusion-v81';
+const CACHE_NAME = 'yogesh-clean-v82';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=81',
-  './script.js?v=81',
-  './avatar-scene.js?v=81',
-  './assets/ff-lobby.jpg',
-  './assets/ff-character-profile.jpg',
+  './styles.css?v=82',
+  './script.js?v=82',
+  './avatar-scene.js?v=82',
+  './assets/hero-workstation-fallback.webp?v=82',
   './manifest.webmanifest',
-  './Yogesh_Kumar_Resume.pdf?v=81',
+  './Yogesh_Kumar_Resume.pdf?v=82',
   './404.html'
 ];
 

@@ -11,7 +11,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
      glowing animated code monitor, desk mat, mouse, coffee mug & typing hands.
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=81';
+const MODEL_URL = './assets/model.glb?v=82';
 const UP = new THREE.Vector3(0, 1, 0);
 const tmpV1 = new THREE.Vector3();
 const tmpV2 = new THREE.Vector3();
