@@ -1904,28 +1904,6 @@ button.dc-item:hover, a.dc-item:hover { border-color: var(--gold); color: var(--
   justify-content: center;
   gap: 8px;
 }
-.mode-switch {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgba(12, 14, 22, 0.88);
-  border: 1px solid rgba(255, 183, 3, 0.36);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-.mode-btn {
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  transition: background 180ms var(--ease), color 180ms var(--ease);
-}
-.mode-btn.is-active {
-  background: var(--fire-grad);
-  color: #09090b;
-}
 .hero-3d-pill {
   display: inline-flex;
   align-items: center;

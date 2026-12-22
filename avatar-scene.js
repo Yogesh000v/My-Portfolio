@@ -2,16 +2,21 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* =========================================================================
-   YOGESH KUMAR — DUAL-MODE 3D STAGE (v79)
-   Fuses BOTH worlds:
-   • LOBBY mode: Standing GLB character with Free Fire tactical gear
-     (gold AR visor, shoulder pauldrons, chest core, rotating double energy
-     halo, wrist bracers) on an octagonal glowing pedestal + 360° turntable.
-   • DESK mode: Seated GLB character actively coding on a studio desk with
-     glowing animated code monitor, desk mat, mouse, coffee mug & typing hands.
+   YOGESH KUMAR — RESUME-FOCUSED 3D DEVELOPER WORKSTATION (v83)
+   Real GLB character seated & typing at a dual-monitor studio desk:
+   • Main Monitor: Live FastAPI + Vision AI + React code (yogesh.dev)
+   • Side Monitor: Live SQL / Power BI analytics bar chart dashboard
+   • Floating Tech Sprites: Python, FastAPI, React, SQL, Power BI
+   • Zero gaming lobby gear — 100% Full-Stack & Data Analytics resume focus
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=82';
+const MODEL_URL = './assets/model.glb?v=83';
+const BASE_CAM_ANGLE = 2.22;
+const MIN_CAM_ANGLE = 1.68;
+const MAX_CAM_ANGLE = 2.66;
+const CAM_DIST = 3.24;
+const LOOK_AT = new THREE.Vector3(0.08, 0.84, 0.30);
+
 const UP = new THREE.Vector3(0, 1, 0);
 const tmpV1 = new THREE.Vector3();
 const tmpV2 = new THREE.Vector3();
@@ -22,12 +27,11 @@ const tmpQ1 = new THREE.Quaternion();
 const tmpQ2 = new THREE.Quaternion();
 
 const PALETTE = {
-  bg: '#0a0b10',
+  bg: '#090a10',
   bgElev: '#121520',
   gold: 0xffb703,
-  fire: 0xff6b00,
+  ice: 0x38bdf8,
   crimson: 0xef4444,
-  steel: 0x222634,
   deskTop: 0x151720,
   frame: 0x0b0c12,
   chair: 0x141620
@@ -123,16 +127,20 @@ function createCodeScreenTexture() {
   tex.colorSpace = THREE.SRGBColorSpace;
 
   const lines = [
-    [['const ', '#ffb703'], ['yogesh', '#fafafa'], [' = ', '#71717a'], ['"Full-Stack & AI"', '#f87171'], [';', '#71717a']],
-    [['import ', '#ffb703'], ['{ FastAPI, VisionAI }', '#fafafa'], [' from ', '#71717a'], ['"./core"', '#fca5a5']],
-    [['async function ', '#ffb703'], ['diagnose', '#fde047'], ['(leafImg) {', '#fafafa']],
-    [['  const ', '#ffb703'], ['res', '#fafafa'], [' = await api.post(', '#a1a1aa'], ['"/scan"', '#f87171'], [');', '#a1a1aa']],
-    [['  return ', '#ffb703'], ['res.ok', '#fafafa'], [' ? ', '#71717a'], ['"200 OK"', '#4ade80'], [' : ', '#71717a'], ['"RETRY"', '#ef4444']],
-    [['}', '#fafafa']],
-    [['// 50+ ENDPOINTS · 38 CROPS · SQL', '#ffb703']]
+    [['from ', '#ffb703'], ['fastapi ', '#38bdf8'], ['import ', '#ffb703'], ['FastAPI', '#fafafa']],
+    [['app = FastAPI(', '#fafafa'], ['title="SmartAgri"', '#fca5a5'], [')', '#fafafa']],
+    [['@app.post(', '#ffb703'], ['"/api/diagnose"', '#4ade80'], [')', '#fafafa']],
+    [['async def ', '#ffb703'], ['scan_crop', '#38bdf8'], ['(img):', '#fafafa']],
+    [['  # 38 crops · Open-Meteo · SQL', '#94a3b8']],
+    [['  return ', '#ffb703'], ['{"status": "200 OK"}', '#4ade80']],
+    [['# 50+ REST Endpoints · React UI', '#f87171']]
   ];
 
-  const totalChars = lines.reduce((sum, segs) => sum + segs.reduce((s, p) => s + p[0].length, 0), 0);
+  const totalChars = lines.reduce(
+    (sum, segs) => sum + segs.reduce((s, p) => s + p[0].length, 0),
+    0
+  );
+
   let tick = 0;
   const redraw = () => {
     tick++;
@@ -140,9 +148,9 @@ function createCodeScreenTexture() {
     ctx.fillRect(0, 0, c.width, c.height);
 
     const g = ctx.createRadialGradient(256, 0, 10, 256, 40, 280);
-    g.addColorStop(0, 'rgba(255, 183, 3, 0.20)');
-    g.addColorStop(0.5, 'rgba(239, 68, 68, 0.12)');
-    g.addColorStop(1, 'rgba(10, 11, 16, 0)');
+    g.addColorStop(0, 'rgba(255, 183, 3, 0.18)');
+    g.addColorStop(0.5, 'rgba(56, 189, 248, 0.08)');
+    g.addColorStop(1, 'rgba(9, 10, 16, 0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, c.width, c.height);
 
@@ -150,16 +158,16 @@ function createCodeScreenTexture() {
     ctx.fillRect(0, 0, c.width, 34);
     ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(18, 17, 5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ffb703'; ctx.beginPath(); ctx.arc(35, 17, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#52525b'; ctx.beginPath(); ctx.arc(52, 17, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#a1a1aa';
+    ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(52, 17, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#cbd5e1';
     ctx.font = '600 13px monospace';
-    ctx.fillText('yogesh.dev — server.py', 74, 21);
+    ctx.fillText('yogesh.dev — main.py', 74, 21);
 
-    const visibleChars = Math.min(totalChars, (tick * 2) % (totalChars + 55));
+    const visibleChars = Math.min(totalChars, (tick * 2) % (totalChars + 60));
     let drawn = 0;
     ctx.font = '500 15px monospace';
     lines.forEach((segs, row) => {
-      let x = 28;
+      let x = 26;
       const y = 74 + row * 31;
       for (const [text, color] of segs) {
         if (drawn >= visibleChars) break;
@@ -170,9 +178,10 @@ function createCodeScreenTexture() {
         drawn += slice.length;
       }
     });
+
     if (Math.floor(tick / 14) % 2 === 0) {
       ctx.fillStyle = '#ffb703';
-      ctx.fillRect(28, 266, 10, 17);
+      ctx.fillRect(26, 266, 10, 17);
     }
     tex.needsUpdate = true;
   };
@@ -180,59 +189,99 @@ function createCodeScreenTexture() {
   return { tex, redraw };
 }
 
-function buildLobbyPedestal() {
-  const group = new THREE.Group();
+function createAnalyticsScreenTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 384;
+  const ctx = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
 
-  const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.76, 0.86, 0.08, 8),
-    new THREE.MeshStandardMaterial({ color: 0x151822, roughness: 0.36, metalness: 0.72 })
+  const bars = [
+    { label: 'PY', h: 0.88, color: '#ffb703' },
+    { label: 'JS', h: 0.82, color: '#38bdf8' },
+    { label: 'SQL', h: 0.78, color: '#ef4444' },
+    { label: 'API', h: 0.92, color: '#22c55e' },
+    { label: 'BI', h: 0.74, color: '#f59e0b' }
+  ];
+
+  const redraw = (elapsed = 0) => {
+    ctx.fillStyle = PALETTE.bg;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    ctx.fillStyle = PALETTE.bgElev;
+    ctx.fillRect(0, 0, c.width, 40);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 13px monospace';
+    ctx.fillText('SQL · POWER BI', 18, 25);
+
+    // Highlight KPI box
+    ctx.fillStyle = 'rgba(255, 183, 3, 0.10)';
+    ctx.fillRect(18, 56, 220, 62);
+    ctx.strokeStyle = 'rgba(255, 183, 3, 0.45)';
+    ctx.strokeRect(18, 56, 220, 62);
+    ctx.fillStyle = '#ffb703';
+    ctx.font = '700 22px monospace';
+    ctx.fillText('50+ APIs', 32, 88);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 11px monospace';
+    ctx.fillText('38 CROPS · 4 CERTS', 32, 108);
+
+    // Live animated bar chart
+    const baseLine = 320;
+    const maxH = 155;
+    bars.forEach((b, idx) => {
+      const wave = 0.92 + Math.sin(elapsed * 2.2 + idx * 0.9) * 0.08;
+      const bh = Math.round(b.h * wave * maxH);
+      const bx = 26 + idx * 42;
+      ctx.fillStyle = b.color;
+      ctx.fillRect(bx, baseLine - bh, 26, bh);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 11px monospace';
+      ctx.fillText(b.label, bx + 2, baseLine + 20);
+    });
+
+    ctx.fillStyle = '#22c55e';
+    ctx.font = '600 11px monospace';
+    ctx.fillText('● LIVE ANALYTICS', 18, 366);
+    tex.needsUpdate = true;
+  };
+  redraw(0);
+  return { tex, redraw };
+}
+
+function createTechSprite(label, borderHex) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 72;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = 'rgba(12, 14, 22, 0.88)';
+  ctx.beginPath();
+  ctx.roundRect(4, 4, 248, 64, 16);
+  ctx.fill();
+
+  ctx.strokeStyle = borderHex;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.fillStyle = borderHex;
+  ctx.beginPath();
+  ctx.arc(32, 36, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#fafafa';
+  ctx.font = '700 28px monospace';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 52, 37);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })
   );
-  base.position.y = -0.04;
-  group.add(base);
-
-  const inner = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.58, 0.62, 0.018, 24),
-    new THREE.MeshStandardMaterial({ color: PALETTE.steel, roughness: 0.28, metalness: 0.85 })
-  );
-  inner.position.y = 0.008;
-  group.add(inner);
-
-  const outerRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.66, 0.70, 8),
-    new THREE.MeshBasicMaterial({ color: PALETTE.gold, side: THREE.DoubleSide, transparent: true, opacity: 0.88 })
-  );
-  outerRing.rotation.x = -Math.PI / 2;
-  outerRing.position.y = 0.015;
-  group.add(outerRing);
-
-  const midRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.84, 0.008, 8, 48),
-    new THREE.MeshBasicMaterial({ color: PALETTE.crimson, transparent: true, opacity: 0.72 })
-  );
-  midRing.rotation.x = Math.PI / 2;
-  midRing.position.y = 0.03;
-  group.add(midRing);
-
-  const glowC = document.createElement('canvas');
-  glowC.width = 256;
-  glowC.height = 256;
-  const gCtx = glowC.getContext('2d');
-  const rg = gCtx.createRadialGradient(128, 128, 12, 128, 128, 122);
-  rg.addColorStop(0, 'rgba(255, 183, 3, 0.42)');
-  rg.addColorStop(0.45, 'rgba(239, 68, 68, 0.16)');
-  rg.addColorStop(1, 'rgba(10, 11, 16, 0)');
-  gCtx.fillStyle = rg;
-  gCtx.fillRect(0, 0, 256, 256);
-
-  const floorGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.6, 2.6),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowC), transparent: true, depthWrite: false })
-  );
-  floorGlow.rotation.x = -Math.PI / 2;
-  floorGlow.position.y = -0.075;
-  group.add(floorGlow);
-
-  return { group, outerRing, midRing };
+  sprite.scale.set(0.38, 0.108, 1);
+  return sprite;
 }
 
 function buildWorkstation() {
@@ -242,56 +291,66 @@ function buildWorkstation() {
   const chairMat = new THREE.MeshStandardMaterial({ color: PALETTE.chair, roughness: 0.56, metalness: 0.22 });
   const monitorMat = new THREE.MeshStandardMaterial({
     color: 0x111115,
-    emissive: new THREE.Color(PALETTE.crimson),
-    emissiveIntensity: 0.16,
+    emissive: new THREE.Color(PALETTE.gold),
+    emissiveIntensity: 0.10,
+    roughness: 0.38,
+    metalness: 0.45
+  });
+  const sideMonMat = new THREE.MeshStandardMaterial({
+    color: 0x111115,
+    emissive: new THREE.Color(PALETTE.ice),
+    emissiveIntensity: 0.12,
     roughness: 0.38,
     metalness: 0.45
   });
   const goldGlowMat = new THREE.MeshBasicMaterial({ color: PALETTE.gold, transparent: true, opacity: 0.85 });
-  const redGlowMat = new THREE.MeshBasicMaterial({ color: PALETTE.crimson, transparent: true, opacity: 0.88 });
+  const iceGlowMat = new THREE.MeshBasicMaterial({ color: PALETTE.ice, transparent: true, opacity: 0.82 });
 
+  // Soft studio floor glow disc
   const floorC = document.createElement('canvas');
   floorC.width = 256;
   floorC.height = 256;
   const fCtx = floorC.getContext('2d');
-  const fg = fCtx.createRadialGradient(128, 128, 16, 128, 128, 122);
-  fg.addColorStop(0, 'rgba(239, 68, 68, 0.24)');
-  fg.addColorStop(0.5, 'rgba(255, 183, 3, 0.08)');
-  fg.addColorStop(1, 'rgba(10, 11, 16, 0)');
+  const fg = fCtx.createRadialGradient(128, 128, 14, 128, 128, 122);
+  fg.addColorStop(0, 'rgba(255, 183, 3, 0.20)');
+  fg.addColorStop(0.5, 'rgba(56, 189, 248, 0.08)');
+  fg.addColorStop(1, 'rgba(9, 10, 16, 0)');
   fCtx.fillStyle = fg;
   fCtx.fillRect(0, 0, 256, 256);
   const floorDisc = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.2, 2.2),
+    new THREE.PlaneGeometry(2.35, 2.35),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(floorC), transparent: true, depthWrite: false })
   );
   floorDisc.rotation.x = -Math.PI / 2;
   floorDisc.position.set(0, 0.005, 0.26);
   group.add(floorDisc);
 
-  const top = new THREE.Mesh(createRoundedSlab(1.22, 0.042, 0.66, 0.032), deskMat);
-  top.position.set(0, 0.72, 0.56);
+  // Studio Desk
+  const top = new THREE.Mesh(createRoundedSlab(1.32, 0.042, 0.68, 0.032), deskMat);
+  top.position.set(-0.04, 0.72, 0.56);
   group.add(top);
 
-  const edgeFront = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.007, 0.008), goldGlowMat);
-  edgeFront.position.set(0, 0.72, 0.232);
+  const edgeFront = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.007, 0.008), goldGlowMat);
+  edgeFront.position.set(-0.04, 0.72, 0.222);
   group.add(edgeFront);
 
-  const edgeBack = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.006, 0.008), redGlowMat);
-  edgeBack.position.set(0, 0.72, 0.888);
+  const edgeBack = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.006, 0.008), iceGlowMat);
+  edgeBack.position.set(-0.04, 0.72, 0.898);
   group.add(edgeBack);
 
   const legGeo = new THREE.BoxGeometry(0.038, 0.71, 0.038);
-  [[-0.51, 0.29], [0.51, 0.29], [-0.51, 0.82], [0.51, 0.82]].forEach(([lx, lz]) => {
+  [[-0.58, 0.28], [0.50, 0.28], [-0.58, 0.83], [0.50, 0.83]].forEach(([lx, lz]) => {
     const leg = new THREE.Mesh(legGeo, frameMat);
     leg.position.set(lx, 0.355, lz);
     group.add(leg);
   });
-  [-0.51, 0.51].forEach((lx) => {
-    const footBar = new THREE.Mesh(createRoundedSlab(0.048, 0.02, 0.6, 0.01), frameMat);
+  [-0.58, 0.50].forEach((lx) => {
+    const footBar = new THREE.Mesh(createRoundedSlab(0.048, 0.02, 0.62, 0.01), frameMat);
     footBar.position.set(lx, 0.01, 0.555);
     group.add(footBar);
   });
 
+  // Rounded Ergonomic Studio Chair
   const seat = new THREE.Mesh(createRoundedSlab(0.46, 0.064, 0.44, 0.09), chairMat);
   seat.position.set(0, 0.47, -0.04);
   group.add(seat);
@@ -327,34 +386,56 @@ function buildWorkstation() {
     group.add(wheel);
   }
 
+  // Primary Wide Monitor (FastAPI / Vision AI Code)
   const monStand = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.22, 0.04), frameMat);
-  monStand.position.set(0, 0.84, 0.72);
+  monStand.position.set(0.02, 0.84, 0.72);
   group.add(monStand);
   const monFoot = new THREE.Mesh(createRoundedSlab(0.22, 0.014, 0.13, 0.02), frameMat);
-  monFoot.position.set(0, 0.745, 0.71);
+  monFoot.position.set(0.02, 0.745, 0.71);
   group.add(monFoot);
 
   const monitorGroup = new THREE.Group();
-  monitorGroup.position.set(0, 1.07, 0.69);
+  monitorGroup.position.set(0.02, 1.07, 0.69);
   monitorGroup.rotation.x = -0.05;
   group.add(monitorGroup);
-  monitorGroup.add(new THREE.Mesh(createVerticalRoundedSlab(0.78, 0.44, 0.028, 0.026), monitorMat));
+  monitorGroup.add(new THREE.Mesh(createVerticalRoundedSlab(0.76, 0.43, 0.028, 0.025), monitorMat));
 
-  const screenObj = createCodeScreenTexture();
+  const codeScreen = createCodeScreenTexture();
   const screenMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.73, 0.40),
-    new THREE.MeshBasicMaterial({ map: screenObj.tex })
+    new THREE.PlaneGeometry(0.71, 0.39),
+    new THREE.MeshBasicMaterial({ map: codeScreen.tex })
   );
   screenMesh.position.set(0, 0, -0.017);
   screenMesh.rotation.y = Math.PI;
   monitorGroup.add(screenMesh);
 
-  // Desk pad, mouse & coffee mug
+  // Secondary Vertical Analytics Monitor (SQL / Power BI) — placed cleanly on +X (screen-left) facing camera!
+  const sideStand = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.22, 0.03), frameMat);
+  sideStand.position.set(0.56, 0.84, 0.64);
+  group.add(sideStand);
+
+  const sideMonitor = new THREE.Group();
+  sideMonitor.position.set(0.56, 1.08, 0.60);
+  sideMonitor.rotation.y = -0.34;
+  sideMonitor.rotation.x = -0.04;
+  group.add(sideMonitor);
+  sideMonitor.add(new THREE.Mesh(createVerticalRoundedSlab(0.30, 0.45, 0.024, 0.022), sideMonMat));
+
+  const analyticsScreen = createAnalyticsScreenTexture();
+  const sideMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.265, 0.41),
+    new THREE.MeshBasicMaterial({ map: analyticsScreen.tex })
+  );
+  sideMesh.position.set(0, 0, -0.014);
+  sideMesh.rotation.y = Math.PI;
+  sideMonitor.add(sideMesh);
+
+  // Desk Pad, Wireless Mouse & Coffee Mug
   const deskPad = new THREE.Mesh(
     createRoundedSlab(0.84, 0.005, 0.34, 0.025),
     new THREE.MeshStandardMaterial({ color: 0x0d0e13, roughness: 0.88 })
   );
-  deskPad.position.set(0.03, 0.742, 0.42);
+  deskPad.position.set(0.02, 0.742, 0.42);
   group.add(deskPad);
 
   const mouseBody = new THREE.Mesh(
@@ -363,7 +444,7 @@ function buildWorkstation() {
   );
   mouseBody.position.set(0.30, 0.752, 0.40);
   group.add(mouseBody);
-  const mouseScroll = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.008, 0.018), goldGlowMat);
+  const mouseScroll = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.008, 0.018), iceGlowMat);
   mouseScroll.position.set(0.30, 0.764, 0.42);
   group.add(mouseScroll);
 
@@ -371,11 +452,11 @@ function buildWorkstation() {
     new THREE.CylinderGeometry(0.032, 0.028, 0.078, 18),
     new THREE.MeshStandardMaterial({ color: 0x1f1f24, roughness: 0.38 })
   );
-  mug.position.set(-0.42, 0.781, 0.42);
+  mug.position.set(-0.34, 0.781, 0.38);
   group.add(mug);
   const mugRim = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.003, 8, 20), goldGlowMat);
   mugRim.rotation.x = Math.PI / 2;
-  mugRim.position.set(-0.42, 0.82, 0.42);
+  mugRim.position.set(-0.34, 0.82, 0.38);
   group.add(mugRim);
 
   // Mechanical Keyboard
@@ -383,7 +464,7 @@ function buildWorkstation() {
   kbBase.position.set(0, 0.750, 0.39);
   kbBase.rotation.x = 0.06;
   group.add(kbBase);
-  const kbGlow = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.007, 0.148), redGlowMat);
+  const kbGlow = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.007, 0.148), goldGlowMat);
   kbGlow.position.set(0, 0.742, 0.39);
   group.add(kbGlow);
 
@@ -400,160 +481,41 @@ function buildWorkstation() {
     }
   }
 
-  return { group, keys, screenObj };
-}
-
-function buildSharedEmbers() {
-  const group = new THREE.Group();
-  const count = 48;
-  const pos = new Float32Array(count * 3);
-  const spd = new Float32Array(count);
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const rad = 0.4 + Math.random() * 0.85;
-    pos[i * 3] = Math.cos(a) * rad;
-    pos[i * 3 + 1] = Math.random() * 2.1;
-    pos[i * 3 + 2] = Math.sin(a) * rad;
-    spd[i] = 0.24 + Math.random() * 0.42;
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const points = new THREE.Points(
-    geo,
-    new THREE.PointsMaterial({ color: 0xffb703, size: 0.030, transparent: true, opacity: 0.78, depthWrite: false })
-  );
-  group.add(points);
-  return { group, points, speeds: spd };
-}
-
-function createTacticalGear(bones, charGroup, rootScale) {
-  const invBoneScale = (bone) => {
-    const s = new THREE.Vector3(1, 1, 1);
-    if (bone) bone.getWorldScale(s);
-    return { x: 1 / Math.max(0.001, s.x), y: 1 / Math.max(0.001, s.y), z: 1 / Math.max(0.001, s.z) };
-  };
-
-  const obsidianMat = new THREE.MeshStandardMaterial({ color: 0x0f1119, roughness: 0.28, metalness: 0.85 });
-  const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xffb703, emissive: 0xff9f1c, emissiveIntensity: 1.15, roughness: 0.22, metalness: 0.9 });
-  const crimsonGlowMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.35, roughness: 0.2, metalness: 0.6 });
-  const visorLensMat = new THREE.MeshPhysicalMaterial({ color: 0xffb703, emissive: 0xff8c00, emissiveIntensity: 0.95, roughness: 0.08, metalness: 0.85, transparent: true, opacity: 0.82 });
-
-  const boneGear = [];
-  const stageGear = new THREE.Group();
-  charGroup.updateMatrixWorld(true);
-
-  if (bones.Head) {
-    const visor = new THREE.Group();
-    const is = invBoneScale(bones.Head);
-    visor.add(new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.028, 0.022), visorLensMat));
-    const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.128, 0.007, 0.028), obsidianMat);
-    topBar.position.set(0, 0.015, -0.002);
-    visor.add(topBar);
-    const goldLine = new THREE.Mesh(new THREE.BoxGeometry(0.124, 0.0035, 0.025), goldTrimMat);
-    goldLine.position.set(0, 0.016, 0.003);
-    visor.add(goldLine);
-    [-0.062, 0.062].forEach((sx) => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.010, 0.085), obsidianMat);
-      arm.position.set(sx, 0.002, -0.042);
-      visor.add(arm);
-      const sg = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.004, 0.028), crimsonGlowMat);
-      sg.position.set(sx, 0.002, -0.028);
-      visor.add(sg);
-    });
-    visor.position.set(0, 0.112, 0.095);
-    visor.scale.set(is.x * 1.56, is.y * 1.56, is.z * 1.56);
-    bones.Head.add(visor);
-    boneGear.push(visor);
-  }
-
-  if (bones.LeftShoulder || bones.LeftArm) {
-    [-1, 1].forEach((side) => {
-      const pGroup = new THREE.Group();
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.036, 0.126), obsidianMat);
-      plate.rotation.z = side * -0.52;
-      pGroup.add(plate);
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.010, 0.132), goldTrimMat);
-      trim.position.set(side * 0.006, 0.018, 0);
-      trim.rotation.z = side * -0.52;
-      pGroup.add(trim);
-      const accent = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.009, 0.136), crimsonGlowMat);
-      accent.position.set(side * 0.026, 0.006, 0);
-      accent.rotation.z = side * -0.52;
-      pGroup.add(accent);
-      const anchor = side === 1 ? (bones.LeftArm || bones.LeftShoulder) : (bones.RightArm || bones.RightShoulder);
-      const bp = new THREE.Vector3();
-      anchor.getWorldPosition(bp);
-      charGroup.worldToLocal(bp);
-      pGroup.position.set(bp.x + side * 0.008, bp.y + 0.012, bp.z);
-      stageGear.add(pGroup);
-    });
-  }
-
-  const chestGroup = new THREE.Group();
-  const frame = new THREE.Mesh(new THREE.OctahedronGeometry(0.042, 0), obsidianMat);
-  frame.scale.set(1, 1.15, 0.45);
-  chestGroup.add(frame);
-  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.024, 0), goldTrimMat);
-  core.position.z = 0.016;
-  core.scale.set(1, 1.15, 0.5);
-  chestGroup.add(core);
-  const chestRing = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.005, 8, 24), crimsonGlowMat);
-  chestRing.position.z = 0.008;
-  chestGroup.add(chestRing);
-  if (bones.Spine2) {
-    const sp = new THREE.Vector3();
-    bones.Spine2.getWorldPosition(sp);
-    charGroup.worldToLocal(sp);
-    chestGroup.position.set(0, sp.y + 0.03, sp.z + 0.135);
-  }
-  stageGear.add(chestGroup);
-
-  const haloGroup = new THREE.Group();
-  haloGroup.position.set(0, 1.24, -0.26);
-  haloGroup.add(new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.012, 10, 64), new THREE.MeshBasicMaterial({ color: 0xffb703, transparent: true, opacity: 0.85 })));
-  const innerHalo = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.007, 8, 8), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.78 }));
-  haloGroup.add(innerHalo);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.026, 0), i % 2 === 0 ? goldTrimMat : crimsonGlowMat);
-    node.position.set(Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0);
-    haloGroup.add(node);
-  }
-  stageGear.add(haloGroup);
-
-  ['LeftForeArm', 'RightForeArm'].forEach((bName) => {
-    const b = bones[bName];
-    if (!b) return;
-    const is = invBoneScale(b);
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.0055, 8, 20), goldTrimMat);
-    band.rotation.x = Math.PI / 2;
-    band.position.set(0, 0.17 / rootScale, 0);
-    band.scale.set(is.x, is.y, is.z);
-    b.add(band);
-    boneGear.push(band);
+  // Subtle Floating Resume Tech Sprites in clear open space around the dual monitors
+  const spriteDefs = [
+    { label: 'FastAPI', color: '#ffb703', pos: [0.58, 1.54, 0.60] },
+    { label: 'React.js', color: '#38bdf8', pos: [0.00, 1.56, 0.72] },
+    { label: 'Python', color: '#22c55e', pos: [-0.46, 1.52, 0.22] },
+    { label: 'SQL / BI', color: '#ef4444', pos: [0.92, 1.18, 0.42] }
+  ];
+  const sprites = spriteDefs.map((d, i) => {
+    const sp = createTechSprite(d.label, d.color);
+    sp.position.set(...d.pos);
+    sp.userData.baseY = d.pos[1];
+    sp.userData.phase = i * 1.4;
+    group.add(sp);
+    return sp;
   });
 
-  const stanceRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.28, 0.31, 32),
-    new THREE.MeshBasicMaterial({ color: 0xffb703, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+  // Gentle Ambient Gold & Ice Motes
+  const moteCount = 34;
+  const pos = new Float32Array(moteCount * 3);
+  for (let i = 0; i < moteCount; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const rad = 0.6 + Math.random() * 0.9;
+    pos[i * 3] = Math.cos(a) * rad;
+    pos[i * 3 + 1] = 0.25 + Math.random() * 1.5;
+    pos[i * 3 + 2] = 0.25 + Math.sin(a) * rad;
+  }
+  const moteGeo = new THREE.BufferGeometry();
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const motes = new THREE.Points(
+    moteGeo,
+    new THREE.PointsMaterial({ color: 0xffb703, size: 0.025, transparent: true, opacity: 0.58, depthWrite: false })
   );
-  stanceRing.rotation.x = -Math.PI / 2;
-  stanceRing.position.set(0, 0.020, 0);
-  stageGear.add(stanceRing);
+  group.add(motes);
 
-  charGroup.add(stageGear);
-  return {
-    stageGear,
-    boneGear,
-    haloGroup,
-    innerHalo,
-    stanceRing,
-    chestGroup,
-    setVisible(v) {
-      stageGear.visible = v;
-      boneGear.forEach((g) => { g.visible = v; });
-    }
-  };
+  return { group, keys, codeScreen, analyticsScreen, sprites, motes };
 }
 
 function createBlinkRig(headBone, skinHex = '#9a6852') {
@@ -616,7 +578,7 @@ function sampleAvatarSkinColor(root) {
   return '#9a6852';
 }
 
-function initDual3D() {
+function initResumeWorkstation() {
   const stage = document.getElementById('hero3dStage');
   const canvas = document.getElementById('hero3dCanvas');
   const statusEl = document.getElementById('hero3dStatus');
@@ -643,29 +605,22 @@ function initDual3D() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
 
-  scene.add(new THREE.HemisphereLight(0xfff4d6, 0x0a0b10, 0.88));
-  const keyLight = new THREE.DirectionalLight(0xfff8eb, 1.9);
-  keyLight.position.set(1.6, 3.0, 2.8);
+  scene.add(new THREE.HemisphereLight(0xf4f7fb, 0x090a10, 0.92));
+  const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.85);
+  keyLight.position.set(1.5, 2.8, 2.6);
   scene.add(keyLight);
-  const goldRim = new THREE.DirectionalLight(PALETTE.gold, 2.0);
-  goldRim.position.set(-2.4, 2.2, -1.2);
+  const goldRim = new THREE.DirectionalLight(PALETTE.gold, 1.75);
+  goldRim.position.set(-2.4, 2.1, -1.0);
   scene.add(goldRim);
-  const crimsonRim = new THREE.DirectionalLight(PALETTE.crimson, 1.75);
-  crimsonRim.position.set(2.4, 1.9, -1.4);
-  scene.add(crimsonRim);
-  const underLight = new THREE.PointLight(PALETTE.fire, 1.2, 3.2);
-  underLight.position.set(0, 0.35, 0.4);
-  scene.add(underLight);
+  const iceRim = new THREE.DirectionalLight(PALETTE.ice, 1.35);
+  iceRim.position.set(2.3, 2.0, -0.9);
+  scene.add(iceRim);
+  const monitorLight = new THREE.PointLight(PALETTE.gold, 0.85, 3.2);
+  monitorLight.position.set(0, 1.1, 0.62);
+  scene.add(monitorLight);
 
-  const lobby = buildLobbyPedestal();
-  const desk = buildWorkstation();
-  const embers = buildSharedEmbers();
-  scene.add(lobby.group);
-  scene.add(desk.group);
-  scene.add(embers.group);
-
-  let mode = 'lobby'; // 'lobby' | 'desk'
-  desk.group.visible = false;
+  const ws = buildWorkstation();
+  scene.add(ws.group);
 
   const resize = () => {
     const r = stage.getBoundingClientRect();
@@ -684,16 +639,15 @@ function initDual3D() {
     targetLook.y = Math.max(-1, Math.min(1, (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1));
   }, { passive: true });
 
-  let targetRotY = 0.22, curRotY = 0.22;
-  let targetDeskAngle = 2.08, curDeskAngle = 2.08;
-  let dragging = false, dragLocked = false, sx = 0, sy = 0, sBase = 0;
+  let targetAngle = BASE_CAM_ANGLE, curAngle = BASE_CAM_ANGLE;
+  let dragging = false, dragLocked = false, sx = 0, sy = 0, sBase = BASE_CAM_ANGLE;
 
   stage.addEventListener('pointerdown', (e) => {
     dragging = true;
     dragLocked = e.pointerType !== 'touch';
     sx = e.clientX;
     sy = e.clientY;
-    sBase = mode === 'lobby' ? targetRotY : targetDeskAngle;
+    sBase = targetAngle;
     if (dragLocked) stage.setPointerCapture?.(e.pointerId);
   }, { passive: true });
 
@@ -705,11 +659,7 @@ function initDual3D() {
       if (Math.abs(dy) >= Math.abs(dx)) { dragging = false; return; }
       dragLocked = true;
     }
-    if (mode === 'lobby') {
-      targetRotY = sBase + dx * 0.011;
-    } else {
-      targetDeskAngle = Math.max(1.60, Math.min(2.58, sBase + dx * 0.005));
-    }
+    targetAngle = Math.max(MIN_CAM_ANGLE, Math.min(MAX_CAM_ANGLE, sBase + dx * 0.005));
   }, { passive: true });
   const endD = () => { dragging = false; dragLocked = false; };
   stage.addEventListener('pointerup', endD, { passive: true });
@@ -727,69 +677,7 @@ function initDual3D() {
     new IntersectionObserver((ents) => { inView = ents[0].isIntersecting; }, { rootMargin: '140px 0px' }).observe(stage);
   }
 
-  let charGroup = null, root = null, bones = {}, blinkRig = null, gear = null, restPoses = {}, scale = 1, restRootY = 0;
-
-  function saveRestPoses() {
-    restPoses = {};
-    Object.entries(bones).forEach(([k, b]) => {
-      restPoses[k] = { pos: b.position.clone(), quat: b.quaternion.clone() };
-    });
-  }
-
-  function restoreRestPoses() {
-    Object.entries(restPoses).forEach(([k, r]) => {
-      if (bones[k]) {
-        bones[k].position.copy(r.pos);
-        bones[k].quaternion.copy(r.quat);
-      }
-    });
-  }
-
-  function applyMode(nextMode) {
-    mode = nextMode;
-    lobby.group.visible = mode === 'lobby';
-    desk.group.visible = mode === 'desk';
-    if (gear) gear.setVisible(mode === 'lobby');
-
-    if (root && charGroup) {
-      restoreRestPoses();
-      if (mode === 'lobby') {
-        root.position.y = restRootY;
-        charGroup.rotation.y = curRotY;
-      } else {
-        root.position.y = 0;
-        charGroup.rotation.y = 0;
-        if (bones.Hips) {
-          bones.Hips.position.set(0, 0.565 / scale, -0.045 / scale);
-          bones.Hips.rotation.set(0.04, 0, 0);
-        }
-        if (bones.Spine) bones.Spine.rotation.set(0.06, 0, 0);
-        if (bones.Spine1) bones.Spine1.rotation.set(0.06, 0, 0);
-        if (bones.Spine2) bones.Spine2.rotation.set(0.05, 0, 0);
-        charGroup.updateMatrixWorld(true);
-        const legPole = new THREE.Vector3(-1, 0, 0);
-        aimBone(bones.LeftUpLeg, new THREE.Vector3(0.11, 0.535, 0.30), legPole);
-        aimBone(bones.LeftLeg, new THREE.Vector3(0.11, 0.085, 0.34), legPole);
-        aimBone(bones.RightUpLeg, new THREE.Vector3(-0.11, 0.535, 0.30), legPole);
-        aimBone(bones.RightLeg, new THREE.Vector3(-0.11, 0.085, 0.34), legPole);
-      }
-    }
-
-    if (statusEl) {
-      statusEl.textContent = mode === 'lobby' ? 'DRAG 360° · LIVE LOBBY' : 'LIVE CODE DESK · DRAG TO ORBIT';
-    }
-    document.querySelectorAll('[data-3d-mode]').forEach((btn) => {
-      const active = btn.getAttribute('data-3d-mode') === mode;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-  }
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-3d-mode]');
-    if (!btn) return;
-    applyMode(btn.getAttribute('data-3d-mode'));
-  });
+  let root = null, bones = {}, blinkRig = null;
 
   new GLTFLoader().load(
     MODEL_URL,
@@ -797,30 +685,38 @@ function initDual3D() {
       root = gltf.scene;
       const box = new THREE.Box3().setFromObject(root);
       const size = box.getSize(new THREE.Vector3());
-      scale = 1.68 / Math.max(0.01, size.y);
+      const scale = 1.66 / Math.max(0.01, size.y);
       root.scale.setScalar(scale);
-      const scaledBox = new THREE.Box3().setFromObject(root);
-      restRootY = 0.015 - scaledBox.min.y;
-      root.position.y = restRootY;
 
       root.traverse((o) => {
         if (o.isMesh) o.frustumCulled = false;
         if (o.isBone) bones[o.name] = o;
       });
-      saveRestPoses();
+      scene.add(root);
 
-      charGroup = new THREE.Group();
-      charGroup.add(root);
-      scene.add(charGroup);
+      // Seated developer pose
+      if (bones.Hips) {
+        bones.Hips.position.set(0, 0.565 / scale, -0.045 / scale);
+        bones.Hips.rotation.set(0.04, 0, 0);
+      }
+      if (bones.Spine) bones.Spine.rotation.set(0.06, 0, 0);
+      if (bones.Spine1) bones.Spine1.rotation.set(0.06, 0, 0);
+      if (bones.Spine2) bones.Spine2.rotation.set(0.05, 0, 0);
 
-      gear = createTacticalGear(bones, charGroup, scale);
+      root.updateMatrixWorld(true);
+      const legPole = new THREE.Vector3(-1, 0, 0);
+      aimBone(bones.LeftUpLeg, new THREE.Vector3(0.11, 0.535, 0.30), legPole);
+      aimBone(bones.LeftLeg, new THREE.Vector3(0.11, 0.085, 0.34), legPole);
+      aimBone(bones.RightUpLeg, new THREE.Vector3(-0.11, 0.535, 0.30), legPole);
+      aimBone(bones.RightLeg, new THREE.Vector3(-0.11, 0.085, 0.34), legPole);
+
       blinkRig = createBlinkRig(bones.Head, sampleAvatarSkinColor(root));
-      applyMode('desk');
       stage.classList.add('is-glb-ready');
+      if (statusEl) statusEl.textContent = 'LIVE 3D WORKSTATION · DRAG TO ORBIT';
     },
     (xhr) => {
       if (xhr.total && statusEl) {
-        statusEl.textContent = `DEPLOYING ${Math.min(99, Math.round((xhr.loaded / xhr.total) * 100))}%`;
+        statusEl.textContent = `LOADING 3D · ${Math.min(99, Math.round((xhr.loaded / xhr.total) * 100))}%`;
       }
     },
     () => { if (statusEl) statusEl.hidden = true; }
@@ -844,85 +740,65 @@ function initDual3D() {
     curLook.y += (targetLook.y - curLook.y) * 0.08;
     smoothScroll += (scrollProgress - smoothScroll) * 0.09;
 
-    // Shared rising embers
-    const eAttr = embers.points.geometry.attributes.position;
-    for (let i = 0; i < eAttr.count; i++) {
-      let y = eAttr.getY(i) + embers.speeds[i] * dt;
-      if (y > 2.15) y = 0.02;
-      eAttr.setY(i, y);
+    if (!dragging) {
+      targetAngle = Math.max(MIN_CAM_ANGLE, Math.min(MAX_CAM_ANGLE, BASE_CAM_ANGLE + curLook.x * 0.28 + smoothScroll * 0.36));
     }
-    eAttr.needsUpdate = true;
+    curAngle += (targetAngle - curAngle) * 0.08;
 
-    if (mode === 'lobby') {
-      lobby.outerRing.rotation.z = elapsed * 0.25;
-      lobby.midRing.rotation.z = -elapsed * 0.18;
+    const dist = CAM_DIST - smoothScroll * 0.36;
+    camera.position.set(
+      Math.sin(curAngle) * dist,
+      1.30 + curLook.y * -0.05 + smoothScroll * 0.22,
+      Math.cos(curAngle) * dist + 0.12
+    );
+    camera.lookAt(LOOK_AT.x, LOOK_AT.y + smoothScroll * 0.06, LOOK_AT.z);
 
-      const dist = 3.38 - smoothScroll * 0.45;
-      camera.position.set(curLook.x * 0.16, 1.24 + curLook.y * -0.06 + smoothScroll * 0.26, dist);
-      camera.lookAt(0, 0.82 + smoothScroll * 0.10, 0);
+    if (frameCounter % 3 === 0) ws.codeScreen.redraw();
+    if (frameCounter % 4 === 0) ws.analyticsScreen.redraw(elapsed);
 
-      if (charGroup) {
-        if (!dragging) targetRotY += dt * 0.06;
-        curRotY += (targetRotY - curRotY) * 0.08;
-        charGroup.rotation.y = curRotY + smoothScroll * 0.55;
+    ws.keys.forEach((k, idx) => {
+      k.position.y = k.userData.baseY - (Math.sin(elapsed * 14 + idx * 1.9) > 0.88 ? 0.006 : 0);
+    });
+    ws.sprites.forEach((sp) => {
+      sp.position.y = sp.userData.baseY + Math.sin(elapsed * 1.5 + sp.userData.phase) * 0.035;
+    });
+    ws.motes.rotation.y = elapsed * 0.07;
 
-        if (gear) {
-          gear.haloGroup.rotation.z = elapsed * 0.42;
-          gear.innerHalo.rotation.z = -elapsed * 0.92;
-          const p = 1 + Math.sin(elapsed * 2.8) * 0.06;
-          gear.stanceRing.scale.set(p, p, 1);
-          gear.chestGroup.position.y = (gear.chestGroup.userData.baseY ??= gear.chestGroup.position.y) + Math.sin(elapsed * 2.1) * 0.008;
-        }
-        if (bones.Spine2) bones.Spine2.rotation.x = Math.sin(elapsed * 2.1) * 0.022;
-        const breathe = Math.sin(elapsed * 1.9) * 0.015;
-        const ry = charGroup.rotation.y;
-        const sidePole = new THREE.Vector3(0, 0, 1).applyAxisAngle(UP, ry);
-        charGroup.updateMatrixWorld(true);
-        aimBone(bones.LeftArm, new THREE.Vector3(0.28 + breathe, 0.90, 0.02).applyAxisAngle(UP, ry));
-        aimBone(bones.LeftForeArm, new THREE.Vector3(0.32 + breathe * 1.2, 0.62, 0.08).applyAxisAngle(UP, ry), sidePole);
-        aimBone(bones.RightArm, new THREE.Vector3(-0.28 - breathe, 0.90, 0.02).applyAxisAngle(UP, ry));
-        aimBone(bones.RightForeArm, new THREE.Vector3(-0.32 - breathe * 1.2, 0.62, 0.08).applyAxisAngle(UP, ry), sidePole);
+    if (root) {
+      if (bones.Spine2) bones.Spine2.rotation.x = 0.05 + Math.sin(elapsed * 2.1) * 0.018;
+      const tapL = Math.max(0, Math.sin(elapsed * 13.5)) * 0.020;
+      const tapR = Math.max(0, Math.sin(elapsed * 13.5 + Math.PI)) * 0.020;
+      const driftL = Math.sin(elapsed * 3.0) * 0.030;
+      const driftR = Math.cos(elapsed * 2.7) * 0.030;
 
-        if (bones.Neck) { bones.Neck.rotation.y = curLook.x * 0.18; bones.Neck.rotation.x = curLook.y * 0.06; }
-        if (bones.Head) { bones.Head.rotation.y = curLook.x * 0.36 + Math.sin(elapsed * 0.8) * 0.05; bones.Head.rotation.x = curLook.y * 0.10; }
-        if (blinkRig) blinkRig.updateBlink(elapsed, dt);
+      elbowL.set(0.24, 0.83, 0.14);
+      wristL.set(0.095 + driftL, 0.788 + tapL, 0.33);
+      palmL.set(0.085 + driftL, 0.770 + tapL * 0.4, 0.43);
+      aimBone(bones.LeftArm, elbowL);
+      aimBone(bones.LeftForeArm, wristL, worldRight);
+      if (bones.LeftHand) aimBone(bones.LeftHand, palmL, worldRight);
+
+      elbowR.set(-0.24, 0.83, 0.14);
+      wristR.set(-0.095 + driftR, 0.788 + tapR, 0.33);
+      palmR.set(-0.085 + driftR, 0.770 + tapR * 0.4, 0.43);
+      aimBone(bones.RightArm, elbowR);
+      aimBone(bones.RightForeArm, wristR, worldRight);
+      if (bones.RightHand) aimBone(bones.RightHand, palmR, worldRight);
+
+      ['Index', 'Middle', 'Ring'].forEach((fn, fi) => {
+        if (bones[`LeftHand${fn}1`]) bones[`LeftHand${fn}1`].rotation.x = 0.42 + Math.sin(elapsed * 15 + fi * 1.4) * 0.22;
+        if (bones[`RightHand${fn}1`]) bones[`RightHand${fn}1`].rotation.x = 0.42 + Math.cos(elapsed * 15 + fi * 1.6) * 0.22;
+      });
+
+      if (bones.Neck) {
+        bones.Neck.rotation.y = curLook.x * 0.20 - 0.10;
+        bones.Neck.rotation.x = 0.10 + curLook.y * 0.06;
       }
-    } else {
-      if (!dragging) targetDeskAngle = Math.max(1.60, Math.min(2.58, 2.08 + curLook.x * 0.28 + smoothScroll * 0.36));
-      curDeskAngle += (targetDeskAngle - curDeskAngle) * 0.08;
-      const dist = 2.98 - smoothScroll * 0.32;
-      camera.position.set(Math.sin(curDeskAngle) * dist, 1.28 + curLook.y * -0.05 + smoothScroll * 0.20, Math.cos(curDeskAngle) * dist + 0.12);
-      camera.lookAt(0.02, 0.78 + smoothScroll * 0.06, 0.25);
-
-      if (frameCounter % 3 === 0) desk.screenObj.redraw();
-      desk.keys.forEach((k, idx) => { k.position.y = k.userData.baseY - (Math.sin(elapsed * 14 + idx * 1.9) > 0.88 ? 0.006 : 0); });
-
-      if (charGroup) {
-        if (bones.Spine2) bones.Spine2.rotation.x = 0.05 + Math.sin(elapsed * 2.1) * 0.018;
-        const tapL = Math.max(0, Math.sin(elapsed * 13.5)) * 0.020;
-        const tapR = Math.max(0, Math.sin(elapsed * 13.5 + Math.PI)) * 0.020;
-        const driftL = Math.sin(elapsed * 3.0) * 0.030;
-        const driftR = Math.cos(elapsed * 2.7) * 0.030;
-        elbowL.set(0.24, 0.83, 0.14);
-        wristL.set(0.095 + driftL, 0.788 + tapL, 0.33);
-        palmL.set(0.085 + driftL, 0.770 + tapL * 0.4, 0.43);
-        aimBone(bones.LeftArm, elbowL);
-        aimBone(bones.LeftForeArm, wristL, worldRight);
-        if (bones.LeftHand) aimBone(bones.LeftHand, palmL, worldRight);
-        elbowR.set(-0.24, 0.83, 0.14);
-        wristR.set(-0.095 + driftR, 0.788 + tapR, 0.33);
-        palmR.set(-0.085 + driftR, 0.770 + tapR * 0.4, 0.43);
-        aimBone(bones.RightArm, elbowR);
-        aimBone(bones.RightForeArm, wristR, worldRight);
-        if (bones.RightHand) aimBone(bones.RightHand, palmR, worldRight);
-        ['Index', 'Middle', 'Ring'].forEach((fn, fi) => {
-          if (bones[`LeftHand${fn}1`]) bones[`LeftHand${fn}1`].rotation.x = 0.42 + Math.sin(elapsed * 15 + fi * 1.4) * 0.22;
-          if (bones[`RightHand${fn}1`]) bones[`RightHand${fn}1`].rotation.x = 0.42 + Math.cos(elapsed * 15 + fi * 1.6) * 0.22;
-        });
-        if (bones.Neck) { bones.Neck.rotation.y = curLook.x * 0.20 - 0.10; bones.Neck.rotation.x = 0.10 + curLook.y * 0.06; }
-        if (bones.Head) { bones.Head.rotation.y = curLook.x * 0.42 - 0.16 + Math.sin(elapsed * 0.7) * 0.04; bones.Head.rotation.x = 0.04 + curLook.y * 0.12; }
-        if (blinkRig) blinkRig.updateBlink(elapsed, dt);
+      if (bones.Head) {
+        bones.Head.rotation.y = curLook.x * 0.42 - 0.16 + Math.sin(elapsed * 0.7) * 0.04;
+        bones.Head.rotation.x = 0.04 + curLook.y * 0.12;
       }
+      if (blinkRig) blinkRig.updateBlink(elapsed, dt);
     }
 
     renderer.render(scene, camera);
@@ -931,4 +807,4 @@ function initDual3D() {
   animate();
 }
 
-initDual3D();
+initResumeWorkstation();
