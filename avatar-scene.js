@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    • Zero gaming lobby gear — 100% Full-Stack & Data Analytics resume focus
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=87';
+const MODEL_URL = './assets/model.glb?v=88';
 const BASE_CAM_ANGLE = 2.38;
 const MIN_CAM_ANGLE = 1.72;
 const MAX_CAM_ANGLE = 2.74;
@@ -451,31 +451,37 @@ function buildWorkstation() {
   mouseGroup.add(mouseScroll);
   group.add(mouseGroup);
 
-  // Movable Coffee Mug Group (right side -X, lifted smoothly to mouth for a sip!)
+  // Movable Coffee Mug Group (camera-facing +X side so every sip is 100% visible!)
   const mugGroup = new THREE.Group();
-  mugGroup.position.set(-0.34, 0.781, 0.38);
+  mugGroup.position.set(0.46, 0.788, 0.32);
   const mug = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.032, 0.028, 0.078, 18),
-    new THREE.MeshStandardMaterial({ color: 0x1f1f24, roughness: 0.38 })
+    new THREE.CylinderGeometry(0.042, 0.036, 0.095, 20),
+    new THREE.MeshStandardMaterial({ color: 0xf4f4f5, roughness: 0.32, metalness: 0.08 })
   );
   mugGroup.add(mug);
-  const mugRim = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.003, 8, 20), goldGlowMat);
+  const mugBand = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.0425, 0.039, 0.022, 20),
+    new THREE.MeshStandardMaterial({ color: 0xffb703, emissive: 0xff8c00, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.65 })
+  );
+  mugBand.position.y = 0.008;
+  mugGroup.add(mugBand);
+  const mugRim = new THREE.Mesh(new THREE.TorusGeometry(0.040, 0.004, 8, 22), goldGlowMat);
   mugRim.rotation.x = Math.PI / 2;
-  mugRim.position.set(0, 0.039, 0);
+  mugRim.position.set(0, 0.047, 0);
   mugGroup.add(mugRim);
   const mugCoffee = new THREE.Mesh(
-    new THREE.CircleGeometry(0.027, 16),
+    new THREE.CircleGeometry(0.036, 18),
     new THREE.MeshBasicMaterial({ color: 0x3b1d12 })
   );
   mugCoffee.rotation.x = -Math.PI / 2;
-  mugCoffee.position.set(0, 0.035, 0);
+  mugCoffee.position.set(0, 0.042, 0);
   mugGroup.add(mugCoffee);
   const mugHandle = new THREE.Mesh(
-    new THREE.TorusGeometry(0.020, 0.0045, 8, 14, Math.PI),
-    new THREE.MeshStandardMaterial({ color: 0x27272e, roughness: 0.38 })
+    new THREE.TorusGeometry(0.026, 0.0055, 8, 14, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0xe4e4e7, roughness: 0.32 })
   );
-  mugHandle.rotation.z = Math.PI / 2;
-  mugHandle.position.set(-0.029, 0.0, 0);
+  mugHandle.rotation.z = -Math.PI / 2;
+  mugHandle.position.set(0.038, 0.0, 0);
   mugGroup.add(mugHandle);
   group.add(mugGroup);
 
@@ -798,16 +804,26 @@ function initResumeWorkstation() {
     if (frameCounter % 3 === 0) ws.codeScreen.redraw();
     if (frameCounter % 4 === 0) ws.analyticsScreen.redraw(elapsed);
 
-    // Smooth 16-second work loop: Typing (0-6.5s) -> Mouse (6.5-10.5s) -> Coffee Sip (10.5-16s)
+    // Smooth 13-second work loop (ALL on camera-facing +X side so every activity is clearly visible!)
+    // 0-4.5s: Typing  |  4.5-8.0s: Mouse Use  |  8.0-13.0s: Coffee Sip
     const smoothstep = (e0, e1, x) => {
       const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
       return t * t * (3 - 2 * t);
     };
-    const cycle = elapsed % 16.0;
-    const mouseW = smoothstep(6.2, 7.1, cycle) * (1 - smoothstep(9.8, 10.6, cycle));
-    const reachW = smoothstep(10.5, 11.4, cycle) * (1 - smoothstep(14.9, 15.8, cycle));
-    const sipW = smoothstep(11.5, 12.6, cycle) * (1 - smoothstep(13.8, 14.8, cycle));
-    const typingActive = Math.max(0, 1 - mouseW * 0.8 - reachW * 0.8);
+    const cycle = elapsed % 13.0;
+    const mouseW = smoothstep(4.2, 4.9, cycle) * (1 - smoothstep(7.3, 8.0, cycle));
+    const reachW = smoothstep(7.9, 8.6, cycle) * (1 - smoothstep(12.0, 12.8, cycle));
+    const sipW = smoothstep(8.7, 9.6, cycle) * (1 - smoothstep(11.1, 12.0, cycle));
+    const typingActive = Math.max(0, 1 - mouseW * 0.75 - reachW * 0.85);
+
+    if (statusEl && root) {
+      const nextText = sipW > 0.25
+        ? 'COFFEE BREAK ☕ · DRAG TO ORBIT'
+        : mouseW > 0.3
+          ? 'USING MOUSE · DRAG TO ORBIT'
+          : 'CODING LIVE · DRAG TO ORBIT';
+      if (statusEl.textContent !== nextText) statusEl.textContent = nextText;
+    }
 
     ws.keys.forEach((k, idx) => {
       const press = typingActive > 0.2 && Math.sin(elapsed * 14 + idx * 1.9) > 0.88 ? 0.006 * typingActive : 0;
@@ -818,89 +834,85 @@ function initResumeWorkstation() {
     });
     ws.motes.rotation.y = elapsed * 0.07;
 
-    // Move wireless mouse gently when Left hand uses it
-    const mMoveX = Math.sin(elapsed * 2.6) * 0.036 * mouseW;
-    const mMoveZ = Math.cos(elapsed * 2.1) * 0.022 * mouseW;
+    // Move wireless mouse gently when camera-facing Left hand uses it
+    const mMoveX = Math.sin(elapsed * 2.8) * 0.038 * mouseW;
+    const mMoveZ = Math.cos(elapsed * 2.3) * 0.022 * mouseW;
     ws.mouseGroup.position.set(0.30 + mMoveX, 0.752, 0.40 + mMoveZ);
 
     // Animate rising coffee steam wisps
     const stAttr = ws.steam.geometry.attributes.position;
     for (let i = 0; i < stAttr.count; i++) {
-      const p = (ws.steamPhase[i] + elapsed * 0.42) % 1;
-      stAttr.setXYZ(i, Math.sin(elapsed * 2.2 + i) * 0.014 * p, 0.045 + p * 0.14, Math.cos(elapsed * 1.8 + i) * 0.010 * p);
+      const p = (ws.steamPhase[i] + elapsed * 0.48) % 1;
+      stAttr.setXYZ(i, Math.sin(elapsed * 2.2 + i) * 0.016 * p, 0.055 + p * 0.16, Math.cos(elapsed * 1.8 + i) * 0.012 * p);
     }
     stAttr.needsUpdate = true;
 
-    // Animate coffee mug lifting smoothly from desk -> mouth -> desk
-    const mugRestX = -0.34, mugRestY = 0.781, mugRestZ = 0.38;
-    const mugSipX = -0.02, mugSipY = 1.155, mugSipZ = 0.19;
+    // Lift coffee mug smoothly from front-left desk (0.46) straight up to mouth (camera-facing!)
+    const mugRestX = 0.46, mugRestY = 0.788, mugRestZ = 0.32;
+    const mugSipX = 0.08, mugSipY = 1.24, mugSipZ = 0.18;
     ws.mugGroup.position.set(
       mugRestX + (mugSipX - mugRestX) * sipW,
       mugRestY + (mugSipY - mugRestY) * sipW,
       mugRestZ + (mugSipZ - mugRestZ) * sipW
     );
-    ws.mugGroup.rotation.x = -0.58 * sipW;
+    ws.mugGroup.rotation.x = -0.56 * sipW;
+    ws.mugGroup.rotation.z = 0.22 * sipW;
 
     if (root) {
-      if (bones.Spine2) bones.Spine2.rotation.x = 0.05 + Math.sin(elapsed * 2.1) * 0.018 - sipW * 0.06;
-      const tapL = Math.max(0, Math.sin(elapsed * 13.5)) * 0.020 * (1 - mouseW);
-      const tapR = Math.max(0, Math.sin(elapsed * 13.5 + Math.PI)) * 0.020 * (1 - reachW);
-      const driftL = Math.sin(elapsed * 3.0) * 0.030 * (1 - mouseW);
-      const driftR = Math.cos(elapsed * 2.7) * 0.030 * (1 - reachW);
+      if (bones.Spine2) bones.Spine2.rotation.x = 0.05 + Math.sin(elapsed * 2.1) * 0.018 - sipW * 0.08;
+      const tapL = Math.max(0, Math.sin(elapsed * 13.5)) * 0.020 * typingActive;
+      const tapR = Math.max(0, Math.sin(elapsed * 13.5 + Math.PI)) * 0.020 * (1 - reachW * 0.4);
+      const driftL = Math.sin(elapsed * 3.0) * 0.030 * typingActive;
+      const driftR = Math.cos(elapsed * 2.7) * 0.030 * (1 - reachW * 0.4);
 
-      // Left hand: blends smoothly between Keyboard Typing and Wireless Mouse
-      const lBaseWX = 0.095 + driftL;
-      const lBaseWY = 0.788 + tapL;
-      const lBaseWZ = 0.33;
-      const lMouseWX = 0.30 + mMoveX;
-      const lMouseWY = 0.774 - (Math.sin(elapsed * 7.5) > 0.85 ? 0.006 : 0);
-      const lMouseWZ = 0.39 + mMoveZ;
+      // Camera-facing LEFT hand performs all 3 visible activities:
+      // Keyboard Typing -> Wireless Mouse -> Lifting Coffee Mug to Mouth!
+      const lKeyX = 0.095 + driftL, lKeyY = 0.788 + tapL, lKeyZ = 0.33;
+      const lMouseX = 0.30 + mMoveX, lMouseY = 0.774 - (Math.sin(elapsed * 7.5) > 0.85 ? 0.006 : 0), lMouseZ = 0.39 + mMoveZ;
+      const lMugX = 0.44, lMugY = 0.805, lMugZ = 0.31;
+      const lSipX = 0.12, lSipY = 1.22, lSipZ = 0.20;
 
-      elbowL.set(0.24 + mouseW * 0.05, 0.83, 0.14 + mouseW * 0.02);
-      wristL.set(
-        lBaseWX + (lMouseWX - lBaseWX) * mouseW,
-        lBaseWY + (lMouseWY - lBaseWY) * mouseW,
-        lBaseWZ + (lMouseWZ - lBaseWZ) * mouseW
-      );
-      palmL.set(wristL.x, wristL.y - 0.012, wristL.z + 0.085);
+      let lTX = lKeyX + (lMouseX - lKeyX) * mouseW;
+      let lTY = lKeyY + (lMouseY - lKeyY) * mouseW;
+      let lTZ = lKeyZ + (lMouseZ - lKeyZ) * mouseW;
+
+      const lGrabX = lTX + (lMugX - lTX) * reachW;
+      const lGrabY = lTY + (lMugY - lTY) * reachW;
+      const lGrabZ = lTZ + (lMugZ - lTZ) * reachW;
+
+      lTX = lGrabX + (lSipX - lGrabX) * sipW;
+      lTY = lGrabY + (lSipY - lGrabY) * sipW;
+      lTZ = lGrabZ + (lSipZ - lGrabZ) * sipW;
+
+      elbowL.set(0.24 + mouseW * 0.06 + reachW * 0.08 - sipW * 0.04, 0.83 + sipW * 0.14, 0.14 + mouseW * 0.02 - sipW * 0.04);
+      wristL.set(lTX, lTY, lTZ);
+      palmL.set(lTX - sipW * 0.04, lTY - 0.010 + sipW * 0.02, lTZ + 0.080 - sipW * 0.04);
       aimBone(bones.LeftArm, elbowL);
       aimBone(bones.LeftForeArm, wristL, worldRight);
       if (bones.LeftHand) aimBone(bones.LeftHand, palmL, worldRight);
 
-      // Right hand: blends smoothly between Keyboard -> Grabbing Coffee Mug -> Sipping at Mouth
-      const rKeyWX = -0.095 + driftR, rKeyWY = 0.788 + tapR, rKeyWZ = 0.33;
-      const rMugWX = -0.34, rMugWY = 0.80, rMugWZ = 0.36;
-      const rSipWX = -0.06, rSipWY = 1.15, rSipWZ = 0.21;
-
-      const rReachX = rKeyWX + (rMugWX - rKeyWX) * reachW;
-      const rReachY = rKeyWY + (rMugWY - rKeyWY) * reachW;
-      const rReachZ = rKeyWZ + (rMugWZ - rKeyWZ) * reachW;
-
-      elbowR.set(-0.24 - reachW * 0.04 + sipW * 0.05, 0.83 + sipW * 0.08, 0.14 - sipW * 0.03);
-      wristR.set(
-        rReachX + (rSipWX - rReachX) * sipW,
-        rReachY + (rSipWY - rReachY) * sipW,
-        rReachZ + (rSipWZ - rReachZ) * sipW
-      );
-      palmR.set(wristR.x + sipW * 0.04, wristR.y - 0.010 + sipW * 0.02, wristR.z + 0.075 - sipW * 0.05);
+      // Right hand stays casually typing/resting on the keyboard
+      elbowR.set(-0.24, 0.83, 0.14);
+      wristR.set(-0.095 + driftR, 0.788 + tapR, 0.33);
+      palmR.set(-0.085 + driftR, 0.770 + tapR * 0.4, 0.43);
       aimBone(bones.RightArm, elbowR);
       aimBone(bones.RightForeArm, wristR, worldRight);
       if (bones.RightHand) aimBone(bones.RightHand, palmR, worldRight);
 
       ['Index', 'Middle', 'Ring'].forEach((fn, fi) => {
-        const lCurl = mouseW > 0.3 ? 0.52 : (0.42 + Math.sin(elapsed * 15 + fi * 1.4) * 0.22 * (1 - mouseW));
-        const rCurl = reachW > 0.3 ? 0.88 : (0.42 + Math.cos(elapsed * 15 + fi * 1.6) * 0.22 * (1 - reachW));
+        const lCurl = reachW > 0.25 ? 0.92 : mouseW > 0.25 ? 0.54 : (0.42 + Math.sin(elapsed * 15 + fi * 1.4) * 0.22);
+        const rCurl = 0.42 + Math.cos(elapsed * 15 + fi * 1.6) * 0.22;
         if (bones[`LeftHand${fn}1`]) bones[`LeftHand${fn}1`].rotation.x = lCurl;
         if (bones[`RightHand${fn}1`]) bones[`RightHand${fn}1`].rotation.x = rCurl;
       });
 
       if (bones.Neck) {
-        bones.Neck.rotation.y = curLook.x * 0.20 - 0.10 + mouseW * 0.18;
-        bones.Neck.rotation.x = 0.10 + curLook.y * 0.06 - sipW * 0.22;
+        bones.Neck.rotation.y = curLook.x * 0.20 - 0.10 + mouseW * 0.16 + reachW * 0.12;
+        bones.Neck.rotation.x = 0.10 + curLook.y * 0.06 - sipW * 0.24;
       }
       if (bones.Head) {
-        bones.Head.rotation.y = curLook.x * 0.42 - 0.16 + Math.sin(elapsed * 0.7) * 0.04 + mouseW * 0.24;
-        bones.Head.rotation.x = 0.04 + curLook.y * 0.12 - sipW * 0.28;
+        bones.Head.rotation.y = curLook.x * 0.42 - 0.16 + Math.sin(elapsed * 0.7) * 0.04 + mouseW * 0.22 + reachW * 0.18;
+        bones.Head.rotation.x = 0.04 + curLook.y * 0.12 - sipW * 0.30;
       }
       if (blinkRig) blinkRig.updateBlink(elapsed, dt);
     }
