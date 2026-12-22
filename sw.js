@@ -1,13 +1,11 @@
-const CACHE_NAME = 'yogesh-req-v72';
+const CACHE_NAME = 'yogesh-obsidian-v73';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=72',
-  './script.js?v=72',
-  './follow-request-3d.js?v=72',
-  './assets/hero-workstation-fallback.webp?v=72',
+  './styles.css?v=73',
+  './script.js?v=73',
   './manifest.webmanifest',
-  './Yogesh_Kumar_Resume.pdf?v=72',
+  './Yogesh_Kumar_Resume.pdf?v=73',
   './404.html'
 ];
 

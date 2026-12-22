@@ -1,493 +1,911 @@
-(() => {
+/* =========================================================================
+   YOGESH KUMAR — PORTFOLIO (Dark Obsidian & Crimson Edition)
+   Clean, vanilla JS: Particles, Magnetic Cursor, Spotlight, JSON Typing,
+   Scroll-Linked Timeline & Progress, Case Studies, Certificates Modal, Form.
+   ========================================================================= */
+
+(function () {
   'use strict';
 
-  /* =====================================================================
-     REAL PROFILE DATA (NO INVENTED PROJECTS, METRICS OR LINKS)
-  ===================================================================== */
+  document.documentElement.classList.add('has-js');
+
+  const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FINE_POINTER = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* -----------------------------------------------------------------------
+     PROFILE & REAL DATA
+     ----------------------------------------------------------------------- */
   const PROFILE = {
-    site: { url: 'https://yogesh000v.github.io/My-Portfolio/' },
-    name: 'YOGESH KUMAR',
-    links: {
-      github: 'https://github.com/yogesh000v',
-      githubDisplay: 'github.com/yogesh000v',
-      emailParts: ['yogesh000v', 'gmail.com'],
-      phoneMasked: '+91 90xxxxxxxx',
-      resume: 'Yogesh_Kumar_Resume.pdf?v=72',
-      linkedin: 'https://www.linkedin.com/in/yogesh000v',
-      linkedinDisplay: 'in/yogesh000v'
-    },
+    name: 'Yogesh Kumar',
+    emailParts: ['yogesh000v', 'gmail.com'],
+    github: 'https://github.com/yogesh000v',
+    linkedin: 'https://www.linkedin.com/in/yogesh000v',
+    resumePdf: 'Yogesh_Kumar_Resume.pdf?v=73',
     projects: [
       {
-        id: 'agri-assistant',
-        featured: true,
-        hostedOnRender: true,
-        simulatedNote: 'Sensor and IoT data in the demo is simulated.',
+        id: 'agri',
         title: 'AI Smart Agriculture Assistant',
-        tag: '01 / FEATURED · AI VISION & FASTAPI',
-        screenshot: './assets/project-agri.png',
-        tech: ['Python', 'FastAPI', 'JavaScript', 'SQLite', 'PostgreSQL', 'Open-Meteo API', 'Vision AI'],
-        problem: 'Farmers need fast crop disease diagnosis, localized language support, and live weather-aware irrigation guidance in one accessible interface.',
-        solution: 'Built a 50+ endpoint FastAPI backend, SQLite/PostgreSQL persistence, vision AI analysis for 38 crops, Open-Meteo weather, 3-zone irrigation control, TOTP 2FA admin auth, and a 9-language UI.',
-        role: 'Sole full-stack developer — architecture, API endpoints, database persistence, admin security, and responsive frontend.',
-        liveUrl: 'https://yogesh000v.github.io/Ai-smart-Agriculture-Assistant/',
-        repoUrl: 'https://github.com/Yogesh000v/Ai-smart-Agriculture-Assistant'
+        featured: true,
+        tag: 'AI Vision · FastAPI · IoT',
+        summary:
+          'Crop disease diagnosis across 38 crops, live Open-Meteo weather integration, 3-zone irrigation control, TOTP 2FA admin auth, and 9-language UI built on a 50+ endpoint FastAPI backend with SQLite/PostgreSQL.',
+        stack: ['Python', 'FastAPI', 'JavaScript', 'SQLite', 'PostgreSQL', 'Open-Meteo API', 'Vision AI'],
+        note: 'Simulated IoT/sensor data in demo.',
+        live: 'https://yogesh000v.github.io/Ai-smart-Agriculture-Assistant/',
+        github: 'https://github.com/yogesh000v/Ai-smart-Agriculture-Assistant',
+        image: 'assets/project-agri.png?v=73',
+        imageAlt: 'AI Smart Agriculture Assistant interface screenshot'
       },
       {
         id: 'ems',
-        honestBadge: 'Front-end demo · simulated OTP/RBAC',
-        title: 'Staff Room – Employee Management System',
-        tag: '02 / WEB PORTAL · RBAC & CRUD',
-        screenshot: './assets/project-ems.png',
-        tech: ['JavaScript', 'HTML', 'CSS', 'EmailJS'],
-        problem: 'HR teams and employees need structured directory workflows, role-gated access, and verifiable login security without heavy setup.',
-        solution: 'Created a 4-module portal (dashboard, employees, departments, login history) with full CRUD operations, EmailJS OTP verification, 3-role RBAC (Admin, HR, Employee), search/filtering, and CSV export.',
-        role: 'End-to-end frontend & auth flow developer — CRUD state management, role guards, themes, and OTP flow.',
-        liveUrl: 'https://yogesh000v.github.io/staffroom000v/',
-        repoUrl: 'https://github.com/Yogesh000v/staffroom000v'
+        title: 'Staff Room — Employee Management System',
+        featured: false,
+        tag: 'RBAC · CRUD · Glassmorphism',
+        summary:
+          '4-module HR & employee portal (Dashboard, Employees, Departments, Login History) with full CRUD operations, EmailJS OTP verification, 3-role RBAC (Admin, HR, Employee), search/filtering, and CSV export.',
+        stack: ['JavaScript', 'HTML5', 'CSS3', 'EmailJS'],
+        note: 'Front-end demo · simulated OTP/RBAC.',
+        live: 'https://yogesh000v.github.io/staffroom000v/',
+        github: 'https://github.com/yogesh000v/staffroom000v',
+        image: 'assets/project-ems.png?v=73',
+        imageAlt: 'Staff Room Employee Management System dashboard screenshot'
       },
       {
         id: 'stayhub',
-        title: 'StayHub (Airbnb Clone)',
-        tag: '03 / WEB APP · HOSPITALITY',
-        tech: ['HTML', 'CSS', 'JavaScript', 'Node.js', 'SQL'],
-        problem: 'Property renters and hosts need clear, responsive listing navigation backed by structured relational storage.',
-        solution: 'Built a property rental and listing platform with responsive UI layouts, structured navigation, and Node.js + SQL backend architecture.',
-        role: 'Collaborated on frontend views, navigation structure, and Node.js / SQL integration.',
-        liveUrl: '[FILL: Live URL]',
-        repoUrl: '[FILL: GitHub repo]'
+        title: 'StayHub (Property Rental Platform)',
+        featured: false,
+        tag: 'Full-Stack · Hospitality',
+        summary:
+          'Responsive property listing and rental platform with structured navigation, dynamic listing views, and Node.js + SQL relational backend architecture.',
+        stack: ['HTML', 'CSS', 'JavaScript', 'Node.js', 'SQL'],
+        note: 'Live deployment & repo link coming soon.',
+        live: '',
+        github: '',
+        image: '',
+        imageAlt: 'StayHub architectural preview'
       }
     ],
-    timeline: [
+    certificates: [
       {
-        verified: true,
-        ts: '2026-12',
-        status: 'CERTIFIED',
-        role: 'Data Analytics Job Simulation',
-        org: 'Deloitte Australia (Forage)',
-        summary: 'Completed a Deloitte job simulation involving data analysis and forensic technology, built a data dashboard using Tableau, and used Excel to classify data and draw business conclusions.'
+        id: 'deloitte',
+        issuer: 'Deloitte (Forage)',
+        title: 'Data Analytics Job Simulation',
+        date: '21 Dec 2026',
+        credential: 'ID: 6b1fe2feec54a042802e08e',
+        image: 'certificates/deloitte-data-analytics.png',
+        pdf: 'certificates/deloitte-data-analytics.pdf'
       },
       {
-        verified: true,
-        ts: "2023 – '27",
-        status: 'CURRENT · IN PROGRESS',
-        role: 'B.Tech in Computer Science & Engineering',
-        org: 'Gateway Institute of Engineering and Technology, Sonipat',
-        summary: 'Undergraduate degree in Computer Science & Engineering (CGPA: 6.74 / 10). Core focus: Full-Stack Web Systems, FastAPI backends, and SQL analytics.'
+        id: 'simplilearn',
+        issuer: 'Simplilearn SkillUp',
+        title: 'Getting Started with Full Stack Java Development',
+        date: '17 Aug 2026',
+        credential: 'Code: 10610714',
+        image: 'certificates/simplilearn-fullstack-java.png',
+        pdf: 'certificates/simplilearn-fullstack-java.pdf'
+      },
+      {
+        id: 'chegg',
+        issuer: 'Chegg',
+        title: 'Chegg Certified Expert: Authoring PS Computer Science',
+        date: '02 Nov 2025',
+        credential: 'Serial: CheggIndia18367',
+        image: 'certificates/chegg-certified-expert.jpg',
+        pdf: 'certificates/chegg-certified-expert.pdf'
+      },
+      {
+        id: 'linkedin',
+        issuer: 'LinkedIn Learning',
+        title: 'Working with Computers and Devices',
+        date: '05 Nov 2024',
+        credential: 'ID: a3f43e...c21eb1a',
+        image: 'certificates/linkedin-computers-devices.jpg',
+        pdf: 'certificates/linkedin-computers-devices.pdf'
       }
-    ],
-    certifications: [
-      { title: 'Data Analytics Job Simulation', issuer: 'Deloitte (Forage)', code: 'Verification: 6b1fe2feec54a042802e08e', fullCredential: 'Enrolment Code: 6b1fe3bdec54a042802e0329 | User Code: 6b1fe2feec54a042802e08e', date: '21 Dec 2026', preview: 'certificates/deloitte-data-analytics.png', file: 'certificates/deloitte-data-analytics.pdf', downloadName: 'Yogesh_Deloitte_Data_Analytics.pdf' },
-      { title: 'Getting Started with Full Stack Java Development', issuer: 'Simplilearn SkillUp', code: 'Code: 10610714', date: '17 Aug 2026', preview: 'certificates/simplilearn-fullstack-java.png', file: 'certificates/simplilearn-fullstack-java.pdf', downloadName: 'Yogesh_Simplilearn_FullStack_Java.pdf' },
-      { title: 'Chegg Certified Expert — Authoring PS Computer Science', issuer: 'Chegg', code: 'Serial: CheggIndia18367', date: '02 Nov 2025', preview: 'certificates/chegg-certified-expert.jpg', file: 'certificates/chegg-certified-expert.pdf', downloadName: 'Yogesh_Chegg_Certified_Expert.pdf' },
-      { title: 'Working with Computers and Devices', issuer: 'LinkedIn Learning', code: 'ID: a3f43e...c21eb1a', fullCredential: 'Certificate ID: a3f43e627d46a673ce760e2c70ac9187f2d9f3e93b67a02f951e10247c21eb1a', date: '05 Nov 2024', preview: 'certificates/linkedin-computers-devices.jpg', file: 'certificates/linkedin-computers-devices.pdf', downloadName: 'Yogesh_LinkedIn_Computers_Devices.pdf' }
     ]
   };
 
-  /* =====================================================================
-     HELPERS
-  ===================================================================== */
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const $ = (s, c = document) => c.querySelector(s);
-  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
-  const isPlaceholder = (v) => typeof v === 'string' && v.trim().startsWith('[FILL');
-  const getEmail = () => PROFILE.links.emailParts.join('@');
+  function getEmail() {
+    return PROFILE.emailParts.join('@');
+  }
 
-  const el = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text !== undefined) n.textContent = text;
-    return n;
-  };
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
-  const toastEl = $('#toast');
+  /* -----------------------------------------------------------------------
+     TOAST NOTIFICATION
+     ----------------------------------------------------------------------- */
+  const toastEl = document.getElementById('toast');
   let toastTimer = null;
-  const showToast = (msg) => {
+
+  function showToast(msg) {
     if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.add('is-on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), 2400);
-  };
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('is-on');
+    }, 2600);
+  }
 
-  const copyText = async (txt, msg = 'Copied') => {
-    try {
-      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(txt); showToast(msg); return; }
-    } catch (_) {}
-    try {
-      const ta = el('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast(msg);
-    } catch (_) { showToast('Copy unavailable'); }
-  };
+  /* -----------------------------------------------------------------------
+     RENDER FEATURED CASE STUDIES (ALTERNATING CARDS)
+     ----------------------------------------------------------------------- */
+  function renderStayHubMock() {
+    return (
+      '<div class="stayhub-mock" role="img" aria-label="StayHub property rental platform architectural preview">' +
+        '<svg viewBox="0 0 420 260" width="100%" height="100%" style="max-width:360px" aria-hidden="true">' +
+          '<rect x="18" y="20" width="384" height="220" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)" />' +
+          '<rect x="18" y="20" width="384" height="34" rx="14" fill="rgba(255,255,255,0.04)" />' +
+          '<circle cx="38" cy="37" r="4.5" fill="#ef4444" />' +
+          '<circle cx="54" cy="37" r="4.5" fill="#f59e0b" />' +
+          '<circle cx="70" cy="37" r="4.5" fill="#52525b" />' +
+          '<rect x="148" y="29" width="124" height="16" rx="8" fill="rgba(255,255,255,0.06)" />' +
+          '<text x="210" y="40" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="9">stayhub.app</text>' +
+          '<rect x="38" y="72" width="110" height="72" rx="10" fill="rgba(239,68,68,0.12)" stroke="rgba(239,68,68,0.35)" />' +
+          '<rect x="158" y="72" width="110" height="72" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" />' +
+          '<rect x="278" y="72" width="104" height="72" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" />' +
+          '<path d="M84 114 L93 102 L102 114 M88 112 V120 H98 V112" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />' +
+          '<rect x="174" y="96" width="54" height="6" rx="3" fill="rgba(255,255,255,0.22)" />' +
+          '<rect x="174" y="110" width="76" height="5" rx="2.5" fill="rgba(255,255,255,0.1)" />' +
+          '<rect x="294" y="96" width="48" height="6" rx="3" fill="rgba(255,255,255,0.22)" />' +
+          '<rect x="294" y="110" width="68" height="5" rx="2.5" fill="rgba(255,255,255,0.1)" />' +
+          '<rect x="38" y="160" width="344" height="62" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" />' +
+          '<text x="58" y="188" fill="#fafafa" font-family="Space Grotesk, sans-serif" font-size="18" font-weight="700">StayHub</text>' +
+          '<text x="58" y="207" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="10">Node.js · SQL · Dynamic Listings</text>' +
+          '<rect x="288" y="177" width="76" height="28" rx="14" fill="rgba(239,68,68,0.18)" stroke="rgba(239,68,68,0.45)" />' +
+          '<text x="326" y="195" text-anchor="middle" fill="#fca5a5" font-family="JetBrains Mono, monospace" font-size="10">SOON</text>' +
+        '</svg>' +
+      '</div>'
+    );
+  }
 
-  /* =====================================================================
-     HEADER DRAWER, SEND REQUEST & SCROLL-SPY
-  ===================================================================== */
-  const drawerBtn = $('#navDrawerBtn');
-  const drawer = $('#navDrawer');
-  const closeDrawer = () => { if (drawer) { drawer.hidden = true; drawerBtn?.setAttribute('aria-expanded', 'false'); } };
-  drawerBtn?.addEventListener('click', () => {
-    if (!drawer) return;
-    const open = drawer.hidden;
-    drawer.hidden = !open;
-    drawerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  $$('.drawer-link').forEach((a) => a.addEventListener('click', closeDrawer));
+  function renderProjects() {
+    const container = document.getElementById('projectsList');
+    if (!container) return;
 
-  $('#sendRequestBtn')?.addEventListener('click', () => {
-    window.dispatchEvent(new CustomEvent('yk:packet-launch'));
-    $('#scene-frontend')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-  });
+    container.innerHTML = PROFILE.projects
+      .map((p) => {
+        const mediaHtml = p.image
+          ? `<img class="project-img" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.imageAlt)}" loading="lazy" decoding="async">`
+          : renderStayHubMock();
 
-  const readoutEl = $('#sceneReadout');
-  const initScrollSpy = () => {
-    const sections = $$('section.scene[id]');
-    if (!('IntersectionObserver' in window) || !sections.length) return;
-    const spy = new IntersectionObserver((ents) => {
-      ents.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const id = en.target.id;
-        let sceneText = '';
-        $$('.top-link').forEach((a) => {
-          const match = a.getAttribute('href') === `#${id}`;
-          a.classList.toggle('is-active', match);
-          if (match) sceneText = a.dataset.scene || '';
-        });
-        if (readoutEl && sceneText) readoutEl.textContent = sceneText;
-      });
-    }, { rootMargin: '-42% 0px -50% 0px' });
-    sections.forEach((s) => spy.observe(s));
-  };
+        const featuredBadge = p.featured
+          ? '<span class="project-badge-feat mono">FEATURED</span>'
+          : '';
 
-  /* =====================================================================
-     SCENE 6: FULL-SCREEN CASE STUDIES
-  ===================================================================== */
-  const buildStayHubSchematic = () => {
-    const box = el('div', 'stayhub-schematic');
-    box.innerHTML = `
-      <svg viewBox="0 0 320 180" fill="none" aria-hidden="true">
-        <rect x="20" y="20" width="280" height="140" stroke="#9ca3af" stroke-opacity="0.45"/>
-        <path d="M56 96 L108 52 L160 96 V142 H56 V96 Z" stroke="#c8ff00" stroke-width="1.6"/>
-        <rect x="96" y="106" width="24" height="36" stroke="#f3f3ef"/>
-        <text x="180" y="84" fill="#c8ff00" font-family="monospace" font-size="13">STAYHUB</text>
-        <text x="180" y="106" fill="#9ca3af" font-family="monospace" font-size="12">NODE.JS + SQL</text>
-        <text x="180" y="126" fill="#f3f3ef" font-family="monospace" font-size="12">LISTING UI</text>
-      </svg>`;
-    return box;
-  };
+        const stackHtml = p.stack
+          .map((item) => `<span>${escapeHtml(item)}</span>`)
+          .join('');
 
-  const renderProjects = () => {
-    const grid = $('#projectsGrid');
+        const noteHtml = p.note
+          ? `<p class="project-note mono">${escapeHtml(p.note)}</p>`
+          : '';
+
+        let actionsHtml = '';
+        if (p.live) {
+          actionsHtml += `<a class="btn btn--primary btn--sm magnetic" href="${escapeHtml(p.live)}" target="_blank" rel="noopener noreferrer"><span>Live Demo ↗</span></a>`;
+        }
+        if (p.github) {
+          actionsHtml += `<a class="btn btn--glass btn--sm magnetic" href="${escapeHtml(p.github)}" target="_blank" rel="noopener noreferrer"><span>GitHub ↗</span></a>`;
+        }
+        if (!p.live && !p.github) {
+          actionsHtml = '<span class="btn btn--glass btn--sm" aria-disabled="true" style="opacity:0.65;cursor:default;">Coming Soon</span>';
+        }
+
+        return `
+          <article class="project-card${p.featured ? ' project-card--featured' : ''} spotlight-card reveal">
+            <div class="project-media">
+              <div class="project-frame">${mediaHtml}</div>
+            </div>
+            <div class="project-body">
+              <div class="project-tags-top">
+                ${featuredBadge}
+                <span class="project-tag mono">${escapeHtml(p.tag)}</span>
+              </div>
+              <h3 class="project-title">${escapeHtml(p.title)}</h3>
+              <p class="project-summary">${escapeHtml(p.summary)}</p>
+              <div class="pill-group">${stackHtml}</div>
+              ${noteHtml}
+              <div class="project-actions">${actionsHtml}</div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  /* -----------------------------------------------------------------------
+     RENDER 2x2 CERTIFICATES GRID & ACCESSIBLE MODAL
+     ----------------------------------------------------------------------- */
+  function renderCertificates() {
+    const grid = document.getElementById('certsGrid');
     if (!grid) return;
-    grid.innerHTML = '';
 
-    PROFILE.projects.forEach((p) => {
-      const article = el('article', 'case-study');
+    grid.innerHTML = PROFILE.certificates
+      .map(
+        (c) => `
+        <article class="cert-card spotlight-card reveal" data-cert-id="${escapeHtml(c.id)}">
+          <button type="button" class="cert-preview-btn" data-open-cert="${escapeHtml(c.id)}" aria-label="Preview ${escapeHtml(c.title)} certificate">
+            <img src="${escapeHtml(c.image)}" alt="${escapeHtml(c.issuer)} — ${escapeHtml(c.title)}" loading="lazy" decoding="async">
+          </button>
+          <div class="cert-meta-row mono">
+            <span class="cert-issuer">${escapeHtml(c.issuer)}</span>
+            <span class="cert-date">${escapeHtml(c.date)}</span>
+          </div>
+          <h4 class="cert-title">${escapeHtml(c.title)}</h4>
+          <p class="cert-id mono">${escapeHtml(c.credential)}</p>
+          <div class="cert-actions">
+            <button type="button" class="btn btn--glass btn--sm" data-open-cert="${escapeHtml(c.id)}">Verify</button>
+            <a class="btn btn--primary btn--sm" href="${escapeHtml(c.pdf)}" download>Download PDF</a>
+          </div>
+        </article>
+      `
+      )
+      .join('');
+  }
 
-      const copy = el('div', 'case-copy');
-      const kicker = el('div', 'case-kicker mono');
-      kicker.append(el('span', '', p.tag), el('span', '', p.featured ? 'FEATURED' : 'CASE STUDY'));
-      copy.append(kicker, el('h3', 'case-title', p.title));
+  const certModal = document.getElementById('certModal');
+  const certModalIssuer = document.getElementById('certModalIssuer');
+  const certModalTitle = document.getElementById('certModalTitle');
+  const certModalBody = document.getElementById('certModalBody');
+  const certModalClose = document.getElementById('certModalClose');
+  let lastFocusedEl = null;
 
-      const dl = el('dl', 'case-dl');
-      [['PROBLEM', p.problem], ['SOLUTION & ROLE', `${p.solution} ${p.role}`]].forEach(([label, val]) => {
-        dl.append(el('dt', 'mono', label), el('dd', '', val));
-      });
-      copy.appendChild(dl);
+  function openCertModal(certId) {
+    const cert = PROFILE.certificates.find((c) => c.id === certId);
+    if (!cert || !certModal) return;
 
-      const tech = el('div', 'case-tech');
-      p.tech.forEach((t) => tech.appendChild(el('span', '', t)));
-      copy.appendChild(tech);
+    lastFocusedEl = document.activeElement;
+    certModalIssuer.textContent = `${cert.issuer} · ${cert.date}`;
+    certModalTitle.textContent = cert.title;
+    certModalBody.innerHTML = `
+      <img src="${escapeHtml(cert.image)}" alt="${escapeHtml(cert.issuer)} — ${escapeHtml(cert.title)}" style="width:100%;max-height:62vh;object-fit:contain;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:#0d0d10;margin-bottom:16px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <span class="mono" style="font-size:12.5px;color:#a1a1aa;overflow-wrap:anywhere;">${escapeHtml(cert.credential)}</span>
+        <a class="btn btn--primary btn--sm" href="${escapeHtml(cert.pdf)}" download>Download PDF</a>
+      </div>
+    `;
 
-      if (p.honestBadge) copy.appendChild(el('div', 'case-note', p.honestBadge));
-      else if (p.simulatedNote) copy.appendChild(el('div', 'case-note', `${p.simulatedNote} Free-tier backend may wake in ~60s.`));
-      else if (isPlaceholder(p.liveUrl) && isPlaceholder(p.repoUrl)) {
-        copy.appendChild(el('div', 'case-note', 'Live deployment and repository links pending upload.'));
-      }
+    certModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    certModalClose.focus();
+  }
 
-      const actions = el('div', 'case-actions');
-      if (!isPlaceholder(p.liveUrl)) {
-        const liveBtn = el('a', 'btn btn--lime', 'Live Demo ↗');
-        liveBtn.href = p.liveUrl;
-        liveBtn.target = '_blank';
-        liveBtn.rel = 'noopener noreferrer';
-        actions.appendChild(liveBtn);
-      }
-      if (!isPlaceholder(p.repoUrl)) {
-        const ghBtn = el('a', 'btn btn--outline', 'GitHub ↗');
-        ghBtn.href = p.repoUrl;
-        ghBtn.target = '_blank';
-        ghBtn.rel = 'noopener noreferrer';
-        actions.appendChild(ghBtn);
-      }
-      if (actions.children.length) copy.appendChild(actions);
-
-      const media = el('div', 'case-media-frame');
-      const bar = el('div', 'case-media-bar mono');
-      bar.append(el('span', '', p.id.toUpperCase()), el('span', '', p.screenshot ? 'LIVE SCREENSHOT' : 'ARCHITECTURE PREVIEW'));
-      media.appendChild(bar);
-
-      if (p.screenshot) {
-        const img = document.createElement('img');
-        img.className = 'case-shot';
-        img.src = p.screenshot;
-        img.alt = `${p.title} application screenshot`;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        img.width = 1280;
-        img.height = 800;
-        img.addEventListener('error', () => img.replaceWith(buildStayHubSchematic()), { once: true });
-        media.appendChild(img);
-      } else {
-        media.appendChild(buildStayHubSchematic());
-      }
-
-      article.append(copy, media);
-      grid.appendChild(article);
-    });
-  };
-
-  /* =====================================================================
-     SCENE 7: SERVER-LOG TIMELINE & CERTIFICATES LIGHTBOX
-  ===================================================================== */
-  const renderCareer = () => {
-    const list = $('#timelineList');
-    if (!list) return;
-    list.innerHTML = '';
-
-    PROFILE.timeline.filter((item) => item.verified).forEach((item) => {
-      const row = el('article', 'log-row');
-      const head = el('div', 'log-head mono');
-      head.append(el('span', 'log-ts', `[${item.ts}]`), el('span', 'log-flag', item.status));
-      row.append(
-        head,
-        el('h3', 'log-role', item.role),
-        el('div', 'log-org', item.org),
-        el('p', 'log-summary', item.summary)
-      );
-      list.appendChild(row);
-    });
-  };
-
-  let lastFocus = null;
-  const certModal = $('#certModal');
-  const getFocusable = (c) => $$('a[href], button:not([disabled]), textarea, input', c);
-
-  const closeCertModal = () => {
+  function closeCertModal() {
     if (!certModal || certModal.hidden) return;
     certModal.hidden = true;
     document.body.style.overflow = '';
-    if (lastFocus?.focus) lastFocus.focus();
-    lastFocus = null;
-  };
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      lastFocusedEl.focus();
+    }
+  }
 
-  const openCertModal = (c) => {
-    const body = $('#certModalBody');
-    if (!certModal || !body) return;
-    lastFocus = document.activeElement;
-    $('#certModalIssuer').textContent = `${c.issuer} · ${c.date}`;
-    $('#certModalTitle').textContent = c.title;
-    body.innerHTML = '';
-    const img = document.createElement('img');
-    img.src = c.preview;
-    img.alt = c.title;
-    img.style.width = '100%';
-    const code = el('p', 'mono muted-note', c.fullCredential || c.code);
-    const dl = el('a', 'btn btn--lime btn--full', 'Download Certificate PDF');
-    dl.href = c.file;
-    dl.download = c.downloadName;
-    body.append(img, code, dl);
-    certModal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    $('#certModalClose')?.focus();
-  };
-
-  $('#certModalClose')?.addEventListener('click', closeCertModal);
-  certModal?.addEventListener('click', (e) => { if (e.target.id === 'certModal') closeCertModal(); });
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      closeDrawer();
-      closeCertModal();
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-open-cert]');
+    if (trigger) {
+      openCertModal(trigger.getAttribute('data-open-cert'));
       return;
     }
-    if (e.key === 'Tab' && certModal && !certModal.hidden) {
-      const f = getFocusable(certModal);
-      if (!f.length) return;
-      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
-      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    if (e.target === certModal) {
+      closeCertModal();
     }
   });
 
-  const renderCertificates = () => {
-    const grid = $('#certsGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-    PROFILE.certifications.forEach((c) => {
-      const card = el('article', 'cert-row');
+  if (certModalClose) {
+    certModalClose.addEventListener('click', closeCertModal);
+  }
 
-      const thumb = el('button', 'cert-thumb-btn');
-      thumb.type = 'button';
-      thumb.setAttribute('aria-label', `Preview ${c.title}`);
-      const img = document.createElement('img');
-      img.src = c.preview;
-      img.alt = c.title;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.width = 640;
-      img.height = 400;
-      img.addEventListener('error', () => img.replaceWith(el('span', 'mono', c.issuer)), { once: true });
-      thumb.appendChild(img);
-      thumb.addEventListener('click', () => openCertModal(c));
-
-      const info = el('div', 'cert-info');
-      const meta = el('div', 'cert-meta mono');
-      meta.append(el('span', 'cert-issuer', c.issuer), el('span', 'cert-date', c.date));
-      info.append(meta, el('h4', 'cert-name', c.title), el('div', 'cert-code mono', c.code));
-
-      const acts = el('div', 'cert-actions');
-      const vb = el('button', 'btn btn--outline btn--sm', 'Verify / Preview');
-      vb.type = 'button';
-      vb.addEventListener('click', () => openCertModal(c));
-      const db = el('a', 'btn btn--lime btn--sm', 'Download PDF');
-      db.href = c.file;
-      db.download = c.downloadName;
-      acts.append(vb, db);
-      info.appendChild(acts);
-
-      card.append(thumb, info);
-      grid.appendChild(card);
-    });
-  };
-
-  /* =====================================================================
-     SCENE 8: CONTACT FORM ("200 OK, LET'S TALK") & ENDPOINTS
-  ===================================================================== */
-  const initContact = () => {
-    const list = $('#channelList');
-    if (list) {
-      const email = getEmail();
-      const eb = el('button', 'channel-btn');
-      eb.type = 'button';
-      eb.append(el('span', '', 'Copy Email'), el('span', 'mono channel-meta', email));
-      eb.addEventListener('click', () => copyText(email, 'Email copied'));
-      list.prepend(eb);
-
-      const pb = el('button', 'channel-btn');
-      pb.type = 'button';
-      pb.append(el('span', '', 'Phone (Protected)'), el('span', 'mono channel-meta', PROFILE.links.phoneMasked));
-      pb.addEventListener('click', () => showToast(`Protected: ${PROFILE.links.phoneMasked}`));
-      list.appendChild(pb);
+  document.addEventListener('keydown', (e) => {
+    if (!certModal || certModal.hidden) return;
+    if (e.key === 'Escape') {
+      closeCertModal();
+      return;
     }
+    if (e.key === 'Tab') {
+      const focusable = certModal.querySelectorAll('button, a[href]');
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
 
-    const form = $('#contactForm');
-    if (!form) return;
-    const nameEl = $('#contactName'), emailEl = $('#contactEmail'), msgEl = $('#contactMessage');
-    const submitBtn = $('#contactSubmitBtn'), statusEl = $('#formStatus');
-    let sending = false;
+  /* -----------------------------------------------------------------------
+     LIVE SYNTAX-HIGHLIGHTED JSON TYPING ANIMATION
+     ----------------------------------------------------------------------- */
+  function initJsonTyping() {
+    const el = document.getElementById('jsonCode');
+    if (!el) return;
 
-    const checkField = (fieldEl, errId, testFn, errMsg) => {
-      const errEl = document.getElementById(errId);
-      const bad = !testFn(fieldEl.value.trim());
-      if (errEl) errEl.textContent = bad ? errMsg : '';
-      fieldEl.setAttribute('aria-invalid', bad ? 'true' : 'false');
-      return !bad;
-    };
-
-    const rules = [
-      [nameEl, 'errName', (v) => v.length >= 2, 'Enter your name (min 2 characters).'],
-      [emailEl, 'errEmail', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Enter a valid email address.'],
-      [msgEl, 'errMessage', (v) => v.length >= 10, 'Enter a message (min 10 characters).']
+    const tokens = [
+      { cls: 'tok-punc', text: '{\n' },
+      { cls: 'tok-key', text: '  "name"' },
+      { cls: 'tok-punc', text: ': ' },
+      { cls: 'tok-str', text: '"Yogesh Kumar"' },
+      { cls: 'tok-punc', text: ',\n' },
+      { cls: 'tok-key', text: '  "role"' },
+      { cls: 'tok-punc', text: ': ' },
+      { cls: 'tok-str', text: '"Full-Stack & AI"' },
+      { cls: 'tok-punc', text: ',\n' },
+      { cls: 'tok-key', text: '  "stack"' },
+      { cls: 'tok-punc', text: ': [' },
+      { cls: 'tok-str', text: '"FastAPI"' },
+      { cls: 'tok-punc', text: ', ' },
+      { cls: 'tok-str', text: '"React"' },
+      { cls: 'tok-punc', text: ', ' },
+      { cls: 'tok-str', text: '"SQL"' },
+      { cls: 'tok-punc', text: ', ' },
+      { cls: 'tok-str', text: '"Vision AI"' },
+      { cls: 'tok-punc', text: '],\n' },
+      { cls: 'tok-key', text: '  "status"' },
+      { cls: 'tok-punc', text: ': ' },
+      { cls: 'tok-str', text: '"200 OK"' },
+      { cls: 'tok-punc', text: '\n}' }
     ];
 
-    rules.forEach(([f, errId, fn, msg]) => {
-      f?.addEventListener('blur', () => {
-        if (f.value.trim().length > 0 || f.getAttribute('aria-invalid') === 'true') checkField(f, errId, fn, msg);
+    const fullHtml = tokens
+      .map((t) => `<span class="${t.cls}">${escapeHtml(t.text)}</span>`)
+      .join('');
+
+    if (REDUCED_MOTION) {
+      el.innerHTML = fullHtml;
+      return;
+    }
+
+    const chars = [];
+    tokens.forEach((t) => {
+      for (let i = 0; i < t.text.length; i++) {
+        chars.push({ cls: t.cls, ch: t.text[i] });
+      }
+    });
+
+    let idx = 0;
+    let timer = null;
+
+    function renderSlice(count) {
+      let html = '';
+      let currentCls = '';
+      for (let i = 0; i < count; i++) {
+        const c = chars[i];
+        if (c.cls !== currentCls) {
+          if (currentCls) html += '</span>';
+          html += `<span class="${c.cls}">`;
+          currentCls = c.cls;
+        }
+        html += escapeHtml(c.ch);
+      }
+      if (currentCls) html += '</span>';
+      html += '<span class="type-caret" aria-hidden="true"></span>';
+      el.innerHTML = html;
+    }
+
+    function step() {
+      if (document.hidden) {
+        timer = setTimeout(step, 400);
+        return;
+      }
+      idx++;
+      renderSlice(idx);
+      if (idx < chars.length) {
+        const delay = chars[idx - 1].ch === '\n' ? 95 : 22;
+        timer = setTimeout(step, delay);
+      } else {
+        timer = setTimeout(() => {
+          idx = 0;
+          step();
+        }, 4200);
+      }
+    }
+
+    step();
+    window.addEventListener('beforeunload', () => {
+      if (timer) clearTimeout(timer);
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     INTERACTIVE FLOATING DOT-PARTICLES CANVAS
+     ----------------------------------------------------------------------- */
+  function initParticles() {
+    const canvas = document.getElementById('particlesCanvas');
+    if (!canvas || REDUCED_MOTION) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let rafId = 0;
+    const isSmall = window.innerWidth < 768;
+    const count = isSmall ? 26 : 52;
+    const linkDist = isSmall ? 85 : 125;
+    const pointer = { x: -9999, y: -9999, active: false };
+    const dots = [];
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function seed() {
+      dots.length = 0;
+      for (let i = 0; i < count; i++) {
+        dots.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.42,
+          vy: (Math.random() - 0.5) * 0.42,
+          r: Math.random() * 1.6 + 0.9,
+          crimson: Math.random() < 0.34
+        });
+      }
+    }
+
+    function tick() {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+
+        if (pointer.active) {
+          const dx = d.x - pointer.x;
+          const dy = d.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0 && dist < 120) {
+            const force = (1 - dist / 120) * 0.28;
+            d.vx += (dx / dist) * force;
+            d.vy += (dy / dist) * force;
+          }
+        }
+
+        d.x += d.vx;
+        d.y += d.vy;
+
+        // Gentle velocity damping so dots stay medium-speed
+        d.vx *= 0.992;
+        d.vy *= 0.992;
+        if (Math.abs(d.vx) < 0.12) d.vx += (Math.random() - 0.5) * 0.04;
+        if (Math.abs(d.vy) < 0.12) d.vy += (Math.random() - 0.5) * 0.04;
+
+        if (d.x < -10) d.x = width + 10;
+        if (d.x > width + 10) d.x = -10;
+        if (d.y < -10) d.y = height + 10;
+        if (d.y > height + 10) d.y = -10;
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = d.crimson ? 'rgba(239, 68, 68, 0.55)' : 'rgba(255, 255, 255, 0.28)';
+        ctx.fill();
+      }
+
+      for (let i = 0; i < dots.length; i++) {
+        for (let j = i + 1; j < dots.length; j++) {
+          const a = dots[i];
+          const b = dots[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < linkDist) {
+            const alpha = (1 - dist / linkDist) * 0.13;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = (a.crimson || b.crimson)
+              ? `rgba(239, 68, 68, ${alpha})`
+              : `rgba(255, 255, 255, ${alpha * 0.85})`;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    resize();
+    seed();
+    rafId = requestAnimationFrame(tick);
+
+    window.addEventListener('resize', () => {
+      resize();
+    }, { passive: true });
+
+    if (FINE_POINTER) {
+      window.addEventListener('pointermove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+      }, { passive: true });
+      window.addEventListener('pointerleave', () => {
+        pointer.active = false;
+      }, { passive: true });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     CUSTOM MAGNETIC CURSOR & CRIMSON TRAIL (FINE POINTER ONLY)
+     ----------------------------------------------------------------------- */
+  function initCursor() {
+    if (!FINE_POINTER || REDUCED_MOTION) return;
+
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    if (!dot || !ring) return;
+
+    let mx = -100;
+    let my = -100;
+    let rx = -100;
+    let ry = -100;
+    let active = false;
+
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      mx = e.clientX;
+      my = e.clientY;
+      if (!active) {
+        active = true;
+        dot.classList.add('is-active');
+        ring.classList.add('is-active');
+      }
+      dot.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', () => {
+      active = false;
+      dot.classList.remove('is-active');
+      ring.classList.remove('is-active');
+    }, { passive: true });
+
+    document.addEventListener('mouseover', (e) => {
+      const hoverable = e.target.closest('a, button, input, textarea, .cert-preview-btn');
+      ring.classList.toggle('is-hover', Boolean(hoverable));
+    }, { passive: true });
+
+    function loop() {
+      if (!document.hidden) {
+        rx += (mx - rx) * 0.16;
+        ry += (my - ry) * 0.16;
+        ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // Subtle magnetic pull on CTAs
+    document.querySelectorAll('.magnetic').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const rect = el.getBoundingClientRect();
+        const x = (e.clientX - rect.left - rect.width / 2) * 0.18;
+        const y = (e.clientY - rect.top - rect.height / 2) * 0.22;
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       });
-      f?.addEventListener('input', () => {
-        if (f.getAttribute('aria-invalid') === 'true') checkField(f, errId, fn, msg);
+      el.addEventListener('pointerleave', () => {
+        el.style.transform = '';
       });
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     MOUSE-TRACKING SPOTLIGHT GLOW & SUBTLE CERT TILT
+     ----------------------------------------------------------------------- */
+  function initSpotlights() {
+    if (!FINE_POINTER) return;
+
+    document.addEventListener('pointermove', (e) => {
+      const card = e.target.closest('.spotlight-card');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+
+      if (!REDUCED_MOTION && card.classList.contains('cert-card')) {
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-py * 4.5).toFixed(2)}deg) rotateY(${(px * 4.5).toFixed(2)}deg)`;
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointerout', (e) => {
+      const card = e.target.closest('.cert-card');
+      if (card && !card.contains(e.relatedTarget)) {
+        card.style.transform = '';
+      }
+    }, { passive: true });
+  }
+
+  /* -----------------------------------------------------------------------
+     SCROLL-LINKED PROGRESS BAR & TIMELINE LINE FILL
+     ----------------------------------------------------------------------- */
+  function initScrollFX() {
+    const progressBar = document.getElementById('scrollProgress');
+    const timeline = document.getElementById('timeline');
+    const timelineProgress = document.getElementById('timelineProgress');
+    let ticking = false;
+
+    function update() {
+      ticking = false;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+      if (progressBar) {
+        progressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
+      }
+
+      if (timeline && timelineProgress) {
+        const rect = timeline.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const start = vh * 0.78;
+        const raw = (start - rect.top) / Math.max(rect.height, 1);
+        const clamped = Math.min(1, Math.max(0.12, raw));
+        timelineProgress.style.transform = `scaleY(${clamped.toFixed(4)})`;
+      }
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+  }
+
+  /* -----------------------------------------------------------------------
+     INTERSECTION OBSERVER: SCROLL REVEALS & NAV SCROLL-SPY
+     ----------------------------------------------------------------------- */
+  function initObservers() {
+    const reveals = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !REDUCED_MOTION) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-in');
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      );
+      reveals.forEach((el) => io.observe(el));
+    } else {
+      reveals.forEach((el) => el.classList.add('is-in'));
+    }
+
+    const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+    const sections = navLinks
+      .map((link) => document.getElementById(link.getAttribute('data-section')))
+      .filter(Boolean);
+
+    if ('IntersectionObserver' in window && sections.length) {
+      const spy = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const id = entry.target.id;
+            navLinks.forEach((link) => {
+              const active = link.getAttribute('data-section') === id;
+              link.classList.toggle('is-active', active);
+              if (active) link.setAttribute('aria-current', 'page');
+              else link.removeAttribute('aria-current');
+            });
+          });
+        },
+        { rootMargin: '-42% 0px -48% 0px' }
+      );
+      sections.forEach((sec) => spy.observe(sec));
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     MOBILE DRAWER NAVIGATION
+     ----------------------------------------------------------------------- */
+  function initDrawer() {
+    const toggle = document.getElementById('menuToggle');
+    const drawer = document.getElementById('mobileDrawer');
+    if (!toggle || !drawer) return;
+
+    function setOpen(open) {
+      drawer.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    toggle.addEventListener('click', () => {
+      setOpen(drawer.hidden);
+    });
+
+    drawer.addEventListener('click', (e) => {
+      if (e.target.closest('a')) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !drawer.hidden) setOpen(false);
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 880 && !drawer.hidden) setOpen(false);
+    }, { passive: true });
+  }
+
+  /* -----------------------------------------------------------------------
+     CONTACT FORM & COPY EMAIL
+     ----------------------------------------------------------------------- */
+  function initContact() {
+    const copyBtn = document.getElementById('copyEmailBtn');
+    const emailDisplay = document.getElementById('emailDisplay');
+    const email = getEmail();
+    if (emailDisplay) emailDisplay.textContent = email;
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const done = () => showToast('Email copied to clipboard');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(done).catch(() => fallbackCopy(email, done));
+        } else {
+          fallbackCopy(email, done);
+        }
+      });
+    }
+
+    const form = document.getElementById('contactForm');
+    if (!form) return;
+
+    const nameInput = document.getElementById('contactName');
+    const emailInput = document.getElementById('contactEmail');
+    const msgInput = document.getElementById('contactMessage');
+    const honeypot = document.getElementById('contactWebsite');
+    const submitBtn = document.getElementById('contactSubmitBtn');
+    const submitText = document.getElementById('submitBtnText');
+    const statusEl = document.getElementById('formStatus');
+
+    const errName = document.getElementById('errName');
+    const errEmail = document.getElementById('errEmail');
+    const errMsg = document.getElementById('errMessage');
+
+    function validateField(input) {
+      if (input === nameInput) {
+        const ok = nameInput.value.trim().length >= 2;
+        errName.textContent = ok ? '' : 'Please enter your name (at least 2 characters).';
+        nameInput.setAttribute('aria-invalid', ok ? 'false' : 'true');
+        return ok;
+      }
+      if (input === emailInput) {
+        const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
+        errEmail.textContent = ok ? '' : 'Please enter a valid email address.';
+        emailInput.setAttribute('aria-invalid', ok ? 'false' : 'true');
+        return ok;
+      }
+      if (input === msgInput) {
+        const ok = msgInput.value.trim().length >= 10;
+        errMsg.textContent = ok ? '' : 'Please write a short message (min 10 characters).';
+        msgInput.setAttribute('aria-invalid', ok ? 'false' : 'true');
+        return ok;
+      }
+      return true;
+    }
+
+    [nameInput, emailInput, msgInput].forEach((input) => {
+      if (!input) return;
+      input.addEventListener('blur', () => validateField(input));
     });
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (sending || $('#contactWebsite')?.value) return;
+      if (honeypot && honeypot.value.trim()) return;
 
-      let firstBad = null;
-      rules.forEach(([f, errId, fn, msg]) => {
-        if (!checkField(f, errId, fn, msg) && !firstBad) firstBad = f;
-      });
-      if (firstBad) {
-        if (statusEl) {
-          statusEl.className = 'form-status mono is-err';
-          statusEl.textContent = '400 Bad Request — fix highlighted fields above.';
-        }
-        firstBad.focus();
+      const vName = validateField(nameInput);
+      const vEmail = validateField(emailInput);
+      const vMsg = validateField(msgInput);
+
+      if (!vName || !vEmail || !vMsg) {
+        statusEl.textContent = 'Please fix the highlighted fields above.';
+        const firstInvalid = !vName ? nameInput : !vEmail ? emailInput : msgInput;
+        firstInvalid.focus();
         return;
       }
 
-      const n = nameEl.value.trim(), em = emailEl.value.trim(), msg = msgEl.value.trim();
-      sending = true;
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending...'; }
-      if (statusEl) {
-        statusEl.className = 'form-status mono';
-        statusEl.textContent = 'Dispatching payload to your mail client...';
-      }
-      window.dispatchEvent(new CustomEvent('yk:packet-launch'));
+      submitBtn.disabled = true;
+      submitText.textContent = 'Opening Mail Client...';
+      statusEl.textContent = 'Preparing your message...';
+
+      const subject = encodeURIComponent(`Portfolio Inquiry from ${nameInput.value.trim()}`);
+      const body = encodeURIComponent(
+        `Name: ${nameInput.value.trim()}\nEmail: ${emailInput.value.trim()}\n\n${msgInput.value.trim()}`
+      );
 
       setTimeout(() => {
-        sending = false;
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send Another Message'; }
-        if (statusEl) {
-          statusEl.className = 'form-status mono is-ok';
-          statusEl.textContent = `200 OK — Opening your mail app (or copy ${getEmail()}).`;
-        }
-        const mailto = `mailto:${getEmail()}?subject=${encodeURIComponent(`Portfolio Inquiry from ${n}`)}&body=${encodeURIComponent(`${msg}\n\nReply: ${em}`)}`;
+        window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+        submitText.textContent = 'Message Ready ✓';
+        statusEl.textContent = `Draft opened for ${email}. You can also copy my email directly.`;
+        showToast('Message draft ready!');
         form.reset();
-        rules.forEach(([f]) => f.setAttribute('aria-invalid', 'false'));
-        window.location.href = mailto;
+        [nameInput, emailInput, msgInput].forEach((i) => i.removeAttribute('aria-invalid'));
+
+        setTimeout(() => {
+          submitBtn.disabled = false;
+          submitText.textContent = 'Send Message';
+        }, 3200);
       }, 450);
     });
-  };
-
-  /* =====================================================================
-     LAZY LOADER FOR SHARED 3D SCENE (STATIC UNDER REDUCED MOTION / NO WEBGL)
-  ===================================================================== */
-  const init3DEngine = () => {
-    const params = new URLSearchParams(window.location.search);
-    const forceStatic = prefersReducedMotion || params.get('rm') === '1';
-    const hasWebGL = (() => {
-      try {
-        const c = document.createElement('canvas');
-        return Boolean(c.getContext('webgl2') || c.getContext('webgl'));
-      } catch (_) { return false; }
-    })();
-
-    if (forceStatic || !hasWebGL || navigator.connection?.saveData) {
-      document.documentElement.classList.add('is-static');
-      return;
-    }
-
-    const load3D = () => {
-      import('./follow-request-3d.js?v=72').catch(() => {
-        document.documentElement.classList.add('is-static');
-      });
-    };
-
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(load3D, { timeout: 250 });
-    } else {
-      setTimeout(load3D, 80);
-    }
-  };
-
-  renderProjects();
-  renderCareer();
-  renderCertificates();
-  initContact();
-  initScrollSpy();
-  init3DEngine();
-
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
+
+  function fallbackCopy(text, onDone) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      onDone();
+    } catch (_) {
+      showToast(text);
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     SERVICE WORKER REGISTRATION (HTTPS ONLY)
+     ----------------------------------------------------------------------- */
+  function registerSW() {
+    if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js?v=73').catch(() => {});
+      });
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     INIT
+     ----------------------------------------------------------------------- */
+  renderProjects();
+  renderCertificates();
+  initDrawer();
+  initObservers();
+  initScrollFX();
+  initSpotlights();
+  initContact();
+  registerSW();
+
+  // Start visual loops after first paint
+  requestAnimationFrame(() => {
+    initJsonTyping();
+    initParticles();
+    initCursor();
+  });
 })();
