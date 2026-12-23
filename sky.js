@@ -34,6 +34,10 @@
 
     html {
       background: #02040b !important;
+      transition: background-color 300ms ease;
+    }
+    html.theme-day {
+      background: #eff5fc !important;
     }
     body {
       background: transparent !important;
@@ -215,7 +219,7 @@
 
   function drawStillSky() {
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#dce7ff';
+    ctx.fillStyle = document.documentElement.classList.contains('theme-day') ? '#2563eb' : '#dce7ff';
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       ctx.globalAlpha = s.baseAlpha;
@@ -244,6 +248,30 @@
       maxLife: lifeMax
     });
   }
+
+  const FUN_FACTS = [
+    'Built 50+ FastAPI REST endpoints for AI Smart Agriculture Assistant.',
+    'Completed Deloitte Australia Data Analytics Job Simulation (Dec 2026).',
+    'Chegg Certified Expert in Computer Science (Serial: CheggIndia18367).',
+    'B.Tech CSE 2027 student at Gateway Institute of Engineering, Sonipat.',
+    'Smart Agriculture supports 38 crops & a 9-language responsive UI.'
+  ];
+  let factIndex = 0;
+
+  window.addEventListener('pointerdown', (e) => {
+    if (e.target?.closest?.('a, button, input, textarea, select, [role="button"]')) return;
+    if (!shootingStars.length) return;
+    const cx = e.clientX;
+    const cy = e.clientY;
+    const hit = shootingStars.some((s) => Math.hypot(s.x - cx, s.y - cy) < 95);
+    if (!hit) return;
+    const toast = document.getElementById('toast');
+    if (toast) {
+      toast.textContent = '★ ' + FUN_FACTS[factIndex++ % FUN_FACTS.length];
+      toast.classList.add('is-on');
+      setTimeout(() => toast.classList.remove('is-on'), 2800);
+    }
+  }, { passive: true });
 
   resize();
   window.addEventListener('resize', resize, { passive: true });

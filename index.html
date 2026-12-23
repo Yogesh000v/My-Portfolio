@@ -55,8 +55,8 @@
   }
   </script>
   <link rel="preload" href="./assets/model.glb?v=132" as="fetch" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=138">
-  <link rel="stylesheet" href="apple.css?v=138">
+  <link rel="stylesheet" href="styles.css?v=139">
+  <link rel="stylesheet" href="apple.css?v=139">
 </head>
 <body>
   <!-- Shared SVG filters & gradients for carved 3D rock hero heading (evaluated once per static glyph layer) -->
@@ -154,6 +154,11 @@
       </ul>
 
       <div class="nav-actions">
+        <button type="button" class="btn btn--secondary btn--sm" id="recruiterViewBtn">Recruiter View</button>
+        <button type="button" class="btn btn--secondary btn--sm sky-theme-btn" id="skyThemeBtn" aria-pressed="false" aria-label="Switch to Day Sky" title="Switch to Day Sky">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
         <button type="button" class="btn btn--primary btn--sm" data-open-pdf>Resume</button>
         <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -548,6 +553,7 @@
             </div>
           </article>
         </div>
+        <div class="skill-match-bar" id="skillMatchBar" hidden role="status" aria-live="polite"></div>
       </div>
     </section>
 
@@ -563,6 +569,15 @@
         </div>
 
         <div class="timeline">
+          <div class="timeline-rocket-track" aria-hidden="true">
+            <div class="timeline-rocket-fill" id="timelineRocketFill"></div>
+            <span class="timeline-rocket" id="timelineRocket">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 22c2.5-3 4-6.5 4-11 0-3.5-1.5-6.5-4-9-2.5 2.5-4 5.5-4 9 0 4.5 1.5 8 4 11z" fill="#2997ff" stroke="#dce7ff" stroke-width="1.5"/>
+                <circle cx="12" cy="11" r="2" fill="#ffffff"/>
+              </svg>
+            </span>
+          </div>
           <article class="card timeline-item">
             <p class="meta-label mono">Dec 2026 · Job Simulation</p>
             <h3 class="card-title">Data Analytics Job Simulation</h3>
@@ -803,10 +818,60 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="recruiterModal" role="dialog" aria-modal="true" aria-labelledby="recruiterModalTitle" hidden>
+    <div class="modal-sheet modal-sheet--wide recruiter-sheet">
+      <div class="modal-head">
+        <div>
+          <p class="meta-label mono">1-Minute Snapshot</p>
+          <h3 class="card-title" id="recruiterModalTitle">Yogesh Kumar — Recruiter View</h3>
+        </div>
+        <button type="button" class="btn btn--secondary btn--sm" id="recruiterModalClose" aria-label="Close recruiter view">Close</button>
+      </div>
+      <div class="modal-body recruiter-body">
+        <div class="recruiter-grid">
+          <div class="recruiter-block">
+            <p class="meta-label mono">Profile &amp; Education</p>
+            <p class="card-text"><strong>B.Tech CSE (2023–2027)</strong> · Gateway Institute of Engineering and Technology, Sonipat · CGPA: 6.74/10 · Charkhi Dadri, Haryana, India.</p>
+            <p class="card-text"><strong>Deloitte Australia Data Analytics Job Simulation</strong> (Forage, Dec 2026) + 4 verified certificates.</p>
+          </div>
+          <div class="recruiter-block">
+            <p class="meta-label mono">Core Technical Stack</p>
+            <div class="pill-group">
+              <span>Python</span><span>FastAPI (50+ APIs)</span><span>JavaScript</span><span>Node.js</span><span>PostgreSQL</span><span>SQLite</span><span>Power BI</span><span>Tableau</span><span>Java</span><span>Git</span>
+            </div>
+          </div>
+          <div class="recruiter-block">
+            <p class="meta-label mono">Top Project 01</p>
+            <h4 class="card-title">AI Smart Agriculture Assistant</h4>
+            <p class="card-text">38-crop disease diagnosis, Open-Meteo weather, 3-zone irrigation, TOTP 2FA, 9-language UI on a 50+ endpoint FastAPI backend.</p>
+            <div class="project-actions">
+              <a class="btn btn--primary btn--sm" href="https://ai-smart-agriculture-assistant.onrender.com/" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>
+              <a class="btn btn--secondary btn--sm" href="https://github.com/Yogesh000v/Ai-smart-Agriculture-Assistant" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+          <div class="recruiter-block">
+            <p class="meta-label mono">Top Project 02</p>
+            <h4 class="card-title">Staff Room — EMS</h4>
+            <p class="card-text">4-module HR portal with CRUD, EmailJS OTP verification, 3-role RBAC (Admin, HR, Employee), search/filtering &amp; CSV export.</p>
+            <div class="project-actions">
+              <a class="btn btn--primary btn--sm" href="https://yogesh000v.github.io/staffroom000v/" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>
+              <a class="btn btn--secondary btn--sm" href="https://github.com/Yogesh000v/staffroom000v" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="recruiter-footer">
+          <a href="Yogesh_Kumar_Resume.pdf?v=113" download="Yogesh_Kumar_Resume.pdf" class="btn btn--primary btn--sm">Download Resume PDF</a>
+          <button type="button" class="btn btn--secondary btn--sm" id="recruiterCopyEmail">Copy Email</button>
+          <a href="#contact" class="btn btn--secondary btn--sm" id="recruiterJumpContact">Go to Contact</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <button type="button" class="robot-toggle-btn mono" id="toggleRobotBtn" aria-pressed="false">Hide robot</button>
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=138" defer></script>
+  <script src="script.js?v=139" defer></script>
   <script src="portfolio-plus.js?v=133" defer></script>
   <script src="motion-engine.js?v=137" defer></script>
   <script src="stone-intro.js?v=133" defer></script>
@@ -814,6 +879,7 @@
   <script type="module" src="avatar-scene.js?v=134"></script>
   <script type="module" src="astronaut-scene.js?v=138"></script>
   <script type="module" src="resume-presenter.js?v=134"></script>
-  <script src="sky.js?v=138" defer></script>
+  <script src="sky.js?v=139" defer></script>
+  <script src="enhancements.js?v=139" defer></script>
 </body>
 </html>
