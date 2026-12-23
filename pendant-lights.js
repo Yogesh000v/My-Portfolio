@@ -25,6 +25,7 @@
   const TAP_IMPULSE = 3.6;       // Recoil impulse on shatter / tap
   const HOVER_GLOW_BOOST = 0.38; // Extra opacity while hovered
   const GLOW_LERP = 0.14;        // Smoothness of glow fade
+  const RESPAWN_MS = 2400;       // Automatically restore bulb after shattering (ms)
 
   const SHARD_COLORS = {
     incandescent: ['#fff8ea', '#ffe2b0', '#ffb347', '#f59e0b'],
@@ -69,6 +70,7 @@
       type,
       glowEl,
       broken: false,
+      respawnTimer: 0,
       angle: 0,
       vel: 0,
       hovered: false,
@@ -274,6 +276,27 @@
     ensureRunning();
   }
 
+  function restoreBulb(b, clientX = null) {
+    if (b.respawnTimer) {
+      clearTimeout(b.respawnTimer);
+      b.respawnTimer = 0;
+    }
+    if (!b.broken) return;
+    b.broken = false;
+    b.el.classList.remove('is-shattered');
+    b.el.removeAttribute('title');
+    if (clientX !== null) {
+      const rect = b.el.getBoundingClientRect();
+      const dir = clientX < rect.left + rect.width * 0.5 ? 1 : -1;
+      pushBulb(b, dir * TAP_IMPULSE * 18);
+    } else {
+      // Gentle tiny settle sway when bulb automatically fades back in
+      pushBulb(b, (Math.random() < 0.5 ? -1 : 1) * TAP_IMPULSE * 10);
+    }
+    applyGlow(b);
+    ensureRunning();
+  }
+
   function toggleShatter(b, clientX) {
     const rect = b.el.getBoundingClientRect();
     const centerX = rect.left + rect.width * 0.5;
@@ -283,18 +306,16 @@
       // SHATTER!
       b.broken = true;
       b.el.classList.add('is-shattered');
-      b.el.setAttribute('title', 'Click socket to replace bulb');
+      b.el.setAttribute('title', 'Click socket to replace early');
       spawnShatter(b);
       pushBulb(b, dir * TAP_IMPULSE * 48);
+      if (b.respawnTimer) clearTimeout(b.respawnTimer);
+      b.respawnTimer = setTimeout(() => restoreBulb(b, null), RESPAWN_MS);
+      applyGlow(b);
+      ensureRunning();
     } else {
-      // Replace fresh bulb on next click so user can break it again!
-      b.broken = false;
-      b.el.classList.remove('is-shattered');
-      b.el.removeAttribute('title');
-      pushBulb(b, dir * TAP_IMPULSE * 18);
+      restoreBulb(b, clientX);
     }
-    applyGlow(b);
-    ensureRunning();
   }
 
   bulbs.forEach((b) => {

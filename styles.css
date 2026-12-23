@@ -806,7 +806,11 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   will-change: opacity;
   pointer-events: none;
 }
-/* Shattered bulb state: hide glass/LED/CFL body, keep dangling cord + black socket */
+/* Shattered bulb state: instant hide on break, smooth warm fade-in on auto respawn */
+.pendant-breakable {
+  opacity: 1;
+  transition: opacity 420ms ease-out;
+}
 .pendant-item.is-shattered .pendant-glow-layer,
 .pendant-item.is-shattered .pendant-breakable {
   opacity: 0;
