@@ -974,8 +974,6 @@ body {
 
 /* Glassmorphism cards & gradient primary buttons */
 .card {
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   transition: transform 220ms ease, border-color 220ms ease, background 220ms ease;
 }
 .card:hover {

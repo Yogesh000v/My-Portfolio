@@ -193,8 +193,6 @@ header, main, footer {
   background: rgba(255, 255, 255, 0.08);
   color: var(--text);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 .btn--secondary:hover {
   background: rgba(255, 255, 255, 0.14);
@@ -284,9 +282,7 @@ header, main, footer {
   gap: 12px;
 }
 .fact-item {
-  background: rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(12, 16, 30, 0.78);
   border: var(--border);
   border-radius: 18px;
   padding: 14px 16px;
@@ -331,8 +327,6 @@ header, main, footer {
   border: var(--border);
   border-radius: var(--radius);
   padding: 28px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   transition: transform 280ms var(--apple-ease), border-color 280ms var(--apple-ease), background 280ms var(--apple-ease);
 }
 .card:hover {
@@ -397,9 +391,7 @@ header, main, footer {
   grid-template-columns: 1fr;
   gap: 28px;
   padding: 28px;
-  background: rgba(255, 255, 255, 0.018);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(12, 16, 30, 0.78);
   border: var(--border);
   border-radius: var(--radius);
   align-items: center;
@@ -448,9 +440,7 @@ header, main, footer {
 .ai-shell {
   padding: 0;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(12, 16, 30, 0.78);
   border: var(--border);
   border-radius: var(--radius);
 }
@@ -543,9 +533,7 @@ header, main, footer {
   .gh-stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .stat-tile {
-  background: rgba(255, 255, 255, 0.018);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(12, 16, 30, 0.78);
   border: var(--border);
   border-radius: var(--radius);
   padding: 24px;
@@ -659,9 +647,7 @@ header, main, footer {
   background: transparent;
 }
 .ppt-screen {
-  background: rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(12, 16, 30, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 22px;
 }
@@ -1013,10 +999,9 @@ header, main, footer {
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid rgba(220, 231, 255, 0.16);
-  background: rgba(11, 15, 28, 0.78);
+  background: rgba(11, 15, 28, 0.9);
   color: #dce7ff;
   font-size: max(0.75rem, 12px);
-  backdrop-filter: blur(10px);
   cursor: pointer;
   transition: border-color 180ms ease, background 180ms ease;
 }

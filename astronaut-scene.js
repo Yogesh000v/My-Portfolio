@@ -61,6 +61,7 @@ function initRobot() {
   // Lightweight 2D overlay canvas for jetpack star trail, hearts, catchable star, and Zzz/!
   let fxCanvas = null;
   let fxCtx = null;
+  let fxDirty = false;
   const particles = [];
 
   function ensureFxCanvas() {
@@ -326,7 +327,9 @@ function initRobot() {
 
   function updateFxCanvas(dt) {
     if (!fxCtx || !fxCanvas) return;
+    if (particles.length === 0 && !fxDirty) return;
     fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    fxDirty = particles.length > 0;
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.life += dt;

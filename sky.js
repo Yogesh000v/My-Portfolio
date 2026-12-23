@@ -105,8 +105,13 @@
         mask-composite: exclude;
         animation: skyBeamSpin 7s linear infinite;
         animation-delay: var(--sky-delay, 0s);
+        animation-play-state: paused;
         opacity: 0.78;
         transition: opacity 260ms ease;
+      }
+
+      .sky-in-view > .sky-card-border::before {
+        animation-play-state: running;
       }
 
       .card:hover > .sky-card-border::before,
@@ -133,6 +138,14 @@
      2. ATTACH SEPARATE .sky-card-border OVERLAY TO .card & .fact-item
      ----------------------------------------------------------------------- */
   let cardCounter = 0;
+  const skyBorderIO = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries) => {
+        for (let i = 0; i < entries.length; i++) {
+          entries[i].target.classList.toggle('sky-in-view', entries[i].isIntersecting);
+        }
+      }, { rootMargin: '80px 0px' })
+    : null;
+
   function attachBorders(root = document) {
     const targets = root.querySelectorAll('.card, .fact-item');
     for (let i = 0; i < targets.length; i++) {
@@ -145,6 +158,8 @@
       const delay = -((cardCounter++ * 1.37) % 7).toFixed(2);
       overlay.style.setProperty('--sky-delay', `${delay}s`);
       el.prepend(overlay);
+      if (skyBorderIO) skyBorderIO.observe(el);
+      else el.classList.add('sky-in-view');
     }
   }
 

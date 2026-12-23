@@ -424,7 +424,7 @@
   /* Service Worker */
   if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=137').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=138').catch(() => {});
     });
   }
 
