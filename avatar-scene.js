@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    • Zero gaming lobby gear — 100% Full-Stack & Data Analytics resume focus
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=112';
+const MODEL_URL = './assets/model.glb?v=113';
 const BASE_CAM_ANGLE = 2.38;
 const MIN_CAM_ANGLE = 1.72;
 const MAX_CAM_ANGLE = 2.74;
@@ -862,19 +862,19 @@ function initResumeWorkstation() {
       const driftR = Math.cos(elapsed * 2.7) * 0.030 * (1 - reachW * 0.4);
 
       // Compute exact mouth target from the actual Head bone world position
-      let mouthX = 0.02, mouthY = 1.155, mouthZ = 0.165;
+      let mouthX = 0.015, mouthY = 1.18, mouthZ = 0.115;
       if (bones.Head) {
         bones.Head.getWorldPosition(headW);
-        mouthX = headW.x + 0.015;
-        mouthY = headW.y - 0.065;
-        mouthZ = headW.z + 0.155;
+        mouthX = headW.x + 0.012;
+        mouthY = headW.y - 0.040;
+        mouthZ = headW.z + 0.105;
       }
 
-      // Keyboard Typing -> Wireless Mouse -> Reach Mug Handle -> Lift to Mouth!
+      // Keyboard Typing -> Wireless Mouse -> Reach Mug Handle -> Lift right to Lips!
       const lKeyX = 0.095 + driftL, lKeyY = 0.788 + tapL, lKeyZ = 0.33;
       const lMouseX = 0.30 + mMoveX, lMouseY = 0.774 - (Math.sin(elapsed * 7.5) > 0.85 ? 0.006 : 0), lMouseZ = 0.39 + mMoveZ;
       const lGrabX = mugRestX + 0.062, lGrabY = mugRestY - 0.004, lGrabZ = mugRestZ - 0.004;
-      const lSipX = mouthX + 0.068, lSipY = mouthY - 0.018, lSipZ = mouthZ + 0.005;
+      const lSipX = mouthX + 0.056, lSipY = mouthY - 0.002, lSipZ = mouthZ - 0.010;
 
       let lTX = lKeyX + (lMouseX - lKeyX) * mouseW;
       let lTY = lKeyY + (lMouseY - lKeyY) * mouseW;
@@ -888,10 +888,10 @@ function initResumeWorkstation() {
       lTY = lReachY + (lSipY - lReachY) * sipW;
       lTZ = lReachZ + (lSipZ - lReachZ) * sipW;
 
-      // Keep elbow naturally tucked so forearm reaches both handle and mouth cleanly
-      const elX = 0.22 + mouseW * 0.05 + reachW * (1 - sipW) * 0.08 - sipW * 0.03;
-      const elY = 0.83 + sipW * 0.11;
-      const elZ = 0.14 + mouseW * 0.02 + sipW * 0.04;
+      // Keep elbow naturally tucked so forearm brings the rim right onto the lips
+      const elX = 0.22 + mouseW * 0.05 + reachW * (1 - sipW) * 0.08 - sipW * 0.04;
+      const elY = 0.83 + sipW * 0.15;
+      const elZ = 0.14 + mouseW * 0.02 + sipW * 0.01;
       elbowL.set(elX, elY, elZ);
       wristL.set(lTX, lTY, lTZ);
 
@@ -935,11 +935,11 @@ function initResumeWorkstation() {
       const lookScale = 1 - sipW * 0.65;
       if (bones.Neck) {
         bones.Neck.rotation.y = (curLook.x * 0.16 * lookScale) - 0.05 + mouseW * 0.12 + reachGlance * 0.12;
-        bones.Neck.rotation.x = 0.06 + (curLook.y * 0.04 * lookScale) - sipW * 0.08;
+        bones.Neck.rotation.x = 0.06 + (curLook.y * 0.04 * lookScale) - sipW * 0.03;
       }
       if (bones.Head) {
         bones.Head.rotation.y = (curLook.x * 0.32 * lookScale) - 0.08 + Math.sin(elapsed * 0.7) * 0.03 + mouseW * 0.16 + reachGlance * 0.16;
-        bones.Head.rotation.x = 0.02 + (curLook.y * 0.08 * lookScale) - sipW * 0.12;
+        bones.Head.rotation.x = 0.02 + (curLook.y * 0.08 * lookScale) - sipW * 0.05;
       }
       if (blinkRig) blinkRig.updateBlink(elapsed, dt);
 
