@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    • Zero gaming lobby gear — 100% Full-Stack & Data Analytics resume focus
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=111';
+const MODEL_URL = './assets/model.glb?v=112';
 const BASE_CAM_ANGLE = 2.38;
 const MIN_CAM_ANGLE = 1.72;
 const MAX_CAM_ANGLE = 2.74;
@@ -773,6 +773,8 @@ function initResumeWorkstation() {
   const worldRight = new THREE.Vector3(1, 0, 0);
   const elbowL = new THREE.Vector3(), wristL = new THREE.Vector3(), palmL = new THREE.Vector3();
   const elbowR = new THREE.Vector3(), wristR = new THREE.Vector3(), palmR = new THREE.Vector3();
+  const handGripW = new THREE.Vector3();
+  const headW = new THREE.Vector3();
   const clock = new THREE.Clock();
   let frameCounter = 0;
 
@@ -847,51 +849,54 @@ function initResumeWorkstation() {
     }
     stAttr.needsUpdate = true;
 
-    // Lift coffee mug smoothly from front-left desk (0.46) directly to the mouth & tilt toward lips
+    // Coffee mug rest spot on camera-facing (+X) desk corner
     const mugRestX = 0.46, mugRestY = 0.788, mugRestZ = 0.32;
-    const mugSipX = 0.02, mugSipY = 1.235, mugSipZ = 0.155;
-    const curMugX = mugRestX + (mugSipX - mugRestX) * sipW;
-    const curMugY = mugRestY + (mugSipY - mugRestY) * sipW;
-    const curMugZ = mugRestZ + (mugSipZ - mugRestZ) * sipW;
-    ws.mugGroup.position.set(curMugX, curMugY, curMugZ);
-    ws.mugGroup.rotation.x = -0.68 * sipW;
-    ws.mugGroup.rotation.z = 0.06 * sipW;
+    const mugCarryW = smoothstep(8.5, 8.85, cycle) * (1 - smoothstep(11.65, 12.0, cycle));
 
     if (root) {
       // Gentle relaxed torso lean back only slightly during sip
-      if (bones.Spine2) bones.Spine2.rotation.x = 0.04 + Math.sin(elapsed * 2.1) * 0.014 - sipW * 0.045;
+      if (bones.Spine2) bones.Spine2.rotation.x = 0.04 + Math.sin(elapsed * 2.1) * 0.014 - sipW * 0.04;
       const tapL = Math.max(0, Math.sin(elapsed * 13.5)) * 0.020 * typingActive;
       const tapR = Math.max(0, Math.sin(elapsed * 13.5 + Math.PI)) * 0.020 * (1 - reachW * 0.4);
       const driftL = Math.sin(elapsed * 3.0) * 0.030 * typingActive;
       const driftR = Math.cos(elapsed * 2.7) * 0.030 * (1 - reachW * 0.4);
 
-      // Camera-facing LEFT hand performs all 3 visible activities:
-      // Keyboard Typing -> Wireless Mouse -> Gripping Mug HANDLE (+X side) & Lifting to Mouth!
+      // Compute exact mouth target from the actual Head bone world position
+      let mouthX = 0.02, mouthY = 1.155, mouthZ = 0.165;
+      if (bones.Head) {
+        bones.Head.getWorldPosition(headW);
+        mouthX = headW.x + 0.015;
+        mouthY = headW.y - 0.065;
+        mouthZ = headW.z + 0.155;
+      }
+
+      // Keyboard Typing -> Wireless Mouse -> Reach Mug Handle -> Lift to Mouth!
       const lKeyX = 0.095 + driftL, lKeyY = 0.788 + tapL, lKeyZ = 0.33;
       const lMouseX = 0.30 + mMoveX, lMouseY = 0.774 - (Math.sin(elapsed * 7.5) > 0.85 ? 0.006 : 0), lMouseZ = 0.39 + mMoveZ;
-      // Lock wrist cleanly onto the mug's +X handle so hand never clips through the mug body
-      const lHandleX = curMugX + 0.068;
-      const lHandleY = curMugY - 0.006 - sipW * 0.012;
-      const lHandleZ = curMugZ - 0.006 - sipW * 0.014;
+      const lGrabX = mugRestX + 0.062, lGrabY = mugRestY - 0.004, lGrabZ = mugRestZ - 0.004;
+      const lSipX = mouthX + 0.068, lSipY = mouthY - 0.018, lSipZ = mouthZ + 0.005;
 
       let lTX = lKeyX + (lMouseX - lKeyX) * mouseW;
       let lTY = lKeyY + (lMouseY - lKeyY) * mouseW;
       let lTZ = lKeyZ + (lMouseZ - lKeyZ) * mouseW;
 
-      lTX = lTX + (lHandleX - lTX) * reachW;
-      lTY = lTY + (lHandleY - lTY) * reachW;
-      lTZ = lTZ + (lHandleZ - lTZ) * reachW;
+      const lReachX = lTX + (lGrabX - lTX) * reachW;
+      const lReachY = lTY + (lGrabY - lTY) * reachW;
+      const lReachZ = lTZ + (lGrabZ - lTZ) * reachW;
 
-      // Natural tucked elbow angle while lifting coffee mug
-      const elX = 0.24 + mouseW * 0.06 + reachW * (1 - sipW) * 0.09 + sipW * 0.02;
-      const elY = 0.83 + sipW * 0.14;
-      const elZ = 0.14 + mouseW * 0.02 - sipW * 0.04;
+      lTX = lReachX + (lSipX - lReachX) * sipW;
+      lTY = lReachY + (lSipY - lReachY) * sipW;
+      lTZ = lReachZ + (lSipZ - lReachZ) * sipW;
+
+      // Keep elbow naturally tucked so forearm reaches both handle and mouth cleanly
+      const elX = 0.22 + mouseW * 0.05 + reachW * (1 - sipW) * 0.08 - sipW * 0.03;
+      const elY = 0.83 + sipW * 0.11;
+      const elZ = 0.14 + mouseW * 0.02 + sipW * 0.04;
       elbowL.set(elX, elY, elZ);
       wristL.set(lTX, lTY, lTZ);
 
-      // Palm wraps inward around the mug handle (instead of pushing straight forward)
       const pKeyX = lTX, pKeyY = lTY - 0.010, pKeyZ = lTZ + 0.080;
-      const pMugX = curMugX + 0.028, pMugY = curMugY - 0.004, pMugZ = curMugZ + 0.028;
+      const pMugX = lTX - 0.040, pMugY = lTY - 0.002, pMugZ = lTZ + 0.032;
       palmL.set(
         pKeyX + (pMugX - pKeyX) * reachW,
         pKeyY + (pMugY - pKeyY) * reachW,
@@ -925,19 +930,42 @@ function initResumeWorkstation() {
       if (bones.LeftHandThumb1) bones.LeftHandThumb1.rotation.x = gripW > 0.2 ? 0.48 * gripW : 0.12;
       if (bones.LeftHandThumb2) bones.LeftHandThumb2.rotation.x = gripW > 0.2 ? 0.36 * gripW : 0.08;
 
-      // Natural head & neck movement: glance at mug ONLY while reaching, then relax straight ahead & tilt gently (~13°) to sip
+      // Natural head & neck movement: glance at mug ONLY while reaching, relaxed straight ahead during sip
       const reachGlance = reachW * (1 - sipW);
       const lookScale = 1 - sipW * 0.65;
       if (bones.Neck) {
         bones.Neck.rotation.y = (curLook.x * 0.16 * lookScale) - 0.05 + mouseW * 0.12 + reachGlance * 0.12;
-        bones.Neck.rotation.x = 0.06 + (curLook.y * 0.04 * lookScale) - sipW * 0.09;
+        bones.Neck.rotation.x = 0.06 + (curLook.y * 0.04 * lookScale) - sipW * 0.08;
       }
       if (bones.Head) {
         bones.Head.rotation.y = (curLook.x * 0.32 * lookScale) - 0.08 + Math.sin(elapsed * 0.7) * 0.03 + mouseW * 0.16 + reachGlance * 0.16;
-        bones.Head.rotation.x = 0.02 + (curLook.y * 0.08 * lookScale) - sipW * 0.14;
+        bones.Head.rotation.x = 0.02 + (curLook.y * 0.08 * lookScale) - sipW * 0.12;
       }
       if (blinkRig) blinkRig.updateBlink(elapsed, dt);
+
+      // LOCK the mug directly to the ACTUAL LeftHand world position when carrying/sipping!
+      // Zero gap mathematically possible between the fingers and the mug handle!
+      root.updateMatrixWorld(true);
+      const gripBone = bones.LeftHandMiddle1 || bones.LeftHand;
+      if (gripBone && mugCarryW > 0.001) {
+        gripBone.getWorldPosition(handGripW);
+        // Offset from handle (+X side of mug) into center of mug body
+        const heldX = handGripW.x - 0.048;
+        const heldY = handGripW.y + 0.004;
+        const heldZ = handGripW.z + 0.008;
+        ws.mugGroup.position.set(
+          mugRestX + (heldX - mugRestX) * mugCarryW,
+          mugRestY + (heldY - mugRestY) * mugCarryW,
+          mugRestZ + (heldZ - mugRestZ) * mugCarryW
+        );
+      } else {
+        ws.mugGroup.position.set(mugRestX, mugRestY, mugRestZ);
+      }
+    } else {
+      ws.mugGroup.position.set(mugRestX, mugRestY, mugRestZ);
     }
+    ws.mugGroup.rotation.x = -0.62 * sipW;
+    ws.mugGroup.rotation.z = 0.04 * sipW;
 
     renderer.render(scene, camera);
   };
