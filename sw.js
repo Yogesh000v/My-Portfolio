@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yogesh-clean-ui-v129';
+const CACHE_NAME = 'yogesh-clean-ui-v130';
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const APP_SHELL = [
   './pendant-lights.js?v=113',
   './avatar-scene.js?v=113',
   './resume-presenter.js?v=125',
+  './sky.js?v=130',
   './assets/model.glb?v=113',
   './manifest.webmanifest',
   './Yogesh_Kumar_Resume.pdf?v=113',
