@@ -57,6 +57,7 @@
   <link rel="preload" href="./assets/model.glb?v=113" as="fetch" crossorigin>
   <link rel="stylesheet" href="styles.css?v=114">
   <link rel="stylesheet" href="editorial.css?v=115">
+  <link rel="stylesheet" href="motion.css?v=116">
 </head>
 <body>
   <!-- Shared SVG filters & gradients for carved 3D rock hero heading (evaluated once per static glyph layer) -->
@@ -369,6 +370,11 @@
               <dd>Charkhi Dadri, Haryana</dd>
             </div>
           </dl>
+
+          <a href="#about-me" class="hero-scroll-cue">
+            <span class="hero-scroll-line" aria-hidden="true"></span>
+            <span>Scroll to explore</span>
+          </a>
         </div>
 
         <div class="hero-stage-wrap">
@@ -796,8 +802,12 @@
 
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=114" defer></script>
+  <script src="script.js?v=116" defer></script>
   <script src="portfolio-plus.js?v=114" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
+  <script src="motion-engine.js?v=116" defer></script>
   <script src="stone-intro.js?v=113" defer></script>
   <script src="pendant-lights.js?v=113" defer></script>
   <script type="module" src="avatar-scene.js?v=113"></script>
