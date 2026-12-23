@@ -239,8 +239,11 @@
           const y = -8 * Math.sin(t * Math.PI);
           it.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(0deg) scale(1, 1)`;
         } else {
-          // Settled cleanly at 0°
-          it.el.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1, 1)';
+          // Zero delay: start gently floating in stone form immediately after landing!
+          const floatT = (post - 470) / 1000;
+          const fy = Math.sin(floatT * 2.1 + i * 0.55) * 4.5;
+          const fr = Math.cos(floatT * 1.45 + i * 0.45) * 1.6;
+          it.el.style.transform = `translate3d(0, ${fy.toFixed(2)}px, 0) rotate(${fr.toFixed(2)}deg) scale(1, 1)`;
         }
       }
     }
@@ -317,48 +320,31 @@
       }
     }
 
-    // 4. Glint sweep once all letters have landed, then restore original heading style
+    // 4. Glint sweep once all letters have landed — KEEP stone texture permanently!
     if (allSettled && !glintFired) {
       glintFired = true;
       h1.classList.add('is-glint');
       setTimeout(() => {
-        h1.classList.remove('is-stone-falling');
         h1.classList.remove('is-glint');
       }, 520);
     }
 
-    if (elapsed > maxEndMs + 700 && particles.length === 0 && shockwaves.length === 0) {
+    if (elapsed > maxEndMs + 40 && particles.length === 0 && shockwaves.length === 0) {
       finished = true;
       hero.style.transform = '';
       if (ctx) ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-      startFloatLoop();
+      if (!document.hidden) {
+        rafId = requestAnimationFrame(frame);
+      } else {
+        running = false;
+      }
       return;
     }
 
     rafId = requestAnimationFrame(frame);
   }
 
-  let floatActive = false;
-  function startFloatLoop() {
-    floatActive = true;
-    const t0 = performance.now();
-    function floatTick(now) {
-      if (!floatActive) return;
-      if (!document.hidden) {
-        const s = (now - t0) / 1000;
-        for (let i = 0; i < letters.length; i++) {
-          const y = Math.sin(s * 2.0 + i * 0.55) * 4.5;
-          const r = Math.cos(s * 1.4 + i * 0.45) * 1.6;
-          letters[i].style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) rotate(${r.toFixed(2)}deg)`;
-        }
-      }
-      rafId = requestAnimationFrame(floatTick);
-    }
-    rafId = requestAnimationFrame(floatTick);
-  }
-
   function play() {
-    floatActive = false;
     if (rafId) cancelAnimationFrame(rafId);
     running = true;
     setupRun();
