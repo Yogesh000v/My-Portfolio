@@ -433,7 +433,9 @@ function initResumePresenter() {
   const hasSpeech = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
   let slideIdx = 0;
   let paused = false;
-  let soundOn = false;
+  let soundOn = true;
+  let userMuted = false;
+  let speechPendingGesture = false;
   let loaded = false;
   let inView = false;
   let started = false;
@@ -473,7 +475,10 @@ function initResumePresenter() {
       utt.lang = voice?.lang || 'en-IN';
       utt.rate = 0.98;
       utt.pitch = 1.0;
-      utt.onstart = () => { if (lipRig) lipRig.setSpeaking(true); };
+      utt.onstart = () => {
+        speechPendingGesture = false;
+        if (lipRig) lipRig.setSpeaking(true);
+      };
       utt.onboundary = () => { if (lipRig) lipRig.pulseWord(0.85 + Math.random() * 0.35); };
       utt.onend = () => {
         if (currentUtterance === utt) {
@@ -481,32 +486,51 @@ function initResumePresenter() {
           if (lipRig) lipRig.setSpeaking(false);
         }
       };
-      utt.onerror = () => {
+      utt.onerror = (ev) => {
         if (currentUtterance === utt) {
           currentUtterance = null;
           if (lipRig) lipRig.setSpeaking(false);
         }
+        if (ev && ev.error === 'not-allowed' && soundOn && !userMuted) {
+          speechPendingGesture = true;
+        }
       };
       currentUtterance = utt;
       window.speechSynthesis.speak(utt);
-    } catch (_) {}
+    } catch (_) {
+      speechPendingGesture = true;
+    }
   }
 
-  function setSound(enabled) {
+  function setSound(enabled, fromUser = false) {
     soundOn = !!enabled && hasSpeech;
+    if (fromUser) userMuted = !soundOn;
     if (soundBtn) {
       soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
       soundBtn.classList.toggle('is-sound-on', soundOn);
       soundBtn.textContent = !hasSpeech ? 'No Audio' : (soundOn ? 'Sound On' : 'Sound Off');
     }
     if (soundOn && !paused && inView) speakSlide(slideIdx);
-    else stopSpeech();
+    else {
+      speechPendingGesture = false;
+      stopSpeech();
+    }
   }
 
   if (soundBtn) {
     if (!hasSpeech) soundBtn.disabled = true;
-    soundBtn.addEventListener('click', () => setSound(!soundOn));
+    soundBtn.addEventListener('click', () => setSound(!soundOn, true));
   }
+  setSound(true, false);
+
+  // If browser autoplay policy blocked first speech before user interaction, start cleanly on first click/key
+  const unlockSpeech = () => {
+    if (soundOn && !userMuted && !paused && inView && (!window.speechSynthesis?.speaking || speechPendingGesture)) {
+      speakSlide(slideIdx);
+    }
+  };
+  document.addEventListener('pointerdown', unlockSpeech, { once: true, passive: true });
+  document.addEventListener('keydown', unlockSpeech, { once: true, passive: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopSpeech();
   });
@@ -822,11 +846,11 @@ function initResumePresenter() {
               }
             }
 
-            // World-space bone aim locked to the character's current facing yaw
-            lEl.set(...lElbow).applyAxisAngle(UP, ry);
-            lWr.set(...lWrist).applyAxisAngle(UP, ry);
-            rEl.set(...rElbow).applyAxisAngle(UP, ry);
-            rWr.set(...rWrist).applyAxisAngle(UP, ry);
+            // World-space bone aim locked to the character's current facing yaw AND root.position!
+            lEl.set(...lElbow).applyAxisAngle(UP, ry).add(root.position);
+            lWr.set(...lWrist).applyAxisAngle(UP, ry).add(root.position);
+            rEl.set(...rElbow).applyAxisAngle(UP, ry).add(root.position);
+            rWr.set(...rWrist).applyAxisAngle(UP, ry).add(root.position);
             root.updateMatrixWorld(true);
             aimBone(bones.LeftArm, lEl);
             aimBone(bones.LeftForeArm, lWr, sidePole);
@@ -859,20 +883,27 @@ function initResumePresenter() {
     targetBodyYaw = 0.06;
     headLookMode = 'viewer';
     if (stateEl) stateEl.textContent = 'WAVING';
+    if (soundOn && !paused && inView && !userMuted) speakSlide(slideIdx);
     fadeTo('Wave', true, () => {
       if (!paused) playSlideChoreography(slideIdx);
     });
   }
 
-  // Lazy-load & auto-start when #resume PPT stage scrolls into view
+  // Lazy-load & auto-start presentation + voice whenever #pptStage scrolls into view
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(
       (entries) => {
-        inView = entries[0].isIntersecting;
-        if (inView) loadScene();
-        else stopSpeech();
+        const nowVisible = entries[0].isIntersecting;
+        const entered = nowVisible && !inView;
+        inView = nowVisible;
+        if (inView) {
+          loadScene();
+          if (entered && soundOn && !paused && !userMuted) speakSlide(slideIdx);
+        } else {
+          stopSpeech();
+        }
       },
-      { rootMargin: '220px 0px', threshold: 0.05 }
+      { rootMargin: '120px 0px', threshold: 0.15 }
     ).observe(section);
   } else {
     inView = true;
