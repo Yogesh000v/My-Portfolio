@@ -1118,6 +1118,8 @@ header, main, footer {
   position: absolute;
   left: 50%;
   top: 0%;
+  width: 22px;
+  height: 22px;
   transform: translate(-50%, -50%) rotate(180deg);
   display: grid;
   place-items: center;
@@ -1188,6 +1190,11 @@ html.theme-day .skill-match-bar {
   background: rgba(255, 255, 255, 0.92);
   border-color: rgba(15, 23, 42, 0.12);
   color: #0f172a;
+}
+html.theme-day .btn--primary {
+  background: #0066cc;
+  color: #ffffff;
+  border-color: #0066cc;
 }
 html.theme-day .btn--secondary,
 html.theme-day .social-pill,
