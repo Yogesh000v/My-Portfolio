@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    Wave, Point at Screen, Explaining (alternating palms), and Thank You nod.
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=101';
+const MODEL_URL = './assets/model.glb?v=102';
 const FADE_SEC = 0.38;
 
 const SLIDES = [
@@ -348,9 +348,6 @@ function initResumePresenter() {
     const iceRim = new THREE.DirectionalLight(0x9AA3AD, 0.9);
     iceRim.position.set(2.0, 1.8, -0.8);
     scene.add(iceRim);
-    const frontFill = new THREE.DirectionalLight(0xfff7ed, 1.05);
-    frontFill.position.set(0.8, 1.4, 2.8);
-    scene.add(frontFill);
 
     // Subtle grounded stage shadow disc
     const discC = document.createElement('canvas');
@@ -389,11 +386,10 @@ function initResumePresenter() {
         root = gltf.scene;
         const box = new THREE.Box3().setFromObject(root);
         const size = box.getSize(new THREE.Vector3());
-        const scale = 1.50 / Math.max(0.01, size.y);
+        const scale = 1.66 / Math.max(0.01, size.y);
         root.scale.setScalar(scale);
         const sb = new THREE.Box3().setFromObject(root);
-        const baseRootY = -sb.min.y;
-        root.position.y = baseRootY;
+        root.position.y = -sb.min.y;
 
         root.traverse((o) => {
           if (o.isMesh) o.frustumCulled = false;
@@ -403,10 +399,7 @@ function initResumePresenter() {
           }
         });
         scene.add(root);
-        const isStaticModel = Object.keys(bones).length === 0;
-        if (!isStaticModel) {
-          blinkRig = createBlinkRig(bones.Head, sampleAvatarSkinColor(root));
-        }
+        blinkRig = createBlinkRig(bones.Head, sampleAvatarSkinColor(root));
         mixer = new THREE.AnimationMixer(root);
 
         // 1. Embedded Idle clip (clean breathing + slight weight shift)
@@ -502,12 +495,7 @@ function initResumePresenter() {
 
           if (!paused && mixer) mixer.update(dt);
 
-          if (root && isStaticModel) {
-            root.rotation.y += (targetBodyYaw - root.rotation.y) * 0.06;
-            if (!paused) {
-              root.position.y = baseRootY + Math.sin(elapsed * 1.9) * 0.012;
-            }
-          } else if (root) {
+          if (root) {
             root.rotation.y += (targetBodyYaw - root.rotation.y) * 0.06;
             const ry = root.rotation.y;
             const sidePole = new THREE.Vector3(0, 0, 1).applyAxisAngle(UP, ry);
