@@ -1,19 +1,27 @@
 /* =========================================================================
-   FALLING STONES INTRO ANIMATION — #aboutHeading ("Yogesh Kumar") (v94)
-   Gravity drop, random tilt (-25°..25°), squash & double bounce, dust &
-   rock-chip bursts + shockwave cracks on one lightweight <canvas>, subtle
-   hero micro-shake, stone texture while falling -> glint sweep -> original.
-   Zero external libraries · Transform & opacity only · 60fps target.
+   CARVED 3D ROCK INLINE SVG + FALLING STONES ANIMATION — #aboutHeading (v98)
+   - Anton uppercase rendered as real inline SVG <text> (not an image)
+   - Rock surface via feTurbulence + feDiffuseLighting (warm grey -> slate)
+   - Subtle chipped edges via feDisplacementMap (matched on face & extrusion)
+   - 10-layer 3D extrusion below the face, top-left bright bevel, dark bottom
+   - Thin carved cracks with faint amber glow, clipped inside each letter mask
+   - Soft blurred contact shadow under each stone letter
+   - Filters are applied strictly inside static per-letter <svg> elements;
+     only the outer HTML <span class="stone-letter"> animates transform &
+     opacity so SVG filters are NEVER recalculated on animation frames.
+   - Zero external libraries · 60fps target · click to replay.
    ========================================================================= */
 
 (function () {
   'use strict';
 
+  const SVG_NS = 'http://www.w3.org/2000/svg';
   const h1 = document.getElementById('aboutHeading');
   const hero = document.getElementById('about');
   if (!h1 || !hero) return;
 
   const FULL_TEXT = h1.textContent.trim();
+  const UPPER_TEXT = FULL_TEXT.toUpperCase();
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const IS_MOBILE = () => window.innerWidth < 768;
 
@@ -21,345 +29,545 @@
   h1.setAttribute('aria-label', FULL_TEXT);
   h1.title = 'Click to replay animation';
 
-  if (REDUCED_MOTION) {
-    h1.classList.add('stone-reduced-fade');
-    h1.addEventListener('click', () => {
-      h1.classList.remove('stone-reduced-fade');
-      void h1.offsetWidth;
-      h1.classList.add('stone-reduced-fade');
+  const FONT_FAMILY = "'Anton', Impact, 'Arial Black', sans-serif";
+  const SVG_FONT_SIZE = 96;
+  const BASE_Y = 86;
+  const EXTRUDE_LAYERS = 10;
+
+  // Subtle carved crack paths normalized in [0..1] of glyph width & [0..1] of height
+  const CRACK_TEMPLATES = [
+    null,
+    'M 0.22 0.14 L 0.34 0.36 L 0.28 0.56 L 0.41 0.72 M 0.34 0.36 L 0.49 0.44',
+    null,
+    'M 0.74 0.12 L 0.62 0.34 L 0.68 0.52 L 0.54 0.68',
+    'M 0.18 0.62 L 0.36 0.48 L 0.56 0.54 L 0.72 0.38',
+    null,
+    'M 0.28 0.16 L 0.40 0.42 L 0.33 0.64 M 0.40 0.42 L 0.58 0.50',
+    null,
+    'M 0.66 0.18 L 0.54 0.40 L 0.61 0.62 L 0.48 0.80',
+    null,
+    'M 0.20 0.26 L 0.38 0.44 L 0.52 0.39 L 0.66 0.58'
+  ];
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+    }
+    return el;
+  }
+
+  function lerpColor(a, b, t) {
+    const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+    const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+    const r = Math.round(ar + (br - ar) * t);
+    const g = Math.round(ag + (bg - ag) * t);
+    const bl = Math.round(ab + (bb - ab) * t);
+    return `rgb(${r}, ${g}, ${bl})`;
+  }
+
+  function measureGlyphWidth(char) {
+    // Use an offscreen canvas 2D measureText for reliable synchronous glyph widths
+    if (!measureGlyphWidth._ctx) {
+      const c = document.createElement('canvas');
+      measureGlyphWidth._ctx = c.getContext('2d');
+    }
+    const mctx = measureGlyphWidth._ctx;
+    mctx.font = `400 ${SVG_FONT_SIZE}px ${FONT_FAMILY}`;
+    const w = mctx.measureText(char).width;
+    return Math.max(22, Math.ceil(w));
+  }
+
+  function scaleCrackPath(tpl, gw) {
+    const top = 10;
+    const h = BASE_Y - top;
+    return tpl.replace(/([0-9.]+)\s+([0-9.]+)/g, (_, nx, ny) => {
+      const px = (parseFloat(nx) * gw).toFixed(1);
+      const py = (top + parseFloat(ny) * h).toFixed(1);
+      return `${px} ${py}`;
     });
-    return;
   }
 
-  // Split into words -> letters so mobile NEVER wraps mid-word
-  const letters = [];
-  const words = FULL_TEXT.split(' ');
-  h1.innerHTML = '';
+  function buildRockGlyphSvg(char, idx) {
+    const gw = measureGlyphWidth(char);
+    const padL = 8;
+    const padR = 14;
+    const padT = 8;
+    const padB = 26;
+    const vbX = -padL;
+    const vbY = -padT;
+    const vbW = gw + padL + padR;
+    const vbH = BASE_Y + padB + padT;
+    const maskId = `rockMask-${idx}`;
 
-  words.forEach((word, wIdx) => {
-    const wordSpan = document.createElement('span');
-    wordSpan.className = 'stone-word';
-    wordSpan.setAttribute('aria-hidden', 'true');
+    const svg = svgEl('svg', {
+      class: 'stone-glyph-svg',
+      viewBox: `${vbX} ${vbY} ${vbW} ${vbH}`,
+      'aria-hidden': 'true',
+      focusable: 'false'
+    });
 
-    for (let i = 0; i < word.length; i++) {
-      const ch = document.createElement('span');
-      ch.className = 'stone-letter';
-      ch.textContent = word[i];
-      ch.setAttribute('aria-hidden', 'true');
-      wordSpan.appendChild(ch);
-      letters.push(ch);
-    }
+    const defs = svgEl('defs');
+    const mask = svgEl('mask', { id: maskId });
+    mask.appendChild(svgEl('text', {
+      x: 0,
+      y: BASE_Y,
+      'font-family': FONT_FAMILY,
+      'font-size': SVG_FONT_SIZE,
+      'font-weight': 400,
+      fill: '#ffffff'
+    })).textContent = char;
+    defs.appendChild(mask);
+    svg.appendChild(defs);
 
-    h1.appendChild(wordSpan);
-    if (wIdx < words.length - 1) {
-      const space = document.createTextNode(' ');
-      h1.appendChild(space);
-    }
-  });
+    // 1. Soft contact shadow beneath the stone letter
+    svg.appendChild(svgEl('ellipse', {
+      cx: (gw * 0.5 + 3).toFixed(1),
+      cy: (BASE_Y + 13.5).toFixed(1),
+      rx: Math.max(12, gw * 0.54).toFixed(1),
+      ry: 5.5,
+      fill: '#000000',
+      opacity: '0.62',
+      filter: 'url(#stoneContactShadow)'
+    }));
 
-  // Single lightweight overlay <canvas> for dust, rock chips & impact cracks
-  const canvas = document.createElement('canvas');
-  canvas.className = 'stone-dust-canvas';
-  canvas.setAttribute('aria-hidden', 'true');
-  hero.appendChild(canvas);
-  const ctx = canvas.getContext('2d');
-
-  let particles = [];
-  let shockwaves = [];
-  let rafId = 0;
-  let running = false;
-  let shakeEnd = 0;
-  let shakeMag = 4;
-
-  function resizeCanvas() {
-    const r = hero.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.floor(r.width * dpr));
-    canvas.height = Math.max(1, Math.floor(r.height * dpr));
-    canvas.style.width = r.width + 'px';
-    canvas.style.height = r.height + 'px';
-    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resizeCanvas();
-  window.addEventListener('resize', resizeCanvas, { passive: true });
-
-  function spawnImpact(letterEl) {
-    const heroRect = hero.getBoundingClientRect();
-    const lr = letterEl.getBoundingClientRect();
-    const x = lr.left - heroRect.left + lr.width * 0.5;
-    const y = lr.bottom - heroRect.top - 4;
-    const mobile = IS_MOBILE();
-
-    // Dust puffs + angular rock chips
-    const count = mobile ? 8 : 15;
-    for (let i = 0; i < count; i++) {
-      const isChip = i < (mobile ? 3 : 5);
-      const spread = (Math.random() - 0.5) * Math.PI * 0.92;
-      const speed = isChip ? 75 + Math.random() * 115 : 32 + Math.random() * 72;
-      particles.push({
-        x: x + (Math.random() - 0.5) * lr.width * 0.65,
-        y,
-        vx: Math.sin(spread) * speed,
-        vy: -Math.abs(Math.cos(spread)) * speed * (isChip ? 1.05 : 0.62) - 18,
-        size: isChip ? 2.5 + Math.random() * 3.0 : 2.0 + Math.random() * 3.4,
-        rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 10,
-        alpha: isChip ? 0.92 : 0.56,
-        life: 0,
-        maxLife: isChip ? 0.48 + Math.random() * 0.24 : 0.38 + Math.random() * 0.22,
-        isChip,
-        shade: isChip ? (Math.random() < 0.5 ? '#8f96a0' : '#c8ced6') : '#9aa3ad'
+    // 2. 10-layer 3D extrusion stack (single chipped displacement pass on the group)
+    const extrudeG = svgEl('g', { filter: 'url(#rockExtrudeChip)' });
+    for (let i = EXTRUDE_LAYERS; i >= 1; i--) {
+      const t = (i - 1) / (EXTRUDE_LAYERS - 1);
+      const dx = (i * 0.52).toFixed(2);
+      const dy = (i * 0.94).toFixed(2);
+      const shade = lerpColor(0x46413d, 0x121110, t);
+      const layer = svgEl('text', {
+        x: dx,
+        y: (BASE_Y + parseFloat(dy)).toFixed(2),
+        'font-family': FONT_FAMILY,
+        'font-size': SVG_FONT_SIZE,
+        'font-weight': 400,
+        fill: shade
       });
+      layer.textContent = char;
+      extrudeG.appendChild(layer);
+    }
+    svg.appendChild(extrudeG);
+
+    // 3. Dark bottom-right bevel edge
+    const bottomBevel = svgEl('text', {
+      x: '1.4',
+      y: (BASE_Y + 1.5).toFixed(1),
+      'font-family': FONT_FAMILY,
+      'font-size': SVG_FONT_SIZE,
+      'font-weight': 400,
+      fill: '#181614'
+    });
+    bottomBevel.textContent = char;
+    svg.appendChild(bottomBevel);
+
+    // 4. Bright top-left bevel highlight (light from top-left)
+    const topBevel = svgEl('text', {
+      x: '-1.6',
+      y: (BASE_Y - 1.6).toFixed(1),
+      'font-family': FONT_FAMILY,
+      'font-size': SVG_FONT_SIZE,
+      'font-weight': 400,
+      fill: 'url(#rockBevelLight)'
+    });
+    topBevel.textContent = char;
+    svg.appendChild(topBevel);
+
+    // 5. Main carved rock face (warm grey -> dark slate, diffuse bump + chipped edge)
+    const face = svgEl('text', {
+      x: 0,
+      y: BASE_Y,
+      'font-family': FONT_FAMILY,
+      'font-size': SVG_FONT_SIZE,
+      'font-weight': 400,
+      fill: 'url(#rockFaceGrad)',
+      filter: 'url(#rockCarvedFilter)'
+    });
+    face.textContent = char;
+    svg.appendChild(face);
+
+    // 6. Thin carved cracks with faint amber glow, masked strictly inside the letter
+    const crackTpl = CRACK_TEMPLATES[idx % CRACK_TEMPLATES.length];
+    if (crackTpl) {
+      const d = scaleCrackPath(crackTpl, gw);
+      const crackG = svgEl('g', { mask: `url(#${maskId})` });
+      crackG.appendChild(svgEl('path', {
+        d,
+        fill: 'none',
+        stroke: 'url(#rockCrackAmber)',
+        'stroke-width': '2.1',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        opacity: '0.42',
+        filter: 'url(#crackAmberGlow)'
+      }));
+      crackG.appendChild(svgEl('path', {
+        d,
+        fill: 'none',
+        stroke: '#16110e',
+        'stroke-width': '0.9',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        opacity: '0.9'
+      }));
+      svg.appendChild(crackG);
     }
 
-    // Expanding crack / shockwave line beneath landed letter
-    shockwaves.push({
-      x,
-      y: y + 2,
-      w: lr.width * 0.6,
-      maxW: lr.width * 1.65,
-      alpha: 0.72,
-      life: 0,
-      maxLife: 0.42
+    return svg;
+  }
+
+  function buildHeadingMarkup() {
+    const letters = [];
+    const words = UPPER_TEXT.split(' ');
+    h1.innerHTML = '';
+    h1.classList.add('is-stone-svg');
+
+    let globalIdx = 0;
+    words.forEach((word, wIdx) => {
+      const wordSpan = document.createElement('span');
+      wordSpan.className = 'stone-word';
+      wordSpan.setAttribute('aria-hidden', 'true');
+
+      for (let i = 0; i < word.length; i++) {
+        const span = document.createElement('span');
+        span.className = 'stone-letter';
+        span.setAttribute('aria-hidden', 'true');
+        span.appendChild(buildRockGlyphSvg(word[i], globalIdx++));
+        wordSpan.appendChild(span);
+        letters.push(span);
+      }
+
+      h1.appendChild(wordSpan);
+      if (wIdx < words.length - 1) {
+        h1.appendChild(document.createTextNode(' '));
+      }
     });
 
-    // Subtle hero micro-shake (transform only, ~150ms)
-    shakeMag = mobile ? 2.0 : 4.2;
-    shakeEnd = performance.now() + 150;
+    return letters;
   }
 
-  function shuffleIndices(n) {
-    const arr = Array.from({ length: n }, (_, i) => i);
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
+  function waitForAntonFont() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    const loadPromise = document.fonts.load(`400 ${SVG_FONT_SIZE}px Anton`).catch(() => {});
+    const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 650));
+    return Promise.race([loadPromise, timeoutPromise]);
   }
 
-  let items = [];
-  let startTime = 0;
-  let glintFired = false;
-  let finished = false;
-  let maxEndMs = 2300;
+  function init() {
+    const letters = buildHeadingMarkup();
 
-  function setupRun() {
-    resizeCanvas();
-    particles = [];
-    shockwaves = [];
-    glintFired = false;
-    finished = false;
-
-    h1.classList.remove('is-glint');
-    h1.classList.add('is-stone-falling');
-
-    const order = shuffleIndices(letters.length);
-    const h1Rect = h1.getBoundingClientRect();
-    const dropStart = -Math.max(300, h1Rect.bottom + 80);
-
-    let cursorMs = 0;
-    items = new Array(letters.length);
-
-    order.forEach((letterIdx) => {
-      const el = letters[letterIdx];
-      const delay = cursorMs;
-      cursorMs += 62 + Math.random() * 54; // 60-120ms apart
-      const fallDur = 360 + Math.random() * 80;
-      const tilt = (Math.random() * 50 - 25); // -25° to 25°
-      const endMs = delay + fallDur + 560; // fall + squash + 2 bounces
-
-      el.style.transform = `translate3d(0, ${dropStart}px, 0) rotate(${tilt.toFixed(1)}deg)`;
-      el.style.opacity = '0';
-
-      items[letterIdx] = {
-        el,
-        delay,
-        fallDur,
-        dropStart,
-        tilt,
-        impacted: false,
-        endMs
-      };
-    });
-
-    maxEndMs = Math.max(...items.map((it) => it.endMs));
-    startTime = performance.now();
-  }
-
-  function frame(now) {
-    const elapsed = now - startTime;
-    const dt = 1 / 60;
-
-    // 1. Update falling stone letters (transform + opacity ONLY)
-    let allSettled = true;
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
-      const local = elapsed - it.delay;
-      if (local < 0) {
-        allSettled = false;
-        continue;
-      }
-
-      if (local < it.fallDur) {
-        allSettled = false;
-        const p = local / it.fallDur;
-        // Gravity acceleration: slow start, very fast at impact (p^2.3)
-        const ease = Math.pow(p, 2.3);
-        const y = it.dropStart * (1 - ease);
-        const r = it.tilt * (1 - p * 0.25);
-        it.el.style.opacity = p < 0.12 ? (p / 0.12).toFixed(2) : '1';
-        it.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(${r.toFixed(1)}deg)`;
-      } else {
-        if (!it.impacted) {
-          it.impacted = true;
-          spawnImpact(it.el);
-        }
-        const post = local - it.fallDur;
-        it.el.style.opacity = '1';
-
-        if (post < 90) {
-          // Squash impact
-          allSettled = false;
-          const t = post / 90;
-          const sx = 1 + 0.20 * Math.sin(t * Math.PI);
-          const sy = 1 - 0.25 * Math.sin(t * Math.PI);
-          const r = it.tilt * 0.75 * (1 - t);
-          it.el.style.transform = `translate3d(0, 0, 0) rotate(${r.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-        } else if (post < 310) {
-          // Bounce 1 (larger)
-          allSettled = false;
-          const t = (post - 90) / 220;
-          const y = -22 * Math.sin(t * Math.PI);
-          const r = (it.tilt >= 0 ? -4 : 4) * (1 - t);
-          it.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(${r.toFixed(1)}deg) scale(1, 1)`;
-        } else if (post < 470) {
-          // Bounce 2 (smaller)
-          allSettled = false;
-          const t = (post - 310) / 160;
-          const y = -8 * Math.sin(t * Math.PI);
-          it.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(0deg) scale(1, 1)`;
-        } else {
-          // Zero delay: start gently floating in stone form immediately after landing!
-          const floatT = (post - 470) / 1000;
-          const fy = Math.sin(floatT * 2.1 + i * 0.55) * 4.5;
-          const fr = Math.cos(floatT * 1.45 + i * 0.45) * 1.6;
-          it.el.style.transform = `translate3d(0, ${fy.toFixed(2)}px, 0) rotate(${fr.toFixed(2)}deg) scale(1, 1)`;
-        }
-      }
-    }
-
-    // 2. Hero micro-shake (transform only)
-    if (now < shakeEnd) {
-      const decay = (shakeEnd - now) / 150;
-      const sx = (Math.random() - 0.5) * 2 * shakeMag * decay;
-      const sy = (Math.random() - 0.5) * 2 * shakeMag * decay;
-      hero.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
-    } else if (hero.style.transform) {
-      hero.style.transform = '';
-    }
-
-    // 3. Draw dust, rock chips & impact shockwaves on single <canvas>
-    if (ctx) {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-
-      for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const sw = shockwaves[i];
-        sw.life += dt;
-        const p = sw.life / sw.maxLife;
-        if (p >= 1) { shockwaves.splice(i, 1); continue; }
-        const curW = sw.w + (sw.maxW - sw.w) * (1 - Math.pow(1 - p, 3));
-        const a = sw.alpha * (1 - p);
-        ctx.strokeStyle = `rgba(184, 243, 74, ${(a * 0.45).toFixed(3)})`;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(sw.x - curW * 0.5, sw.y);
-        ctx.lineTo(sw.x + curW * 0.5, sw.y);
-        ctx.stroke();
-
-        ctx.strokeStyle = `rgba(210, 216, 224, ${(a * 0.85).toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(sw.x - curW * 0.22, sw.y);
-        ctx.lineTo(sw.x - curW * 0.34, sw.y + 6 * p);
-        ctx.moveTo(sw.x + curW * 0.16, sw.y);
-        ctx.lineTo(sw.x + curW * 0.28, sw.y + 5 * p);
-        ctx.stroke();
-      }
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        pt.life += dt;
-        const p = pt.life / pt.maxLife;
-        if (p >= 1) { particles.splice(i, 1); continue; }
-        pt.vy += (pt.isChip ? 420 : 120) * dt;
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.rot += pt.vRot * dt;
-        const a = pt.alpha * (1 - p);
-        ctx.save();
-        ctx.translate(pt.x, pt.y);
-        ctx.rotate(pt.rot);
-        ctx.globalAlpha = a;
-        ctx.fillStyle = pt.shade;
-        if (pt.isChip) {
-          ctx.beginPath();
-          ctx.moveTo(-pt.size, -pt.size * 0.4);
-          ctx.lineTo(pt.size * 0.8, -pt.size * 0.8);
-          ctx.lineTo(pt.size, pt.size * 0.6);
-          ctx.lineTo(-pt.size * 0.6, pt.size * 0.7);
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.arc(0, 0, pt.size * (1 + p * 0.8), 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-    }
-
-    // 4. Glint sweep once all letters have landed — KEEP stone texture permanently!
-    if (allSettled && !glintFired) {
-      glintFired = true;
-      h1.classList.add('is-glint');
-      setTimeout(() => {
-        h1.classList.remove('is-glint');
-      }, 520);
-    }
-
-    if (elapsed > maxEndMs + 40 && particles.length === 0 && shockwaves.length === 0) {
-      finished = true;
-      hero.style.transform = '';
-      if (ctx) ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-      if (!document.hidden) {
-        rafId = requestAnimationFrame(frame);
-      } else {
-        running = false;
-      }
+    if (REDUCED_MOTION) {
+      h1.classList.add('stone-reduced-fade');
+      h1.addEventListener('click', () => {
+        h1.classList.remove('stone-reduced-fade');
+        void h1.offsetWidth;
+        h1.classList.add('stone-reduced-fade');
+      });
       return;
     }
 
-    rafId = requestAnimationFrame(frame);
-  }
+    // Single lightweight overlay <canvas> for dust, rock chips & impact cracks
+    const canvas = document.createElement('canvas');
+    canvas.className = 'stone-dust-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    hero.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
 
-  function play() {
-    if (rafId) cancelAnimationFrame(rafId);
-    running = true;
-    setupRun();
-    rafId = requestAnimationFrame(frame);
-  }
+    let particles = [];
+    let shockwaves = [];
+    let rafId = 0;
+    let running = false;
+    let shakeEnd = 0;
+    let shakeMag = 4;
 
-  // Play once on load (after first paint so layout measurements are exact)
-  requestAnimationFrame(() => {
-    setTimeout(play, 80);
-  });
-
-  // Replay whenever the visitor clicks the heading
-  h1.addEventListener('click', () => {
-    if (!running || finished || performance.now() - startTime > 350) {
-      play();
+    function resizeCanvas() {
+      const r = hero.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(r.width * dpr));
+      canvas.height = Math.max(1, Math.floor(r.height * dpr));
+      canvas.style.width = r.width + 'px';
+      canvas.style.height = r.height + 'px';
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-  });
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+
+    function spawnImpact(letterEl) {
+      const heroRect = hero.getBoundingClientRect();
+      const lr = letterEl.getBoundingClientRect();
+      const x = lr.left - heroRect.left + lr.width * 0.5;
+      const y = lr.bottom - heroRect.top - 10;
+      const mobile = IS_MOBILE();
+
+      const count = mobile ? 8 : 15;
+      for (let i = 0; i < count; i++) {
+        const isChip = i < (mobile ? 3 : 5);
+        const spread = (Math.random() - 0.5) * Math.PI * 0.92;
+        const speed = isChip ? 75 + Math.random() * 115 : 32 + Math.random() * 72;
+        particles.push({
+          x: x + (Math.random() - 0.5) * lr.width * 0.65,
+          y,
+          vx: Math.sin(spread) * speed,
+          vy: -Math.abs(Math.cos(spread)) * speed * (isChip ? 1.05 : 0.62) - 18,
+          size: isChip ? 2.5 + Math.random() * 3.0 : 2.0 + Math.random() * 3.4,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 10,
+          alpha: isChip ? 0.92 : 0.54,
+          life: 0,
+          maxLife: isChip ? 0.48 + Math.random() * 0.24 : 0.38 + Math.random() * 0.22,
+          isChip,
+          shade: isChip ? (Math.random() < 0.5 ? '#8e887f' : '#c9c2b8') : '#9a948c'
+        });
+      }
+
+      shockwaves.push({
+        x,
+        y: y + 2,
+        w: lr.width * 0.55,
+        maxW: lr.width * 1.55,
+        alpha: 0.72,
+        life: 0,
+        maxLife: 0.42
+      });
+
+      shakeMag = mobile ? 2.0 : 4.2;
+      shakeEnd = performance.now() + 150;
+    }
+
+    function shuffleIndices(n) {
+      const arr = Array.from({ length: n }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    let items = [];
+    let startTime = 0;
+    let glintFired = false;
+    let finished = false;
+    let maxEndMs = 2300;
+
+    function setupRun() {
+      resizeCanvas();
+      particles = [];
+      shockwaves = [];
+      glintFired = false;
+      finished = false;
+
+      h1.classList.remove('is-glint');
+      h1.classList.add('is-stone-falling');
+
+      const order = shuffleIndices(letters.length);
+      const h1Rect = h1.getBoundingClientRect();
+      const dropStart = -Math.max(300, h1Rect.bottom + 80);
+
+      let cursorMs = 0;
+      items = new Array(letters.length);
+
+      order.forEach((letterIdx) => {
+        const el = letters[letterIdx];
+        const delay = cursorMs;
+        cursorMs += 62 + Math.random() * 54;
+        const fallDur = 360 + Math.random() * 80;
+        const tilt = Math.random() * 50 - 25;
+        const endMs = delay + fallDur + 560;
+
+        el.style.transform = `translate3d(0, ${dropStart}px, 0) rotate(${tilt.toFixed(1)}deg)`;
+        el.style.opacity = '0';
+
+        items[letterIdx] = {
+          el,
+          delay,
+          fallDur,
+          dropStart,
+          tilt,
+          impacted: false,
+          endMs
+        };
+      });
+
+      maxEndMs = Math.max(...items.map((it) => it.endMs));
+      startTime = performance.now();
+    }
+
+    function frame(now) {
+      const elapsed = now - startTime;
+      const dt = 1 / 60;
+
+      // 1. Transform & opacity ONLY on outer HTML .stone-letter spans
+      //    (SVG filters stay cached on each static glyph layer)
+      let allSettled = true;
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const local = elapsed - it.delay;
+        if (local < 0) {
+          allSettled = false;
+          continue;
+        }
+
+        if (local < it.fallDur) {
+          allSettled = false;
+          const p = local / it.fallDur;
+          const ease = Math.pow(p, 2.3);
+          const y = it.dropStart * (1 - ease);
+          const r = it.tilt * (1 - p * 0.25);
+          it.el.style.opacity = p < 0.12 ? (p / 0.12).toFixed(2) : '1';
+          it.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(${r.toFixed(1)}deg)`;
+        } else {
+          if (!it.impacted) {
+            it.impacted = true;
+            spawnImpact(it.el);
+          }
+          const post = local - it.fallDur;
+          it.el.style.opacity = '1';
+
+          if (post < 90) {
+            allSettled = false;
+            const t = post / 90;
+            const sx = 1 + 0.20 * Math.sin(t * Math.PI);
+            const sy = 1 - 0.25 * Math.sin(t * Math.PI);
+            const r = it.tilt * 0.75 * (1 - t);
+            it.el.style.transform = `translate3d(0, 0, 0) rotate(${r.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+          } else if (post < 310) {
+            allSettled = false;
+            const t = (post - 90) / 220;
+            const y = -22 * Math.sin(t * Math.PI);
+            const r = (it.tilt >= 0 ? -4 : 4) * (1 - t);
+            it.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(${r.toFixed(1)}deg) scale(1, 1)`;
+          } else if (post < 470) {
+            allSettled = false;
+            const t = (post - 310) / 160;
+            const y = -8 * Math.sin(t * Math.PI);
+            it.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(0deg) scale(1, 1)`;
+          } else {
+            // Immediate zero-delay gentle float in carved 3D stone form
+            const floatT = (post - 470) / 1000;
+            const fy = Math.sin(floatT * 2.1 + i * 0.55) * 4.5;
+            const fr = Math.cos(floatT * 1.45 + i * 0.45) * 1.5;
+            it.el.style.transform = `translate3d(0, ${fy.toFixed(2)}px, 0) rotate(${fr.toFixed(2)}deg) scale(1, 1)`;
+          }
+        }
+      }
+
+      // 2. Hero micro-shake (transform only)
+      if (now < shakeEnd) {
+        const decay = (shakeEnd - now) / 150;
+        const sx = (Math.random() - 0.5) * 2 * shakeMag * decay;
+        const sy = (Math.random() - 0.5) * 2 * shakeMag * decay;
+        hero.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+      } else if (hero.style.transform) {
+        hero.style.transform = '';
+      }
+
+      // 3. Draw dust, rock chips & impact cracks on single <canvas>
+      if (ctx) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.life += dt;
+          const p = sw.life / sw.maxLife;
+          if (p >= 1) { shockwaves.splice(i, 1); continue; }
+          const curW = sw.w + (sw.maxW - sw.w) * (1 - Math.pow(1 - p, 3));
+          const a = sw.alpha * (1 - p);
+          ctx.strokeStyle = `rgba(245, 158, 11, ${(a * 0.48).toFixed(3)})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(sw.x - curW * 0.5, sw.y);
+          ctx.lineTo(sw.x + curW * 0.5, sw.y);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(214, 207, 196, ${(a * 0.85).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(sw.x - curW * 0.22, sw.y);
+          ctx.lineTo(sw.x - curW * 0.34, sw.y + 6 * p);
+          ctx.moveTo(sw.x + curW * 0.16, sw.y);
+          ctx.lineTo(sw.x + curW * 0.28, sw.y + 5 * p);
+          ctx.stroke();
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.life += dt;
+          const p = pt.life / pt.maxLife;
+          if (p >= 1) { particles.splice(i, 1); continue; }
+          pt.vy += (pt.isChip ? 420 : 120) * dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.rot += pt.vRot * dt;
+          const a = pt.alpha * (1 - p);
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rot);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = pt.shade;
+          if (pt.isChip) {
+            ctx.beginPath();
+            ctx.moveTo(-pt.size, -pt.size * 0.4);
+            ctx.lineTo(pt.size * 0.8, -pt.size * 0.8);
+            ctx.lineTo(pt.size, pt.size * 0.6);
+            ctx.lineTo(-pt.size * 0.6, pt.size * 0.7);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, pt.size * (1 + p * 0.8), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      // 4. Subtle light glint sweep once all stones land
+      if (allSettled && !glintFired) {
+        glintFired = true;
+        h1.classList.add('is-glint');
+        setTimeout(() => {
+          h1.classList.remove('is-glint');
+        }, 540);
+      }
+
+      if (elapsed > maxEndMs + 40 && particles.length === 0 && shockwaves.length === 0) {
+        finished = true;
+        hero.style.transform = '';
+        if (ctx) ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+        if (!document.hidden) {
+          rafId = requestAnimationFrame(frame);
+        } else {
+          running = false;
+        }
+        return;
+      }
+
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function play() {
+      if (rafId) cancelAnimationFrame(rafId);
+      running = true;
+      setupRun();
+      rafId = requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(() => {
+      setTimeout(play, 40);
+    });
+
+    h1.addEventListener('click', () => {
+      if (!running || finished || performance.now() - startTime > 350) {
+        play();
+      }
+    });
+  }
+
+  waitForAntonFont().then(init);
 })();

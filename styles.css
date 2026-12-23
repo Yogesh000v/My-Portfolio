@@ -755,41 +755,71 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
 /* =========================================================================
-   FALLING STONES INTRO ANIMATION (#aboutHeading) (v94)
+   FALLING STONES INTRO ANIMATION — CARVED 3D ROCK SVG (#aboutHeading) (v98)
    ========================================================================= */
+.stone-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
 .hero-section {
   position: relative;
   overflow-x: clip;
 }
 .stone-word {
-  display: inline-block;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
   white-space: nowrap;
+  gap: 0.015em;
 }
 .stone-letter {
   display: inline-block;
+  line-height: 0;
   transform-origin: center bottom;
   will-change: transform, opacity;
+  contain: layout style paint;
+  transform: translate3d(0, 0, 0);
 }
-/* Heavy chiseled ROCK font & weathered granite 3D texture */
+.stone-glyph-svg {
+  display: block;
+  height: 1.24em;
+  width: auto;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+/* Monumental carved rock Anton uppercase heading (clean stone fallback before JS) */
 #aboutHeading {
   position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 0.24em;
+  row-gap: 0.06em;
   cursor: pointer;
-  font-family: 'Rubik Dirt', Impact, 'Arial Black', sans-serif;
+  font-family: 'Anton', Impact, 'Arial Black', sans-serif;
+  font-size: clamp(2.85rem, 6.2vw, 4.9rem);
   font-weight: 400;
-  letter-spacing: 0.025em;
-  line-height: 1.12;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 0.96;
+  margin-bottom: 4px;
 }
-#aboutHeading.is-stone-falling .stone-letter {
-  background: linear-gradient(168deg, #f2f4f7 0%, #b5bcc6 34%, #767e8a 68%, #474d57 100%);
+#aboutHeading:not(.is-stone-svg) {
+  background: linear-gradient(170deg, #d6cfc4 0%, #9b958c 38%, #635f59 72%, #3a3734 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter:
-    drop-shadow(0 2px 0 #262b33)
-    drop-shadow(0 4px 0 #15181d)
-    drop-shadow(0 9px 14px rgba(0, 0, 0, 0.72));
+    drop-shadow(1px 2px 0 #262422)
+    drop-shadow(2px 4px 0 #191816)
+    drop-shadow(3px 7px 0 #100f0e)
+    drop-shadow(0 12px 18px rgba(0, 0, 0, 0.72));
 }
-/* Smooth light glint sweep across the name after landing */
+/* Smooth light glint sweep across the carved letters after landing */
 #aboutHeading.is-glint::after {
   content: "";
   position: absolute;
@@ -798,12 +828,12 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   background: linear-gradient(
     110deg,
     transparent 20%,
-    rgba(255, 255, 255, 0.42) 48%,
-    rgba(184, 243, 74, 0.32) 54%,
+    rgba(246, 240, 230, 0.34) 48%,
+    rgba(245, 158, 11, 0.22) 55%,
     transparent 76%
   );
   transform: translate3d(-110%, 0, 0);
-  animation: stoneGlint 500ms ease-out forwards;
+  animation: stoneGlint 520ms ease-out forwards;
 }
 @keyframes stoneGlint {
   to { transform: translate3d(110%, 0, 0); }

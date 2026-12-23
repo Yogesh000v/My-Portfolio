@@ -22,7 +22,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2314171C' stroke='%23B8F34A' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23B8F34A' font-family='sans-serif' font-weight='700' font-size='26'%3EYK%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Rubik+Dirt&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -54,16 +54,83 @@
     }
   }
   </script>
-  <link rel="preload" href="./assets/model.glb?v=97" as="fetch" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=97">
+  <link rel="preload" href="./assets/model.glb?v=98" as="fetch" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=98">
 </head>
 <body>
+  <!-- Shared SVG filters & gradients for carved 3D rock hero heading (evaluated once per static glyph layer) -->
+  <svg class="stone-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="rockFaceGrad" x1="12%" y1="0%" x2="88%" y2="100%">
+        <stop offset="0%" stop-color="#d6cfc4"/>
+        <stop offset="28%" stop-color="#a29b91"/>
+        <stop offset="65%" stop-color="#6b6660"/>
+        <stop offset="100%" stop-color="#3c3936"/>
+      </linearGradient>
+
+      <linearGradient id="rockBevelLight" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f6f0e6" stop-opacity="0.98"/>
+        <stop offset="45%" stop-color="#cdc5b8" stop-opacity="0.58"/>
+        <stop offset="100%" stop-color="#5e5a54" stop-opacity="0"/>
+      </linearGradient>
+
+      <linearGradient id="rockCrackAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.45"/>
+        <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.82"/>
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.32"/>
+      </linearGradient>
+
+      <filter id="crackAmberGlow" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="amberBlur"/>
+        <feMerge>
+          <feMergeNode in="amberBlur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+
+      <filter id="rockCarvedFilter" x="-14%" y="-14%" width="128%" height="132%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03 0.055" numOctaves="3" seed="11" result="coarseNoise"/>
+        <feDiffuseLighting in="coarseNoise" lighting-color="#f2ece2" surfaceScale="3.2" diffuseConstant="1.2" result="rockLight">
+          <feDistantLight azimuth="225" elevation="52"/>
+        </feDiffuseLighting>
+
+        <feTurbulence type="fractalNoise" baseFrequency="0.14 0.19" numOctaves="2" seed="29" result="fineNoise"/>
+        <feColorMatrix in="fineNoise" type="matrix"
+          values="0 0 0 0 0.62
+                  0 0 0 0 0.59
+                  0 0 0 0 0.55
+                  0 0 0 0.16 0" result="fineTint"/>
+
+        <feBlend in="SourceGraphic" in2="rockLight" mode="multiply" result="litRock"/>
+        <feComposite in="litRock" in2="SourceGraphic" operator="in" result="clippedLitRock"/>
+        <feComponentTransfer in="clippedLitRock" result="balancedRock">
+          <feFuncR type="linear" slope="1.3" intercept="0.06"/>
+          <feFuncG type="linear" slope="1.28" intercept="0.05"/>
+          <feFuncB type="linear" slope="1.24" intercept="0.04"/>
+        </feComponentTransfer>
+        <feBlend in="balancedRock" in2="fineTint" mode="screen" result="texturedRock"/>
+        <feComposite in="texturedRock" in2="SourceGraphic" operator="in" result="maskedRock"/>
+
+        <feTurbulence type="fractalNoise" baseFrequency="0.062 0.072" numOctaves="2" seed="7" result="chipNoise"/>
+        <feDisplacementMap in="maskedRock" in2="chipNoise" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="chippedFace"/>
+      </filter>
+
+      <filter id="rockExtrudeChip" x="-14%" y="-14%" width="128%" height="132%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.062 0.072" numOctaves="2" seed="7" result="chipNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="chipNoise" scale="2.0" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+
+      <filter id="stoneContactShadow" x="-40%" y="-40%" width="180%" height="220%">
+        <feGaussianBlur stdDeviation="4.2"/>
+      </filter>
+    </defs>
+  </svg>
   <noscript>
     <div style="background:#14171C;color:#F2F4F5;padding:16px;border-bottom:1px solid rgba(255,255,255,0.08);font-family:system-ui,sans-serif;text-align:center;">
       <strong>Yogesh Kumar</strong> — Full-Stack Developer &amp; B.Tech CSE '27.
       <a href="https://github.com/yogesh000v" style="color:#B8F34A;margin-left:8px;">GitHub</a>
       <a href="https://www.linkedin.com/in/yogesh000v" style="color:#B8F34A;margin-left:8px;">LinkedIn</a>
-      <a href="Yogesh_Kumar_Resume.pdf?v=97" style="color:#B8F34A;margin-left:8px;">Resume PDF</a>
+      <a href="Yogesh_Kumar_Resume.pdf?v=98" style="color:#B8F34A;margin-left:8px;">Resume PDF</a>
     </div>
   </noscript>
 
@@ -122,7 +189,7 @@
 
           <div class="hero-actions">
             <a href="#work" class="btn btn--primary">View Work</a>
-            <a href="Yogesh_Kumar_Resume.pdf?v=97" download="Yogesh_Kumar_Resume.pdf" class="btn btn--secondary">Download PDF</a>
+            <a href="Yogesh_Kumar_Resume.pdf?v=98" download="Yogesh_Kumar_Resume.pdf" class="btn btn--secondary">Download PDF</a>
           </div>
 
           <dl class="facts-grid">
@@ -144,7 +211,7 @@
         <div class="hero-stage-wrap">
           <div class="hero-3d-stage" id="hero3dStage" role="img" aria-label="Interactive 3D character of Yogesh Kumar coding at a dual-monitor workstation">
             <img
-              src="./assets/hero-workstation-fallback.webp?v=97"
+              src="./assets/hero-workstation-fallback.webp?v=98"
               alt="Developer workstation preview"
               class="hero-3d-fallback"
               width="800"
@@ -371,7 +438,7 @@
 
             <div class="channel-actions">
               <a class="btn btn--secondary btn--sm" href="resume.html">Printable Resume</a>
-              <a class="btn btn--secondary btn--sm" href="Yogesh_Kumar_Resume.pdf?v=97" download="Yogesh_Kumar_Resume.pdf">Download PDF</a>
+              <a class="btn btn--secondary btn--sm" href="Yogesh_Kumar_Resume.pdf?v=98" download="Yogesh_Kumar_Resume.pdf">Download PDF</a>
             </div>
           </aside>
         </div>
@@ -409,21 +476,21 @@
           <h3 class="card-title" id="pdfModalTitle">Yogesh Kumar</h3>
         </div>
         <div class="modal-head-actions">
-          <a href="Yogesh_Kumar_Resume.pdf?v=97" download="Yogesh_Kumar_Resume.pdf" class="btn btn--primary btn--sm">Download PDF</a>
+          <a href="Yogesh_Kumar_Resume.pdf?v=98" download="Yogesh_Kumar_Resume.pdf" class="btn btn--primary btn--sm">Download PDF</a>
           <button type="button" class="btn btn--secondary btn--sm" id="pdfModalClose" aria-label="Close PDF viewer">Close</button>
         </div>
       </div>
       <div class="modal-body modal-body--pdf">
-        <iframe src="Yogesh_Kumar_Resume.pdf?v=97#toolbar=1&navpanes=0" title="Yogesh Kumar Resume PDF" class="pdf-iframe"></iframe>
+        <iframe src="Yogesh_Kumar_Resume.pdf?v=98#toolbar=1&navpanes=0" title="Yogesh Kumar Resume PDF" class="pdf-iframe"></iframe>
       </div>
     </div>
   </div>
 
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=97" defer></script>
-  <script src="stone-intro.js?v=97" defer></script>
-  <script type="module" src="avatar-scene.js?v=97"></script>
-  <script type="module" src="resume-presenter.js?v=97"></script>
+  <script src="script.js?v=98" defer></script>
+  <script src="stone-intro.js?v=98" defer></script>
+  <script type="module" src="avatar-scene.js?v=98"></script>
+  <script type="module" src="resume-presenter.js?v=98"></script>
 </body>
 </html>
