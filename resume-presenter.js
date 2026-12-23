@@ -443,6 +443,7 @@ function initResumePresenter() {
   let lipRig = null;
   let screenRig = null;
   let currentUtterance = null;
+  let speechStartedAt = 0;
 
   function pickVoice() {
     if (!hasSpeech) return null;
@@ -477,6 +478,7 @@ function initResumePresenter() {
       utt.pitch = 1.0;
       utt.onstart = () => {
         speechPendingGesture = false;
+        speechStartedAt = performance.now();
         if (lipRig) lipRig.setSpeaking(true);
       };
       utt.onboundary = () => { if (lipRig) lipRig.pulseWord(0.85 + Math.random() * 0.35); };
@@ -484,8 +486,11 @@ function initResumePresenter() {
         if (currentUtterance === utt) {
           currentUtterance = null;
           if (lipRig) lipRig.setSpeaking(false);
-          // Automatically move to next slide shortly after speech ends
-          if (!paused && inView) scheduleAutoSlide(AUTO_SLIDE_AFTER_VOICE_MS);
+          const spokeMs = speechStartedAt ? performance.now() - speechStartedAt : 0;
+          speechStartedAt = 0;
+          // Only use short delay if speech genuinely played; otherwise wait full reading time
+          const waitMs = spokeMs >= 2500 ? AUTO_SLIDE_AFTER_VOICE_MS : AUTO_SLIDE_FALLBACK_MS;
+          if (!paused && inView) scheduleAutoSlide(waitMs);
         }
       };
       utt.onerror = (ev) => {
