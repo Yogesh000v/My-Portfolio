@@ -34,7 +34,10 @@
 
     html {
       background: #02040b !important;
-      transition: background-color 300ms ease;
+      transition: background-color 0.4s ease;
+    }
+    html.hero-lights-off {
+      background: #010207 !important;
     }
     html.theme-day {
       background: #eff5fc !important;

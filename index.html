@@ -55,7 +55,7 @@
   }
   </script>
   <link rel="preload" href="./assets/model.glb?v=132" as="fetch" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=140">
+  <link rel="stylesheet" href="styles.css?v=141">
   <link rel="stylesheet" href="apple.css?v=140">
 </head>
 <body>
@@ -187,7 +187,49 @@
          1. ABOUT (HERO + 3D WORKSTATION)
          =============================================================== -->
     <section class="section hero-section" id="about" aria-labelledby="aboutHeading">
-      <!-- Top-right hanging pendant bulbs trio (Incandescent amber, LED warm white, CFL cool white) -->
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow mono">Open to Full-Stack Developer Roles · India</p>
+          <h1 class="hero-title" id="aboutHeading">Yogesh Kumar</h1>
+          <p class="hero-role"><span class="typed-role" id="typedRole">Full-Stack Developer</span><span class="typed-caret" aria-hidden="true"></span></p>
+          <p class="hero-desc">
+            Motivated B.Tech Computer Science and Engineering student building full-stack web applications, FastAPI REST APIs, Vision AI pipelines, and SQL analytics dashboards.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#work" class="btn btn--primary">Explore Projects</a>
+            <a href="Yogesh_Kumar_Resume.pdf?v=113" download="Yogesh_Kumar_Resume.pdf" class="btn btn--secondary">Download Resume</a>
+          </div>
+
+          <div class="hero-socials" aria-label="Social links">
+            <a class="social-pill" href="https://github.com/yogesh000v" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a class="social-pill" href="https://www.linkedin.com/in/yogesh000v" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <button type="button" class="social-pill" data-copy="yogesh000v@gmail.com" data-copy-msg="Email copied">Email</button>
+          </div>
+
+          <dl class="facts-grid">
+            <div class="fact-item glow-card">
+              <dt class="mono">Education</dt>
+              <dd>B.Tech CSE · 2023–2027</dd>
+            </div>
+            <div class="fact-item glow-card">
+              <dt class="mono">CGPA</dt>
+              <dd>6.74 / 10</dd>
+            </div>
+            <div class="fact-item glow-card">
+              <dt class="mono">Location</dt>
+              <dd>Charkhi Dadri, Haryana</dd>
+            </div>
+          </dl>
+
+          <a href="#about-me" class="hero-scroll-cue">
+            <span class="hero-scroll-line" aria-hidden="true"></span>
+            <span>Scroll to explore</span>
+          </a>
+        </div>
+
+        <div class="hero-stage-wrap">
+      <!-- Centered hanging pendant bulbs trio above 3D desk (Incandescent amber, LED warm white, CFL cool white) -->
       <div class="hero-pendant-lights" aria-hidden="true">
         <svg viewBox="0 0 220 290" fill="none" xmlns="http://www.w3.org/2000/svg" class="pendant-svg">
           <defs>
@@ -339,49 +381,14 @@
             </g>
           </g>
         </svg>
+        <div class="pendant-desk-cone" aria-hidden="true"></div>
+        <button type="button" class="pendant-pull-btn" id="pendantPullBtn" aria-label="Toggle light" aria-pressed="true" title="Toggle light">
+          <svg viewBox="0 0 24 108" fill="none" class="pendant-rope-svg" aria-hidden="true">
+            <line x1="12" y1="0" x2="12" y2="88" stroke="#9aa3ad" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="94" r="6" fill="#dce7ff" stroke="#2997ff" stroke-width="1.6"/>
+          </svg>
+        </button>
       </div>
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow mono">Open to Full-Stack Developer Roles · India</p>
-          <h1 class="hero-title" id="aboutHeading">Yogesh Kumar</h1>
-          <p class="hero-role"><span class="typed-role" id="typedRole">Full-Stack Developer</span><span class="typed-caret" aria-hidden="true"></span></p>
-          <p class="hero-desc">
-            Motivated B.Tech Computer Science and Engineering student building full-stack web applications, FastAPI REST APIs, Vision AI pipelines, and SQL analytics dashboards.
-          </p>
-
-          <div class="hero-actions">
-            <a href="#work" class="btn btn--primary">Explore Projects</a>
-            <a href="Yogesh_Kumar_Resume.pdf?v=113" download="Yogesh_Kumar_Resume.pdf" class="btn btn--secondary">Download Resume</a>
-          </div>
-
-          <div class="hero-socials" aria-label="Social links">
-            <a class="social-pill" href="https://github.com/yogesh000v" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-            <a class="social-pill" href="https://www.linkedin.com/in/yogesh000v" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-            <button type="button" class="social-pill" data-copy="yogesh000v@gmail.com" data-copy-msg="Email copied">Email</button>
-          </div>
-
-          <dl class="facts-grid">
-            <div class="fact-item glow-card">
-              <dt class="mono">Education</dt>
-              <dd>B.Tech CSE · 2023–2027</dd>
-            </div>
-            <div class="fact-item glow-card">
-              <dt class="mono">CGPA</dt>
-              <dd>6.74 / 10</dd>
-            </div>
-            <div class="fact-item glow-card">
-              <dt class="mono">Location</dt>
-              <dd>Charkhi Dadri, Haryana</dd>
-            </div>
-          </dl>
-
-          <a href="#about-me" class="hero-scroll-cue">
-            <span class="hero-scroll-line" aria-hidden="true"></span>
-            <span>Scroll to explore</span>
-          </a>
-        </div>
-
-        <div class="hero-stage-wrap">
           <div class="hero-3d-stage" id="hero3dStage" role="img" aria-label="Interactive 3D character of Yogesh Kumar coding at a dual-monitor workstation">
             <img
               src="./assets/hero-workstation-fallback.webp?v=113"
@@ -871,15 +878,15 @@
   <button type="button" class="robot-toggle-btn mono" id="toggleRobotBtn" aria-pressed="false">Hide robot</button>
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=139" defer></script>
+  <script src="script.js?v=141" defer></script>
   <script src="portfolio-plus.js?v=133" defer></script>
   <script src="motion-engine.js?v=137" defer></script>
   <script src="stone-intro.js?v=133" defer></script>
-  <script src="pendant-lights.js?v=133" defer></script>
-  <script type="module" src="avatar-scene.js?v=134"></script>
+  <script src="pendant-lights.js?v=141" defer></script>
+  <script type="module" src="avatar-scene.js?v=141"></script>
   <script type="module" src="astronaut-scene.js?v=138"></script>
   <script type="module" src="resume-presenter.js?v=134"></script>
-  <script src="sky.js?v=139" defer></script>
+  <script src="sky.js?v=141" defer></script>
   <script src="enhancements.js?v=139" defer></script>
 </body>
 </html>

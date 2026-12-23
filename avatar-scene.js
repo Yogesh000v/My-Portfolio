@@ -651,7 +651,8 @@ function initResumeWorkstation() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
 
-  scene.add(new THREE.HemisphereLight(0xf4f7fb, 0x090a10, 0.92));
+  const hemiLight = new THREE.HemisphereLight(0xf4f7fb, 0x090a10, 0.92);
+  scene.add(hemiLight);
   const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.85);
   keyLight.position.set(1.5, 2.8, 2.6);
   scene.add(keyLight);
@@ -664,6 +665,17 @@ function initResumeWorkstation() {
   const monitorLight = new THREE.PointLight(PALETTE.gold, 0.85, 3.2);
   monitorLight.position.set(0, 1.1, 0.62);
   scene.add(monitorLight);
+
+  const COLOR_LIGHT_ON = new THREE.Color(PALETTE.gold);
+  const COLOR_MONITOR_COOL = new THREE.Color(0x4da6ff);
+  let lightTarget = 1;
+  try {
+    if (localStorage.getItem('portfolio_hero_light') === 'off') lightTarget = 0;
+  } catch (_) {}
+  let lightMix = lightTarget;
+  window.addEventListener('portfolio:hero-light', (e) => {
+    lightTarget = e.detail && e.detail.on === false ? 0 : 1;
+  });
 
   const ws = buildWorkstation();
   scene.add(ws.group);
@@ -788,6 +800,20 @@ function initResumeWorkstation() {
     const dt = Math.min(0.05, clock.getDelta());
     const elapsed = clock.getElapsedTime();
     frameCounter++;
+
+    // Smooth 0.4s fade between Light ON (warm studio) and Light OFF (cool blue PC glow)
+    if (Math.abs(lightTarget - lightMix) > 0.002) {
+      lightMix += (lightTarget - lightMix) * Math.min(1, dt * 8.5);
+    } else {
+      lightMix = lightTarget;
+    }
+    hemiLight.intensity = 0.14 + 0.78 * lightMix;
+    keyLight.intensity = 0.08 + 1.77 * lightMix;
+    goldRim.intensity = 0.06 + 1.69 * lightMix;
+    iceRim.intensity = 0.10 + 1.25 * lightMix;
+    monitorLight.intensity = 1.55 - 0.70 * lightMix;
+    monitorLight.distance = 3.6 - 0.4 * lightMix;
+    monitorLight.color.lerpColors(COLOR_MONITOR_COOL, COLOR_LIGHT_ON, lightMix);
 
     curLook.x += (targetLook.x - curLook.x) * 0.08;
     curLook.y += (targetLook.y - curLook.y) * 0.08;

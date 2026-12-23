@@ -80,10 +80,56 @@
     };
   });
 
+  const LIGHT_KEY = 'portfolio_hero_light';
+  let userLightOn = true;
+  try {
+    userLightOn = localStorage.getItem(LIGHT_KEY) !== 'off';
+  } catch (_) {}
+
+  const pullBtn = document.getElementById('pendantPullBtn');
+  let ropeStretch = 0;
+  let ropeStretchVel = 0;
+  let ropeSwing = 0;
+  let ropeSwingVel = 0;
+  let audioCtx = null;
+
+  function playSoftClick() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.028);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.032);
+    } catch (_) {}
+  }
+
   let shards = [];
   let flashes = [];
   let rafId = 0;
   let lastFrame = 0;
+
+  function isEffectiveLightOn() {
+    return userLightOn && !bulbs.every((b) => b.broken);
+  }
+
+  function syncLightState() {
+    const on = isEffectiveLightOn();
+    container.classList.toggle('is-lights-off', !on);
+    document.documentElement.classList.toggle('hero-lights-off', !on);
+    if (pullBtn) pullBtn.setAttribute('aria-pressed', String(on));
+    window.dispatchEvent(new CustomEvent('portfolio:hero-light', { detail: { on } }));
+  }
 
   function ensureRunning() {
     if (!rafId) {
@@ -94,7 +140,7 @@
 
   function applyGlow(b) {
     if (!b.glowEl) return;
-    if (b.broken) {
+    if (b.broken || !isEffectiveLightOn()) {
       b.glowEl.style.opacity = '0';
       return;
     }
@@ -204,6 +250,24 @@
       applyGlow(b);
     }
 
+    // Pull-rope stretch + spring-back swing physics
+    if (pullBtn && !REDUCED_MOTION) {
+      ropeStretchVel += (-95 * ropeStretch - 11 * ropeStretchVel) * dt;
+      ropeStretch += ropeStretchVel * dt;
+      ropeSwingVel += (-36 * ropeSwing - 4.2 * ropeSwingVel) * dt;
+      ropeSwing += ropeSwingVel * dt;
+      if (Math.abs(ropeStretch) > 0.002 || Math.abs(ropeStretchVel) > 0.01 || Math.abs(ropeSwing) > 0.04 || Math.abs(ropeSwingVel) > 0.08) {
+        anyActive = true;
+        pullBtn.style.transform = `rotate(${ropeSwing.toFixed(2)}deg) scaleY(${(1 + ropeStretch).toFixed(3)})`;
+      } else {
+        ropeStretch = 0;
+        ropeStretchVel = 0;
+        ropeSwing = 0;
+        ropeSwingVel = 0;
+        pullBtn.style.transform = '';
+      }
+    }
+
     // Draw shatter flash, glass shards & sparks
     if (ctx && (shards.length > 0 || flashes.length > 0)) {
       const w = canvas.clientWidth;
@@ -294,6 +358,7 @@
       pushBulb(b, (Math.random() < 0.5 ? -1 : 1) * TAP_IMPULSE * 10);
     }
     applyGlow(b);
+    syncLightState();
     ensureRunning();
   }
 
@@ -312,11 +377,55 @@
       if (b.respawnTimer) clearTimeout(b.respawnTimer);
       b.respawnTimer = setTimeout(() => restoreBulb(b, null), RESPAWN_MS);
       applyGlow(b);
+      syncLightState();
       ensureRunning();
     } else {
       restoreBulb(b, clientX);
     }
   }
+
+  if (pullBtn) {
+    let draggingRope = false;
+    let dragStartY = 0;
+
+    const triggerPullToggle = () => {
+      userLightOn = !userLightOn;
+      try {
+        localStorage.setItem(LIGHT_KEY, userLightOn ? 'on' : 'off');
+      } catch (_) {}
+      playSoftClick();
+      if (!REDUCED_MOTION) {
+        ropeStretch = 0.22;
+        ropeStretchVel = -0.5;
+        ropeSwingVel += (Math.random() < 0.5 ? -1 : 1) * 58;
+      }
+      syncLightState();
+      bulbs.forEach(applyGlow);
+      ensureRunning();
+    };
+
+    pullBtn.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      draggingRope = true;
+      dragStartY = e.clientY;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!draggingRope || REDUCED_MOTION) return;
+      const dy = Math.max(0, Math.min(26, e.clientY - dragStartY));
+      ropeStretch = dy / 90;
+      ensureRunning();
+    }, { passive: true });
+    window.addEventListener('pointerup', () => {
+      draggingRope = false;
+    }, { passive: true });
+
+    pullBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      triggerPullToggle();
+    });
+  }
+
+  syncLightState();
 
   bulbs.forEach((b) => {
     applyGlow(b);

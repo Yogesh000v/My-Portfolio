@@ -770,15 +770,76 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   position: relative;
   overflow-x: clip;
 }
-/* Top-right hanging pendant bulbs trio (physics pendulum driven by pendant-lights.js) */
+/* Hanging pendant bulbs trio centered above the 3D desk (#hero3dStage) */
 .hero-pendant-lights {
+  position: relative;
+  margin: -12px auto -24px;
+  width: clamp(92px, 12vw, 132px);
+  pointer-events: none;
+  z-index: 6;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+.hero-pendant-lights.is-lights-off .pendant-glow-layer,
+.hero-pendant-lights.is-lights-off .pendant-desk-cone {
+  opacity: 0 !important;
+}
+.hero-pendant-lights.is-lights-off .pendant-breakable {
+  opacity: 0.34;
+}
+.pendant-desk-cone {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translateX(-50%);
+  width: clamp(220px, 34vw, 390px);
+  height: clamp(180px, 26vw, 290px);
+  background: radial-gradient(ellipse 56% 78% at 50% 6%, rgba(255, 224, 166, 0.22), rgba(255, 210, 140, 0.08) 48%, rgba(255, 210, 140, 0) 78%);
+  pointer-events: none;
+  z-index: -1;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+.pendant-pull-btn {
   position: absolute;
   top: 0;
-  right: clamp(6px, 2.5vw, 38px);
-  width: clamp(72px, 10vw, 126px);
+  right: -34px;
+  width: 44px;
+  height: 112px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  touch-action: manipulation;
+  transform-origin: 50% 0%;
+  will-change: transform;
+}
+.pendant-pull-btn:focus-visible {
+  outline: 2px solid #2997ff;
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+.pendant-rope-svg {
+  width: 24px;
+  height: 108px;
+  overflow: visible;
   pointer-events: none;
-  z-index: 2;
-  opacity: 1;
+}
+@media (max-width: 767px) {
+  .hero-pendant-lights {
+    width: 96px;
+    margin: -6px auto -16px;
+  }
+  .pendant-pull-btn {
+    right: -30px;
+    height: 96px;
+  }
 }
 .pendant-svg {
   display: block;
@@ -807,6 +868,7 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   opacity: 0.72;
   will-change: opacity;
   pointer-events: none;
+  transition: opacity 0.4s ease;
 }
 /* Shattered bulb state: instant hide on break, smooth warm fade-in on auto respawn */
 .pendant-breakable {
