@@ -1,16 +1,16 @@
-const CACHE_NAME = 'yogesh-clean-ui-v135';
+const CACHE_NAME = 'yogesh-clean-ui-v136';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=135',
-  './apple.css?v=135',
-  './script.js?v=135',
+  './styles.css?v=136',
+  './apple.css?v=136',
+  './script.js?v=136',
   './portfolio-plus.js?v=133',
   './motion-engine.js?v=133',
   './stone-intro.js?v=133',
   './pendant-lights.js?v=133',
   './avatar-scene.js?v=134',
-  './astronaut-scene.js?v=135',
+  './astronaut-scene.js?v=136',
   './resume-presenter.js?v=134',
   './sky.js?v=133',
   './assets/astronaut-still.svg',

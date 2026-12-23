@@ -957,13 +957,14 @@ header, main, footer {
 }
 .astro-slot {
   pointer-events: none;
+  user-select: none;
   position: relative;
   display: grid;
   place-items: center;
-  width: 148px;
-  height: 148px;
+  width: 140px;
+  height: 140px;
   flex-shrink: 0;
-  z-index: 4;
+  z-index: 42;
 }
 .astro-slot--hero {
   position: absolute;
@@ -977,6 +978,14 @@ header, main, footer {
   z-index: 42;
   will-change: transform;
 }
+.astro-trail-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 41;
+}
 .astro-canvas {
   display: block;
   width: 100%;
@@ -984,8 +993,8 @@ header, main, footer {
 }
 .astro-still {
   display: block;
-  width: 120px;
-  height: 120px;
+  width: 104px;
+  height: 104px;
   object-fit: contain;
   filter: drop-shadow(0 6px 18px rgba(41, 151, 255, 0.25));
 }
@@ -995,44 +1004,58 @@ header, main, footer {
 .astro-slot.is-still .astro-still {
   display: block;
 }
-.contact-head-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
+.robot-toggle-btn {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 43;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 231, 255, 0.16);
+  background: rgba(11, 15, 28, 0.78);
+  color: #dce7ff;
+  font-size: max(0.75rem, 12px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease;
 }
-.contact-head-row .section-head {
-  margin-bottom: 0;
-  flex: 1 1 320px;
+.robot-toggle-btn:hover {
+  border-color: #2997ff;
+  background: rgba(17, 26, 48, 0.9);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (pointer: coarse) {
   .astro-slot--hero {
-    position: static;
-    margin-top: 8px;
-    width: 112px;
-    height: 112px;
+    width: 96px;
+    height: 96px;
   }
-  .astro-slot--contact {
-    width: 112px;
-    height: 112px;
-  }
-  .astro-still {
-    width: 104px;
-    height: 104px;
-  }
-  .astro-canvas {
-    display: none;
+  .astro-slot--hero.is-still {
+    position: fixed;
+    top: auto;
+    left: auto;
+    right: 14px;
+    bottom: 16px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .astro-canvas {
-    display: none;
+  .astro-canvas,
+  .astro-trail-canvas {
+    display: none !important;
+  }
+  .astro-slot--hero {
+    position: fixed;
+    top: auto;
+    left: auto;
+    right: 14px;
+    bottom: 16px;
+    width: 96px;
+    height: 96px;
   }
   .astro-still {
     display: block !important;
+    width: 96px;
+    height: 96px;
   }
 }
