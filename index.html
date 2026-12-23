@@ -54,8 +54,8 @@
     }
   }
   </script>
-  <link rel="preload" href="./assets/model.glb?v=108" as="fetch" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=108">
+  <link rel="preload" href="./assets/model.glb?v=109" as="fetch" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=109">
 </head>
 <body>
   <!-- Shared SVG filters & gradients for carved 3D rock hero heading (evaluated once per static glyph layer) -->
@@ -130,7 +130,7 @@
       <strong>Yogesh Kumar</strong> — Full-Stack Developer &amp; B.Tech CSE '27.
       <a href="https://github.com/yogesh000v" style="color:#B8F34A;margin-left:8px;">GitHub</a>
       <a href="https://www.linkedin.com/in/yogesh000v" style="color:#B8F34A;margin-left:8px;">LinkedIn</a>
-      <a href="Yogesh_Kumar_Resume.pdf?v=108" style="color:#B8F34A;margin-left:8px;">Resume PDF</a>
+      <a href="Yogesh_Kumar_Resume.pdf?v=109" style="color:#B8F34A;margin-left:8px;">Resume PDF</a>
     </div>
   </noscript>
 
@@ -275,11 +275,13 @@
             <rect x="43" y="42" width="17" height="8" rx="3" fill="url(#socketGrad)"/>
             <path d="M39 50 H64 L66 70 Q51.5 74 37 70 Z" fill="url(#socketGrad)"/>
             <rect x="37" y="68" width="29" height="4" rx="2" fill="#2d3138"/>
-            <path d="M40 72 C40 83 31 87 31 101 C31 113 40 121 51.5 121 C63 121 72 113 72 101 C72 87 63 83 63 72 Z"
-                  fill="url(#amberBulbGrad)" stroke="rgba(255,179,71,0.55)" stroke-width="0.9"/>
-            <path d="M48 76 L47 93 L51.5 96 L56 93 L55 76" stroke="#ffefd2" stroke-width="1.05" fill="none"/>
-            <path d="M47 93 Q51.5 89 56 93" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" fill="none"/>
-            <path d="M37 92 C35 98 37 107 42 112" stroke="rgba(255,248,234,0.58)" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+            <g class="pendant-breakable">
+              <path d="M40 72 C40 83 31 87 31 101 C31 113 40 121 51.5 121 C63 121 72 113 72 101 C72 87 63 83 63 72 Z"
+                    fill="url(#amberBulbGrad)" stroke="rgba(255,179,71,0.55)" stroke-width="0.9"/>
+              <path d="M48 76 L47 93 L51.5 96 L56 93 L55 76" stroke="#ffefd2" stroke-width="1.05" fill="none"/>
+              <path d="M47 93 Q51.5 89 56 93" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+              <path d="M37 92 C35 98 37 107 42 112" stroke="rgba(255,248,234,0.58)" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+            </g>
           </g>
 
           <!-- 2. Right: Spiral CFL bulb (cool white #DDEBFF) -->
@@ -292,12 +294,14 @@
             <rect x="157" y="56" width="17" height="8" rx="3" fill="url(#socketGrad)"/>
             <path d="M152 64 H179 L181 86 Q165.5 90 150 86 Z" fill="url(#socketGrad)"/>
             <rect x="150" y="84" width="31" height="4" rx="2" fill="#2d3138"/>
-            <rect x="151" y="88" width="29" height="10" rx="4" fill="#d8e3f2"/>
-            <g stroke="#b8cbe6" stroke-width="0.65">
-              <rect x="145" y="99" width="41" height="8.5" rx="4.2" fill="url(#cflTubeGrad)" transform="rotate(-7 165.5 103)"/>
-              <rect x="145" y="110" width="41" height="8.5" rx="4.2" fill="url(#cflTubeGrad)" transform="rotate(-7 165.5 114)"/>
-              <rect x="146" y="121" width="39" height="8.5" rx="4.2" fill="url(#cflTubeGrad)" transform="rotate(-7 165.5 125)"/>
-              <rect x="149" y="132" width="33" height="8" rx="4" fill="url(#cflTubeGrad)" transform="rotate(-7 165.5 136)"/>
+            <g class="pendant-breakable">
+              <rect x="151" y="88" width="29" height="10" rx="4" fill="#d8e3f2"/>
+              <g stroke="#b8cbe6" stroke-width="0.65">
+                <rect x="145" y="99" width="41" height="8.5" rx="4.2" fill="url(#cflTubeGrad)" transform="rotate(-7 165.5 103)"/>
+                <rect x="145" y="110" width="41" height="8.5" rx="4.2" fill="url(#cflTubeGrad)" transform="rotate(-7 165.5 114)"/>
+                <rect x="146" y="121" width="39" height="8.5" rx="4.2" fill="url(#cflTubeGrad)" transform="rotate(-7 165.5 125)"/>
+                <rect x="149" y="132" width="33" height="8" rx="4" fill="url(#cflTubeGrad)" transform="rotate(-7 165.5 136)"/>
+              </g>
             </g>
           </g>
 
@@ -311,17 +315,19 @@
             <rect x="99" y="90" width="20" height="9" rx="3.5" fill="url(#socketGrad)"/>
             <path d="M93 99 H125 L128 128 Q109 133 90 128 Z" fill="url(#socketGrad)"/>
             <rect x="90" y="126" width="38" height="5" rx="2.5" fill="#2d3138"/>
-            <path d="M95 131 H123 L135 168 H83 Z" fill="url(#ledNeckGrad)"/>
-            <g stroke="#5b616b" stroke-width="1.6" stroke-linecap="round">
-              <line x1="96" y1="136" x2="87" y2="164"/>
-              <line x1="101" y1="136" x2="95" y2="164"/>
-              <line x1="106" y1="136" x2="103" y2="164"/>
-              <line x1="112" y1="136" x2="115" y2="164"/>
-              <line x1="117" y1="136" x2="123" y2="164"/>
-              <line x1="122" y1="136" x2="131" y2="164"/>
+            <g class="pendant-breakable">
+              <path d="M95 131 H123 L135 168 H83 Z" fill="url(#ledNeckGrad)"/>
+              <g stroke="#5b616b" stroke-width="1.6" stroke-linecap="round">
+                <line x1="96" y1="136" x2="87" y2="164"/>
+                <line x1="101" y1="136" x2="95" y2="164"/>
+                <line x1="106" y1="136" x2="103" y2="164"/>
+                <line x1="112" y1="136" x2="115" y2="164"/>
+                <line x1="117" y1="136" x2="123" y2="164"/>
+                <line x1="122" y1="136" x2="131" y2="164"/>
+              </g>
+              <path d="M83 168 H135 C137 183 131 206 109 206 C87 206 81 183 83 168 Z" fill="url(#ledDomeGrad)"/>
+              <ellipse cx="109" cy="186" rx="22" ry="16" fill="#ffffff" opacity="0.62"/>
             </g>
-            <path d="M83 168 H135 C137 183 131 206 109 206 C87 206 81 183 83 168 Z" fill="url(#ledDomeGrad)"/>
-            <ellipse cx="109" cy="186" rx="22" ry="16" fill="#ffffff" opacity="0.62"/>
           </g>
         </svg>
       </div>
@@ -336,7 +342,7 @@
 
           <div class="hero-actions">
             <a href="#work" class="btn btn--primary">View Work</a>
-            <a href="Yogesh_Kumar_Resume.pdf?v=108" download="Yogesh_Kumar_Resume.pdf" class="btn btn--secondary">Download PDF</a>
+            <a href="Yogesh_Kumar_Resume.pdf?v=109" download="Yogesh_Kumar_Resume.pdf" class="btn btn--secondary">Download PDF</a>
           </div>
 
           <dl class="facts-grid">
@@ -358,7 +364,7 @@
         <div class="hero-stage-wrap">
           <div class="hero-3d-stage" id="hero3dStage" role="img" aria-label="Interactive 3D character of Yogesh Kumar coding at a dual-monitor workstation">
             <img
-              src="./assets/hero-workstation-fallback.webp?v=108"
+              src="./assets/hero-workstation-fallback.webp?v=109"
               alt="Developer workstation preview"
               class="hero-3d-fallback"
               width="800"
@@ -585,7 +591,7 @@
 
             <div class="channel-actions">
               <a class="btn btn--secondary btn--sm" href="resume.html">Printable Resume</a>
-              <a class="btn btn--secondary btn--sm" href="Yogesh_Kumar_Resume.pdf?v=108" download="Yogesh_Kumar_Resume.pdf">Download PDF</a>
+              <a class="btn btn--secondary btn--sm" href="Yogesh_Kumar_Resume.pdf?v=109" download="Yogesh_Kumar_Resume.pdf">Download PDF</a>
             </div>
           </aside>
         </div>
@@ -623,22 +629,22 @@
           <h3 class="card-title" id="pdfModalTitle">Yogesh Kumar</h3>
         </div>
         <div class="modal-head-actions">
-          <a href="Yogesh_Kumar_Resume.pdf?v=108" download="Yogesh_Kumar_Resume.pdf" class="btn btn--primary btn--sm">Download PDF</a>
+          <a href="Yogesh_Kumar_Resume.pdf?v=109" download="Yogesh_Kumar_Resume.pdf" class="btn btn--primary btn--sm">Download PDF</a>
           <button type="button" class="btn btn--secondary btn--sm" id="pdfModalClose" aria-label="Close PDF viewer">Close</button>
         </div>
       </div>
       <div class="modal-body modal-body--pdf">
-        <iframe src="Yogesh_Kumar_Resume.pdf?v=108#toolbar=1&navpanes=0" title="Yogesh Kumar Resume PDF" class="pdf-iframe"></iframe>
+        <iframe src="Yogesh_Kumar_Resume.pdf?v=109#toolbar=1&navpanes=0" title="Yogesh Kumar Resume PDF" class="pdf-iframe"></iframe>
       </div>
     </div>
   </div>
 
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=108" defer></script>
-  <script src="stone-intro.js?v=108" defer></script>
-  <script src="pendant-lights.js?v=108" defer></script>
-  <script type="module" src="avatar-scene.js?v=108"></script>
-  <script type="module" src="resume-presenter.js?v=108"></script>
+  <script src="script.js?v=109" defer></script>
+  <script src="stone-intro.js?v=109" defer></script>
+  <script src="pendant-lights.js?v=109" defer></script>
+  <script type="module" src="avatar-scene.js?v=109"></script>
+  <script type="module" src="resume-presenter.js?v=109"></script>
 </body>
 </html>

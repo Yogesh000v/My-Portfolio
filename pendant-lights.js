@@ -1,11 +1,12 @@
 /* =========================================================================
-   HANGING PENDANT BULBS — DAMPED PENDULUM PHYSICS & HOVER GLOW (v108)
-   - Only the bulb under the cursor (or tapped on mobile) moves.
-   - Real damped pendulum anchored at the top of each bulb's own wire.
-   - Cursor push direction & velocity control swing amplitude (capped ~20°).
-   - Smooth hover glow boost via opacity only (transform + opacity = 60fps).
-   - Sleeps completely (0 rAF overhead) once all bulbs settle.
-   - Respects prefers-reduced-motion. Zero external libraries.
+   HANGING PENDANT BULBS — PENDULUM PHYSICS, GLOW & CLICK-TO-SHATTER (v109)
+   - Only the bulb under the cursor moves (damped pendulum from wire top).
+   - Faster cursor = bigger swing (capped ~20°), natural damping.
+   - Smooth hover glow boost via opacity only.
+   - Clicking/tapping a bulb shatters it with jagged glass shards, sparks,
+     flash & recoil swing, leaving the empty dangling socket. Clicking the
+     socket again replaces the bulb so you can shatter it again!
+   - Sleeps at 0% CPU once settled & shards fade. Zero external libraries.
    ========================================================================= */
 
 (function () {
@@ -16,36 +17,69 @@
 
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* --- TUNABLE SWING & GLOW PARAMETERS --- */
-  const MAX_ANGLE_DEG = 20;    // Maximum pendulum swing angle in degrees
-  const STIFFNESS = 26;        // Pendulum restoring spring (higher = faster swing)
-  const DAMPING = 2.6;         // Natural damping (lower = swings longer before settling)
-  const CURSOR_PUSH = 0.085;   // Velocity multiplier from horizontal cursor movement
-  const TAP_IMPULSE = 3.6;     // Impulse speed when tapped on mobile (rad/s-like deg factor)
-  const HOVER_GLOW_BOOST = 0.38; // Extra opacity added to the bulb's glow while hovered/tapped
-  const GLOW_LERP = 0.14;      // Smoothness of glow brighten/fade transition
+  /* --- TUNABLE SWING, GLOW & SHATTER PARAMETERS --- */
+  const MAX_ANGLE_DEG = 20;      // Maximum pendulum swing angle in degrees
+  const STIFFNESS = 26;          // Pendulum restoring spring (higher = faster swing)
+  const DAMPING = 2.6;           // Natural damping (lower = swings longer)
+  const CURSOR_PUSH = 0.085;     // Velocity multiplier from cursor movement
+  const TAP_IMPULSE = 3.6;       // Recoil impulse on shatter / tap
+  const HOVER_GLOW_BOOST = 0.38; // Extra opacity while hovered
+  const GLOW_LERP = 0.14;        // Smoothness of glow fade
+
+  const SHARD_COLORS = {
+    incandescent: ['#fff8ea', '#ffe2b0', '#ffb347', '#f59e0b'],
+    led:          ['#ffffff', '#fff4e0', '#e5e7eb', '#cbd5e1'],
+    cfl:          ['#ffffff', '#f5f9ff', '#ddebff', '#93c5fd']
+  };
+  const FLASH_COLORS = {
+    incandescent: 'rgba(255, 224, 150, 0.92)',
+    led:          'rgba(255, 250, 235, 0.95)',
+    cfl:          'rgba(221, 235, 255, 0.95)'
+  };
+
+  // Create lightweight shard/spark overlay <canvas> attached to hero section
+  const hero = container.closest('.hero-section') || container.parentElement;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'pendant-shatter-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  if (hero) hero.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    if (!hero) return;
+    const r = hero.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(r.width * dpr));
+    canvas.height = Math.max(1, Math.floor(r.height * dpr));
+    canvas.style.width = r.width + 'px';
+    canvas.style.height = r.height + 'px';
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas, { passive: true });
 
   const bulbEls = Array.from(container.querySelectorAll('.pendant-item'));
   if (!bulbEls.length) return;
 
-  const bulbs = bulbEls.map((el, idx) => {
+  const bulbs = bulbEls.map((el) => {
+    const type = el.getAttribute('data-bulb') || 'led';
     const glowEl = el.querySelector('.pendant-glow-layer');
     return {
       el,
+      type,
       glowEl,
-      idx,
+      broken: false,
       angle: 0,
       vel: 0,
       hovered: false,
       curBoost: 0,
-      tapBoost: 0,
       lastClientX: null,
       lastTime: 0
     };
   });
 
-  if (REDUCED_MOTION) return;
-
+  let shards = [];
+  let flashes = [];
   let rafId = 0;
   let lastFrame = 0;
 
@@ -58,8 +92,73 @@
 
   function applyGlow(b) {
     if (!b.glowEl) return;
+    if (b.broken) {
+      b.glowEl.style.opacity = '0';
+      return;
+    }
     const total = Math.min(1, 0.72 + b.curBoost);
     b.glowEl.style.opacity = total.toFixed(3);
+  }
+
+  function spawnShatter(b) {
+    if (REDUCED_MOTION || !hero || !ctx) return;
+    resizeCanvas();
+    const heroRect = hero.getBoundingClientRect();
+    const br = b.el.getBoundingClientRect();
+    // Center burst around the glass bulb (lower ~68% of the hanging SVG group)
+    const cx = br.left - heroRect.left + br.width * 0.5;
+    const cy = br.top - heroRect.top + br.height * 0.68;
+    const palette = SHARD_COLORS[b.type] || SHARD_COLORS.led;
+
+    flashes.push({
+      x: cx,
+      y: cy,
+      r: 10,
+      maxR: 56,
+      alpha: 0.95,
+      color: FLASH_COLORS[b.type] || FLASH_COLORS.led,
+      life: 0,
+      maxLife: 0.22
+    });
+
+    // Jagged glass shards
+    for (let i = 0; i < 20; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 75 + Math.random() * 210;
+      const size = 2.6 + Math.random() * 5.2;
+      shards.push({
+        x: cx + (Math.random() - 0.5) * 14,
+        y: cy + (Math.random() - 0.5) * 14,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 45,
+        size,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 16,
+        color: palette[i % palette.length],
+        isSpark: false,
+        life: 0,
+        maxLife: 0.75 + Math.random() * 0.55
+      });
+    }
+
+    // Tiny bright filament sparks
+    for (let i = 0; i < 12; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 110 + Math.random() * 240;
+      shards.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 65,
+        size: 1.4 + Math.random() * 1.8,
+        rot: 0,
+        vRot: 0,
+        color: palette[0],
+        isSpark: true,
+        life: 0,
+        maxLife: 0.35 + Math.random() * 0.30
+      });
+    }
   }
 
   function step(now) {
@@ -71,41 +170,95 @@
     for (let i = 0; i < bulbs.length; i++) {
       const b = bulbs[i];
 
-      // Damped harmonic pendulum physics
-      const accel = -STIFFNESS * b.angle - DAMPING * b.vel;
-      b.vel += accel * dt;
-      b.angle += b.vel * dt;
+      if (!REDUCED_MOTION) {
+        const accel = -STIFFNESS * b.angle - DAMPING * b.vel;
+        b.vel += accel * dt;
+        b.angle += b.vel * dt;
 
-      if (b.angle > MAX_ANGLE_DEG) {
-        b.angle = MAX_ANGLE_DEG;
-        if (b.vel > 0) b.vel *= -0.35;
-      } else if (b.angle < -MAX_ANGLE_DEG) {
-        b.angle = -MAX_ANGLE_DEG;
-        if (b.vel < 0) b.vel *= -0.35;
+        if (b.angle > MAX_ANGLE_DEG) {
+          b.angle = MAX_ANGLE_DEG;
+          if (b.vel > 0) b.vel *= -0.35;
+        } else if (b.angle < -MAX_ANGLE_DEG) {
+          b.angle = -MAX_ANGLE_DEG;
+          if (b.vel < 0) b.vel *= -0.35;
+        }
+
+        if (Math.abs(b.angle) > 0.04 || Math.abs(b.vel) > 0.08) {
+          anyActive = true;
+        } else {
+          b.angle = 0;
+          b.vel = 0;
+        }
+        b.el.style.transform = b.angle === 0 ? '' : `rotate(${b.angle.toFixed(2)}deg)`;
       }
 
-      if (Math.abs(b.angle) > 0.04 || Math.abs(b.vel) > 0.08) {
-        anyActive = true;
-      } else if (Math.abs(b.angle) <= 0.04 && Math.abs(b.vel) <= 0.08) {
-        b.angle = 0;
-        b.vel = 0;
-      }
-
-      // Apply transform strictly to that bulb's <g> (wire + socket + bulb together)
-      b.el.style.transform = b.angle === 0 ? '' : `rotate(${b.angle.toFixed(2)}deg)`;
-
-      // Smooth glow fade-in / fade-out
-      if (b.tapBoost > 0) {
-        b.tapBoost = Math.max(0, b.tapBoost - dt * 1.4);
-      }
-      const targetBoost = Math.max(b.hovered ? HOVER_GLOW_BOOST : 0, b.tapBoost);
+      const targetBoost = (!b.broken && b.hovered) ? HOVER_GLOW_BOOST : 0;
       b.curBoost += (targetBoost - b.curBoost) * GLOW_LERP;
-      if (Math.abs(targetBoost - b.curBoost) > 0.004 || b.tapBoost > 0) {
+      if (Math.abs(targetBoost - b.curBoost) > 0.004) {
         anyActive = true;
       } else {
         b.curBoost = targetBoost;
       }
       applyGlow(b);
+    }
+
+    // Draw shatter flash, glass shards & sparks
+    if (ctx && (shards.length > 0 || flashes.length > 0)) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        const fl = flashes[i];
+        fl.life += dt;
+        const p = fl.life / fl.maxLife;
+        if (p >= 1) { flashes.splice(i, 1); continue; }
+        anyActive = true;
+        const r = fl.r + (fl.maxR - fl.r) * (1 - Math.pow(1 - p, 2));
+        const grad = ctx.createRadialGradient(fl.x, fl.y, 1, fl.x, fl.y, r);
+        grad.addColorStop(0, fl.color);
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.save();
+        ctx.globalAlpha = fl.alpha * (1 - p);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(fl.x, fl.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (let i = shards.length - 1; i >= 0; i--) {
+        const s = shards[i];
+        s.life += dt;
+        const p = s.life / s.maxLife;
+        if (p >= 1) { shards.splice(i, 1); continue; }
+        anyActive = true;
+        s.vy += (s.isSpark ? 360 : 520) * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.rot += s.vRot * dt;
+
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.rot);
+        ctx.globalAlpha = Math.max(0, 1 - Math.pow(p, 1.4));
+        ctx.fillStyle = s.color;
+        if (s.isSpark) {
+          ctx.beginPath();
+          ctx.arc(0, 0, s.size * (1 - p * 0.4), 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-s.size * 0.9, -s.size * 0.35);
+          ctx.lineTo(s.size * 0.85, -s.size * 0.65);
+          ctx.lineTo(s.size * 0.4, s.size * 0.9);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    } else if (ctx && shards.length === 0 && flashes.length === 0) {
+      ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
     }
 
     if (anyActive) {
@@ -116,10 +269,31 @@
   }
 
   function pushBulb(b, impulse) {
-    const clamped = Math.max(-220, Math.min(220, impulse));
-    // Only kick strongly enough to stay inside natural motion
-    b.vel += clamped;
-    b.vel = Math.max(-185, Math.min(185, b.vel));
+    if (REDUCED_MOTION) return;
+    b.vel = Math.max(-210, Math.min(210, b.vel + impulse));
+    ensureRunning();
+  }
+
+  function toggleShatter(b, clientX) {
+    const rect = b.el.getBoundingClientRect();
+    const centerX = rect.left + rect.width * 0.5;
+    const dir = clientX < centerX ? 1 : -1;
+
+    if (!b.broken) {
+      // SHATTER!
+      b.broken = true;
+      b.el.classList.add('is-shattered');
+      b.el.setAttribute('title', 'Click socket to replace bulb');
+      spawnShatter(b);
+      pushBulb(b, dir * TAP_IMPULSE * 48);
+    } else {
+      // Replace fresh bulb on next click so user can break it again!
+      b.broken = false;
+      b.el.classList.remove('is-shattered');
+      b.el.removeAttribute('title');
+      pushBulb(b, dir * TAP_IMPULSE * 18);
+    }
+    applyGlow(b);
     ensureRunning();
   }
 
@@ -141,7 +315,6 @@
         const dx = e.clientX - b.lastClientX;
         const dtMs = Math.max(8, now - b.lastTime);
         const speedPxPerSec = (dx / dtMs) * 1000;
-        // Negative sign swings bulb away in the horizontal push direction around top pivot
         if (Math.abs(dx) > 0.4) {
           pushBulb(b, -speedPxPerSec * CURSOR_PUSH);
         }
@@ -156,13 +329,9 @@
       ensureRunning();
     }, { passive: true });
 
-    // Mobile tap (and desktop click) gives a clean directional pendulum tap + glow boost
-    b.el.addEventListener('pointerdown', (e) => {
-      const rect = b.el.getBoundingClientRect();
-      const centerX = rect.left + rect.width * 0.5;
-      const dir = e.clientX < centerX ? 1 : -1;
-      b.tapBoost = HOVER_GLOW_BOOST;
-      pushBulb(b, dir * TAP_IMPULSE * 24);
-    }, { passive: true });
+    // Click or mobile tap shatters the bulb (click empty socket again to replace!)
+    b.el.addEventListener('click', (e) => {
+      toggleShatter(b, e.clientX);
+    });
   });
 })();
