@@ -621,6 +621,20 @@ body::after { display: none !important; }
   border-radius: var(--radius);
   padding: 28px;
 }
+.ppt-grid {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 900px) {
+  .ppt-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 28px;
+  }
+}
+.ppt-avatar-wrap {
+  max-width: 520px;
+  width: 100%;
+  aspect-ratio: 4 / 3.05;
+}
 .ppt-screen {
   background: #0a0a0c;
   border: var(--border);

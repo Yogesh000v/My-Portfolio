@@ -66,6 +66,146 @@ const SLIDES = [
   }
 ];
 
+function createBackdropScreen() {
+  const group = new THREE.Group();
+  // Positioned right behind & slightly to the side so character stands cleanly in front without hiding text
+  group.position.set(0.24, 1.24, -0.58);
+  group.rotation.y = -0.08;
+
+  const bezelMat = new THREE.MeshStandardMaterial({ color: 0x161618, roughness: 0.35, metalness: 0.65 });
+  const accentMat = new THREE.MeshBasicMaterial({ color: 0x2997ff, transparent: true, opacity: 0.85 });
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x0e0e10, roughness: 0.4, metalness: 0.8 });
+
+  // Screen frame bezel
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.36, 1.32, 0.045), bezelMat);
+  group.add(frame);
+
+  // Slim Apple Blue rim strip along bottom edge
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.014, 0.052), accentMat);
+  rim.position.set(0, -0.665, 0.004);
+  group.add(rim);
+
+  // Slim floor stand legs
+  [-0.78, 0.78].forEach((lx) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.60, 12), legMat);
+    leg.position.set(lx, -0.96, 0);
+    group.add(leg);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.024, 0.16), legMat);
+    foot.position.set(lx, -1.24, 0.04);
+    group.add(foot);
+  });
+
+  // High-res CanvasTexture for Yogesh's live intro slide on the 3D screen
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 576;
+  const ctx = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+
+  const wrapLines = (text, maxW) => {
+    const words = String(text || '').split(' ');
+    const lines = [];
+    let line = '';
+    for (const w of words) {
+      const test = line ? line + ' ' + w : w;
+      if (ctx.measureText(test).width > maxW && line) {
+        lines.push(line);
+        line = w;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  };
+
+  const draw = (idx) => {
+    const s = SLIDES[idx] || SLIDES[0];
+    // Dark Apple presentation backdrop
+    const bg = ctx.createLinearGradient(0, 0, 1024, 576);
+    bg.addColorStop(0, '#0a0b0e');
+    bg.addColorStop(1, '#14161c');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1024, 576);
+
+    // Soft Apple Blue top-right ambient glow
+    const glow = ctx.createRadialGradient(840, 110, 10, 840, 110, 390);
+    glow.addColorStop(0, 'rgba(41, 151, 255, 0.24)');
+    glow.addColorStop(1, 'rgba(41, 151, 255, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 1024, 576);
+
+    // Top bar
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    ctx.fillRect(0, 0, 1024, 62);
+    ctx.fillStyle = '#ff5f57'; ctx.beginPath(); ctx.arc(36, 31, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#febc2e'; ctx.beginPath(); ctx.arc(64, 31, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#28c840'; ctx.beginPath(); ctx.arc(92, 31, 8, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#2997ff';
+    ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+    ctx.fillText(s.tag, 128, 39);
+
+    // Slide dots
+    for (let i = 0; i < SLIDES.length; i++) {
+      ctx.fillStyle = i === idx ? '#2997ff' : 'rgba(255,255,255,0.22)';
+      ctx.beginPath();
+      ctx.roundRect(880 + i * 28, 25, i === idx ? 20 : 12, 12, 6);
+      ctx.fill();
+    }
+
+    // Offset content slightly right so standing character on left never covers key text
+    const startX = 270;
+    const maxTextW = 700;
+
+    ctx.fillStyle = '#f5f5f7';
+    ctx.font = '700 62px system-ui, -apple-system, sans-serif';
+    ctx.fillText(s.title, startX, 168);
+
+    ctx.fillStyle = '#2997ff';
+    ctx.font = '600 25px system-ui, -apple-system, sans-serif';
+    const subLines = wrapLines(s.subtitle, maxTextW);
+    let y = 216;
+    subLines.slice(0, 2).forEach((ln) => {
+      ctx.fillText(ln, startX, y);
+      y += 32;
+    });
+
+    y += 18;
+    ctx.font = '400 23px system-ui, -apple-system, sans-serif';
+    (s.bullets || []).forEach((b) => {
+      ctx.fillStyle = '#2997ff';
+      ctx.beginPath();
+      ctx.arc(startX + 6, y - 7, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#d1d5db';
+      const lines = wrapLines(b, maxTextW - 30);
+      lines.slice(0, 2).forEach((ln) => {
+        ctx.fillText(ln, startX + 24, y);
+        y += 31;
+      });
+      y += 14;
+    });
+
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.font = '500 18px monospace';
+    ctx.fillText('yogesh000v.github.io/My-Portfolio', startX, 538);
+
+    tex.needsUpdate = true;
+  };
+  draw(0);
+
+  const screenMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.26, 1.24),
+    new THREE.MeshBasicMaterial({ map: tex })
+  );
+  screenMesh.position.set(0, 0, 0.025);
+  group.add(screenMesh);
+
+  return { group, draw };
+}
+
 function createLipSyncRig(headBone, skinHex = '#9a6852') {
   if (!headBone) return { updateMouth: () => {}, pulseWord: () => {}, setSpeaking: () => {} };
 
@@ -299,6 +439,7 @@ function initResumePresenter() {
   let started = false;
   let headLookMode = 'viewer'; // 'viewer' | 'screen'
   let lipRig = null;
+  let screenRig = null;
   let currentUtterance = null;
 
   function pickVoice() {
@@ -381,6 +522,7 @@ function initResumePresenter() {
     dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
     prevBtn.disabled = idx <= 0;
     nextBtn.disabled = idx >= SLIDES.length - 1;
+    if (screenRig) screenRig.draw(idx);
   }
   renderSlideContent(0);
 
@@ -474,9 +616,14 @@ function initResumePresenter() {
     renderer.toneMappingExposure = 1.24;
 
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
-    camera.position.set(0.08, 1.12, 3.15);
-    camera.lookAt(0, 0.86, 0);
+    camera = new THREE.PerspectiveCamera(36, 1, 0.1, 30);
+    camera.position.set(0.06, 1.18, 3.88);
+    camera.lookAt(0.12, 1.00, -0.10);
+
+    // Big sleek 3D presentation screen directly behind the speaker
+    screenRig = createBackdropScreen();
+    screenRig.draw(slideIdx);
+    scene.add(screenRig.group);
 
     scene.add(new THREE.HemisphereLight(0xf6f8fc, 0x0a0b10, 1.0));
     const key = new THREE.DirectionalLight(0xfff6ea, 1.85);
@@ -529,7 +676,7 @@ function initResumePresenter() {
         const scale = 1.66 / Math.max(0.01, size.y);
         root.scale.setScalar(scale);
         const sb = new THREE.Box3().setFromObject(root);
-        root.position.y = -sb.min.y;
+        root.position.set(-0.48, -sb.min.y, 0.08);
 
         root.traverse((o) => {
           if (o.isMesh) o.frustumCulled = false;
@@ -687,7 +834,9 @@ function initResumePresenter() {
             aimBone(bones.RightForeArm, rWr, sidePole);
 
             if (bones.Head && !paused) {
-              const wantY = headLookMode === 'screen' ? 0.26 : Math.sin(elapsed * 0.65) * 0.12;
+              // Periodically glance back toward the big screen while speaking, then look at viewer
+              const glanceBack = curName === 'EXPLAINING' && (elapsed % 6.0) > 3.6;
+              const wantY = (headLookMode === 'screen' || glanceBack) ? 0.34 : Math.sin(elapsed * 0.65) * 0.12;
               bones.Head.rotation.y += (wantY - bones.Head.rotation.y) * 0.06;
               bones.Head.rotation.x = curName === 'THANK YOU' ? 0.16 : Math.sin(elapsed * 1.4) * 0.025;
             }
