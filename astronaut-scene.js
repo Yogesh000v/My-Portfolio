@@ -4,16 +4,18 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 /* =========================================================================
-   NIGHT-SKY 3D ASTRONAUT COMPANION (v133)
+   NIGHT-SKY CUTE 3D JETPACK ASTRONAUT (v135)
    Reuses the Three.js + GLTFLoader setup from avatar-scene.js.
-   - Hero: floats gently, waves once on load, turns head toward cursor.
+   - Hero: cute chibi astronaut with jetpack; waves once on load, then flies
+     smoothly along with your cursor (banked into velocity, head tracking,
+     flaring jetpack thruster flames) without ever blocking clicks.
    - Contact: throws a paper rocket that flies off like a shooting star
      when a message is sent successfully ('portfolio:contact-sent').
-   - Lazy-loaded near viewport, paused off screen, still image on mobile /
-     prefers-reduced-motion or if the GLB/WebGL fails to load.
+   - Lazy-loaded near viewport, paused off screen, still SVG on mobile /
+     prefers-reduced-motion or if WebGL / GLB fails.
    ========================================================================= */
 
-const ASTRONAUT_URL = './assets/astronaut.glb?v=133';
+const ASTRONAUT_URL = './assets/astronaut.glb?v=135';
 const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mobileMQ = window.matchMedia('(max-width: 767px)');
 
@@ -26,6 +28,8 @@ function shouldUseStillOnly() {
 function showStillFallback(slot) {
   if (!slot) return;
   slot.classList.add('is-still');
+  slot.classList.remove('is-flying');
+  slot.style.transform = '';
   const canvas = slot.querySelector('canvas');
   if (canvas) canvas.remove();
 }
@@ -55,10 +59,10 @@ function findClip(clips, pattern, fallbackIndex = 0) {
   return clips.find((c) => pattern.test(c.name)) || clips[fallbackIndex] || null;
 }
 
-function findHeadNode(root) {
+function findNode(root, pattern) {
   let found = null;
   root.traverse((obj) => {
-    if (!found && /head/i.test(obj.name)) found = obj;
+    if (!found && pattern.test(obj.name)) found = obj;
   });
   return found;
 }
@@ -91,7 +95,6 @@ function launchPaperRocketFrom(slot) {
   const t0 = performance.now();
   const trail = [];
 
-  // Fly diagonally upward-left/right toward the upper sky like a shooting star
   const targetX = startX > w * 0.5 ? -140 : w + 140;
   const targetY = -120;
 
@@ -107,7 +110,6 @@ function launchPaperRocketFrom(slot) {
 
     ctx.clearRect(0, 0, w, h);
 
-    // Shooting star tail (white tip fading to transparent blue)
     if (trail.length > 1) {
       for (let i = 1; i < trail.length; i++) {
         const a = trail[i - 1];
@@ -126,7 +128,6 @@ function launchPaperRocketFrom(slot) {
       }
     }
 
-    // Origami paper rocket silhouette oriented along flight vector
     const prev = trail[Math.max(0, trail.length - 2)];
     const angle = Math.atan2(y - prev.y, x - prev.x);
     const rocketAlpha = p < 0.85 ? 1 : (1 - p) / 0.15;
@@ -136,7 +137,6 @@ function launchPaperRocketFrom(slot) {
     ctx.rotate(angle);
     ctx.globalAlpha = Math.max(0, rocketAlpha);
 
-    // Soft star glow
     const grad = ctx.createRadialGradient(4, 0, 1, 4, 0, 18);
     grad.addColorStop(0, 'rgba(255,255,255,0.95)');
     grad.addColorStop(0.45, 'rgba(124,196,255,0.45)');
@@ -146,7 +146,6 @@ function launchPaperRocketFrom(slot) {
     ctx.arc(4, 0, 18, 0, Math.PI * 2);
     ctx.fill();
 
-    // Paper rocket body
     ctx.fillStyle = '#f5f8ff';
     ctx.beginPath();
     ctx.moveTo(14, 0);
@@ -184,7 +183,7 @@ function createAstronautInstance(slot, mode) {
   }
 
   let initialized = false;
-  let visible = false;
+  let visible = mode === 'hero';
   let rafId = 0;
   let disposed = false;
 
@@ -194,6 +193,8 @@ function createAstronautInstance(slot, mode) {
   let mixer = null;
   let modelRoot = null;
   let headNode = null;
+  let flameL = null;
+  let flameR = null;
   let idleAction = null;
   let waveAction = null;
   let throwAction = null;
@@ -201,12 +202,27 @@ function createAstronautInstance(slot, mode) {
   let pointerPitch = 0;
   let lastTime = performance.now();
 
+  // Cursor-following jetpack flight state (Hero companion)
+  const slotW = 148;
+  const slotH = 148;
+  let targetX = Math.max(24, window.innerWidth * 0.56);
+  let targetY = 180;
+  let curX = targetX;
+  let curY = targetY;
+  let hasPointerMoved = false;
+
   const onPointerMove = (e) => {
-    if (mode !== 'hero' || !visible) return;
+    if (mode !== 'hero') return;
+    hasPointerMoved = true;
+    // Offset slightly up-right from cursor so it never covers what you click/read
+    const pad = 12;
+    targetX = THREE.MathUtils.clamp(e.clientX + 26, pad, window.innerWidth - slotW - pad);
+    targetY = THREE.MathUtils.clamp(e.clientY - slotH + 14, 68, window.innerHeight - slotH - pad);
+
     const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
     const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-    pointerYaw = THREE.MathUtils.clamp(nx * 0.34, -0.34, 0.34);
-    pointerPitch = THREE.MathUtils.clamp(ny * 0.2, -0.2, 0.2);
+    pointerYaw = THREE.MathUtils.clamp(nx * 0.36, -0.36, 0.36);
+    pointerPitch = THREE.MathUtils.clamp(ny * 0.22, -0.22, 0.22);
   };
 
   function tick(now) {
@@ -220,13 +236,40 @@ function createAstronautInstance(slot, mode) {
 
     if (mixer) mixer.update(dt);
 
-    // Gentle orbital float
-    if (modelRoot) {
-      modelRoot.position.y = Math.sin(now * 0.0018) * 0.045;
-      modelRoot.rotation.z = Math.sin(now * 0.0011) * 0.035;
+    let speedNorm = 0;
+
+    if (mode === 'hero' && hasPointerMoved) {
+      const follow = 1 - Math.exp(-dt * 6.5);
+      const dx = (targetX - curX) * follow;
+      const dy = (targetY - curY) * follow;
+      curX += dx;
+      curY += dy;
+
+      slot.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
+
+      const speed = Math.hypot(dx, dy) / Math.max(0.001, dt);
+      speedNorm = THREE.MathUtils.clamp(speed / 900, 0, 1);
+
+      if (modelRoot) {
+        const bankZ = THREE.MathUtils.clamp(-dx * 0.032, -0.45, 0.45);
+        const turnY = THREE.MathUtils.clamp(dx * 0.038, -0.55, 0.55);
+        const pitchX = THREE.MathUtils.clamp(dy * 0.018, -0.25, 0.25);
+        modelRoot.rotation.z += (bankZ - modelRoot.rotation.z) * Math.min(1, dt * 10);
+        modelRoot.rotation.y += (turnY - modelRoot.rotation.y) * Math.min(1, dt * 10);
+        modelRoot.rotation.x += (pitchX - modelRoot.rotation.x) * Math.min(1, dt * 10);
+      }
+    } else if (modelRoot) {
+      modelRoot.position.y = Math.sin(now * 0.0019) * 0.045;
+      modelRoot.rotation.z = Math.sin(now * 0.0012) * 0.04;
     }
 
-    // Smooth head tracking toward cursor in Hero
+    // Jetpack thruster flames pulse & flare up with flight speed
+    const flicker = 0.85 + Math.sin(now * 0.038) * 0.18 + Math.cos(now * 0.061) * 0.1;
+    const flameLen = (mode === 'hero' ? 0.65 + speedNorm * 1.15 : 0.45) * flicker;
+    const flameWid = 0.85 + speedNorm * 0.35;
+    if (flameL) flameL.scale.set(flameWid, flameLen, flameWid);
+    if (flameR) flameR.scale.set(flameWid, flameLen, flameWid);
+
     if (mode === 'hero' && headNode) {
       headNode.rotation.y += (pointerYaw - headNode.rotation.y) * Math.min(1, dt * 6);
       headNode.rotation.x += (pointerPitch - headNode.rotation.x) * Math.min(1, dt * 6);
@@ -258,8 +301,8 @@ function createAstronautInstance(slot, mode) {
       const gltf = await loadAstronautGLTF();
       if (disposed || shouldUseStillOnly()) return;
 
-      const w = slot.clientWidth || 160;
-      const h = slot.clientHeight || 160;
+      const w = slot.clientWidth || slotW;
+      const h = slot.clientHeight || slotH;
 
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -269,27 +312,28 @@ function createAstronautInstance(slot, mode) {
       renderer.domElement.setAttribute('aria-hidden', 'true');
 
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 20);
-      camera.position.set(0, 1.02, 3.35);
-      camera.lookAt(0, 0.96, 0);
+      camera = new THREE.PerspectiveCamera(35, w / h, 0.1, 20);
+      camera.position.set(0, 0.96, 3.3);
+      camera.lookAt(0, 0.9, 0);
 
-      // Night-sky rim + cool moonlight lighting
-      const hemi = new THREE.HemisphereLight(0xdce7ff, 0x0b1630, 1.35);
+      const hemi = new THREE.HemisphereLight(0xdce7ff, 0x0b1630, 1.45);
       scene.add(hemi);
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
       keyLight.position.set(2.2, 3.4, 3.0);
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0x2997ff, 1.4);
+      const rimLight = new THREE.DirectionalLight(0x2997ff, 1.5);
       rimLight.position.set(-2.5, 1.6, -2.0);
       scene.add(rimLight);
 
       modelRoot = SkeletonUtils.clone(gltf.scene);
-      modelRoot.scale.setScalar(0.92);
+      modelRoot.scale.setScalar(0.95);
       scene.add(modelRoot);
 
-      headNode = findHeadNode(modelRoot);
+      headNode = findNode(modelRoot, /head/i);
+      flameL = findNode(modelRoot, /^FlameL$/i);
+      flameR = findNode(modelRoot, /^FlameR$/i);
       mixer = new THREE.AnimationMixer(modelRoot);
 
       const clips = gltf.animations || [];
@@ -328,12 +372,22 @@ function createAstronautInstance(slot, mode) {
         });
       }
 
+      // Initialize Hero astronaut's starting viewport position from its slot rect before switching to fixed flight
+      if (mode === 'hero') {
+        const r = slot.getBoundingClientRect();
+        curX = r.left || targetX;
+        curY = r.top || targetY;
+        targetX = curX;
+        targetY = curY;
+        slot.classList.add('is-flying');
+        slot.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
+        visible = true;
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+      }
+
       slot.classList.add('is-ready');
       slot.appendChild(renderer.domElement);
 
-      if (mode === 'hero') {
-        window.addEventListener('pointermove', onPointerMove, { passive: true });
-      }
       if (mode === 'contact') {
         window.addEventListener('portfolio:contact-sent', () => {
           if (throwAction && idleAction) {
@@ -350,7 +404,6 @@ function createAstronautInstance(slot, mode) {
     }
   }
 
-  // 1. Lazy load only when section is near viewport
   const loadObserver = new IntersectionObserver(
     (entries) => {
       if (entries.some((e) => e.isIntersecting)) {
@@ -362,16 +415,17 @@ function createAstronautInstance(slot, mode) {
   );
   loadObserver.observe(slot);
 
-  // 2. Pause rendering when off screen
-  const visObserver = new IntersectionObserver(
-    (entries) => {
-      visible = entries.some((e) => e.isIntersecting);
-      if (visible) startLoop();
-      else stopLoop();
-    },
-    { threshold: 0.01 }
-  );
-  visObserver.observe(slot);
+  if (mode !== 'hero') {
+    const visObserver = new IntersectionObserver(
+      (entries) => {
+        visible = entries.some((e) => e.isIntersecting);
+        if (visible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.01 }
+    );
+    visObserver.observe(slot);
+  }
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') stopLoop();

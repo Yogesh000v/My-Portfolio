@@ -970,6 +970,13 @@ header, main, footer {
   top: 6px;
   left: -10px;
 }
+.astro-slot--hero.is-flying {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 42;
+  will-change: transform;
+}
 .astro-canvas {
   display: block;
   width: 100%;
