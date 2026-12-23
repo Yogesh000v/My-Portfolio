@@ -654,7 +654,7 @@ function initResumeWorkstation() {
   const hemiLight = new THREE.HemisphereLight(0xf4f7fb, 0x090a10, 0.92);
   scene.add(hemiLight);
   const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.85);
-  keyLight.position.set(1.5, 2.8, 2.6);
+  keyLight.position.set(0.4, 3.2, 1.8);
   scene.add(keyLight);
   const goldRim = new THREE.DirectionalLight(PALETTE.gold, 1.75);
   goldRim.position.set(-2.4, 2.1, -1.0);

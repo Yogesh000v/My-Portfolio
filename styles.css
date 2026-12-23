@@ -791,11 +791,21 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
 .pendant-desk-cone {
   position: absolute;
   left: 50%;
-  top: 24%;
+  top: 46%;
   transform: translateX(-50%);
-  width: clamp(260px, 38vw, 440px);
-  height: clamp(240px, 32vw, 350px);
-  background: radial-gradient(ellipse 46% 46% at 50% 48%, rgba(255, 224, 166, 0.20) 0%, rgba(255, 210, 140, 0.08) 45%, rgba(255, 210, 140, 0) 72%);
+  width: clamp(280px, 42vw, 480px);
+  height: clamp(260px, 34vw, 390px);
+  background: conic-gradient(
+    from 154deg at 50% 0%,
+    rgba(255, 244, 224, 0) 0deg,
+    rgba(255, 244, 224, 0.06) 14deg,
+    rgba(255, 244, 224, 0.14) 26deg,
+    rgba(255, 244, 224, 0.06) 38deg,
+    rgba(255, 244, 224, 0) 52deg
+  );
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.95) 14%, rgba(0, 0, 0, 0.48) 62%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.95) 14%, rgba(0, 0, 0, 0.48) 62%, rgba(0, 0, 0, 0) 100%);
+  filter: blur(18px);
   pointer-events: none;
   z-index: -1;
   opacity: 1;
