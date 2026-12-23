@@ -484,6 +484,8 @@ function initResumePresenter() {
         if (currentUtterance === utt) {
           currentUtterance = null;
           if (lipRig) lipRig.setSpeaking(false);
+          // Automatically move to next slide shortly after speech ends
+          if (!paused && inView) scheduleAutoSlide(AUTO_SLIDE_AFTER_VOICE_MS);
         }
       };
       utt.onerror = (ev) => {
@@ -494,11 +496,16 @@ function initResumePresenter() {
         if (ev && ev.error === 'not-allowed' && soundOn && !userMuted) {
           speechPendingGesture = true;
         }
+        if (!paused && inView) scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
       };
       currentUtterance = utt;
+      clearAutoSlide();
       window.speechSynthesis.speak(utt);
+      // Safety fallback in case a browser never fires onend
+      scheduleAutoSlide(Math.max(AUTO_SLIDE_FALLBACK_MS + 3500, s.caption.length * 85));
     } catch (_) {
       speechPendingGesture = true;
+      scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
     }
   }
 
@@ -561,7 +568,34 @@ function initResumePresenter() {
   const actions = {};
   let activeAction = null;
   let seqTimer = null;
+  let autoSlideTimer = null;
   let targetBodyYaw = 0.24;
+
+  const AUTO_SLIDE_FALLBACK_MS = 6500;
+  const AUTO_SLIDE_AFTER_VOICE_MS = 1100;
+
+  function clearAutoSlide() {
+    if (autoSlideTimer) {
+      clearTimeout(autoSlideTimer);
+      autoSlideTimer = null;
+    }
+  }
+
+  function advanceToNextSlide() {
+    clearAutoSlide();
+    if (paused || !inView) return;
+    slideIdx = (slideIdx + 1) % SLIDES.length;
+    renderSlideContent(slideIdx);
+    playSlideChoreography(slideIdx);
+    if (soundOn && !userMuted) speakSlide(slideIdx);
+    else scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
+  }
+
+  function scheduleAutoSlide(delayMs = AUTO_SLIDE_FALLBACK_MS) {
+    clearAutoSlide();
+    if (paused || !inView) return;
+    autoSlideTimer = setTimeout(advanceToNextSlide, delayMs);
+  }
 
   function fadeTo(name, loopOnce = false, onDone = null) {
     const next = actions[name];
@@ -648,6 +682,41 @@ function initResumePresenter() {
     screenRig = createBackdropScreen();
     screenRig.draw(slideIdx);
     scene.add(screenRig.group);
+
+    // Subtle floating ambient particles around the presenter & 3D screen
+    const pCount = 90;
+    const pPos = new Float32Array(pCount * 3);
+    const pCol = new Float32Array(pCount * 3);
+    const pBaseY = new Float32Array(pCount);
+    const pPhase = new Float32Array(pCount);
+    const cBlue = new THREE.Color(0x2997ff);
+    const cWhite = new THREE.Color(0xf5f5f7);
+    for (let i = 0; i < pCount; i++) {
+      pPos[i * 3] = (Math.random() - 0.45) * 4.2;
+      pBaseY[i] = 0.08 + Math.random() * 2.25;
+      pPos[i * 3 + 1] = pBaseY[i];
+      pPos[i * 3 + 2] = -1.1 + Math.random() * 2.1;
+      pPhase[i] = Math.random() * Math.PI * 2;
+      const col = Math.random() < 0.48 ? cBlue : cWhite;
+      pCol[i * 3] = col.r;
+      pCol[i * 3 + 1] = col.g;
+      pCol[i * 3 + 2] = col.b;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+    const stageParticles = new THREE.Points(
+      pGeo,
+      new THREE.PointsMaterial({
+        size: 0.028,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.68,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    scene.add(stageParticles);
 
     scene.add(new THREE.HemisphereLight(0xf6f8fc, 0x0a0b10, 1.0));
     const key = new THREE.DirectionalLight(0xfff6ea, 1.85);
@@ -808,6 +877,16 @@ function initResumePresenter() {
 
           if (!paused && mixer) mixer.update(dt);
 
+          // Gently drift ambient 3D particles around the stage
+          const attr = stageParticles.geometry.attributes.position;
+          for (let i = 0; i < pCount; i++) {
+            const ph = pPhase[i];
+            attr.setY(i, pBaseY[i] + Math.sin(elapsed * 0.85 + ph) * 0.09);
+            attr.setX(i, attr.getX(i) + Math.cos(elapsed * 0.3 + ph) * 0.0005);
+          }
+          attr.needsUpdate = true;
+          stageParticles.rotation.y = Math.sin(elapsed * 0.14) * 0.06;
+
           if (root) {
             root.rotation.y += (targetBodyYaw - root.rotation.y) * 0.06;
             const ry = root.rotation.y;
@@ -884,12 +963,13 @@ function initResumePresenter() {
     headLookMode = 'viewer';
     if (stateEl) stateEl.textContent = 'WAVING';
     if (soundOn && !paused && inView && !userMuted) speakSlide(slideIdx);
+    else if (!paused && inView) scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
     fadeTo('Wave', true, () => {
       if (!paused) playSlideChoreography(slideIdx);
     });
   }
 
-  // Lazy-load & auto-start presentation + voice whenever #pptStage scrolls into view
+  // Lazy-load & auto-start presentation + voice + auto-slide whenever #pptStage scrolls into view
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(
       (entries) => {
@@ -898,8 +978,12 @@ function initResumePresenter() {
         inView = nowVisible;
         if (inView) {
           loadScene();
-          if (entered && soundOn && !paused && !userMuted) speakSlide(slideIdx);
+          if (entered && !paused) {
+            if (soundOn && !userMuted) speakSlide(slideIdx);
+            else scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
+          }
         } else {
+          clearAutoSlide();
           stopSpeech();
         }
       },
@@ -913,18 +997,22 @@ function initResumePresenter() {
   prevBtn.addEventListener('click', () => {
     slideIdx = Math.max(0, slideIdx - 1);
     renderSlideContent(slideIdx);
+    clearAutoSlide();
     if (!paused) {
       playSlideChoreography(slideIdx);
       if (soundOn) speakSlide(slideIdx);
+      else scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
     }
   });
 
   nextBtn.addEventListener('click', () => {
     slideIdx = Math.min(SLIDES.length - 1, slideIdx + 1);
     renderSlideContent(slideIdx);
+    clearAutoSlide();
     if (!paused) {
       playSlideChoreography(slideIdx);
       if (soundOn) speakSlide(slideIdx);
+      else scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
     }
   });
 
@@ -932,9 +1020,11 @@ function initResumePresenter() {
     dot.addEventListener('click', () => {
       slideIdx = i;
       renderSlideContent(slideIdx);
+      clearAutoSlide();
       if (!paused) {
         playSlideChoreography(slideIdx);
         if (soundOn) speakSlide(slideIdx);
+        else scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
       }
     });
   });
@@ -945,9 +1035,12 @@ function initResumePresenter() {
     pauseBtn.textContent = paused ? 'Play' : 'Pause';
     if (paused) {
       if (seqTimer) clearTimeout(seqTimer);
+      clearAutoSlide();
       stopSpeech();
     } else if (soundOn) {
       speakSlide(slideIdx);
+    } else {
+      scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
     }
     if (stateEl) stateEl.textContent = paused ? 'PAUSED' : 'EXPLAINING';
     if (!paused && actions.Talking) fadeTo('Talking', false);

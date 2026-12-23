@@ -614,31 +614,41 @@ body::after { display: none !important; }
   box-shadow: 0 0 0 5px rgba(41, 151, 255, 0.18), 0 0 14px rgba(41, 151, 255, 0.45);
 }
 
-/* 3D PPT Stage framed in Apple Bento card */
-.ppt-stage {
-  background: var(--card);
-  border: var(--border);
-  border-radius: var(--radius);
-  padding: 28px;
+/* 3D PPT Stage — clean transparent floating stage (no heavy dark box!) */
+.ppt-stage,
+.ppt-stage:hover {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 8px 0 0;
+  transform: none;
 }
 .ppt-grid {
   grid-template-columns: 1fr;
 }
 @media (min-width: 900px) {
   .ppt-grid {
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: 28px;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 32px;
   }
 }
 .ppt-avatar-wrap {
-  max-width: 520px;
+  max-width: 540px;
   width: 100%;
   aspect-ratio: 4 / 3.05;
+  background: transparent;
 }
 .ppt-screen {
-  background: #0a0a0c;
-  border: var(--border);
-  border-radius: 18px;
+  background: rgba(22, 22, 23, 0.42);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+}
+.ppt-caption {
+  background: rgba(22, 22, 23, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
 }
 .ppt-dot.is-active { background: var(--accent); }
 .ppt-controls {
