@@ -759,3 +759,111 @@ header, main, footer {
   .reveal { opacity: 1; transform: none; transition: none; }
   .card:hover, .btn:hover, .stat-tile:hover, .social-pill:hover { transform: none; }
 }
+
+/* =========================================================================
+   REUSABLE .glow-card — ANIMATED BORDER BEAM + 300px CURSOR SPOTLIGHT (v128)
+   ========================================================================= */
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes borderBeamSpin {
+  to { --beam-angle: 360deg; }
+}
+
+.glow-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease, background 300ms ease;
+}
+
+/* Keep card text & controls crisply above spotlight & border effects */
+.glow-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* 300px soft radial cursor spotlight */
+.glow-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: radial-gradient(
+    300px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(41, 151, 255, 0.13),
+    transparent 72%
+  );
+  transition: opacity 300ms ease;
+}
+
+.glow-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px -12px rgba(41, 151, 255, 0.24);
+}
+
+.glow-card:hover::after {
+  opacity: 1;
+}
+
+/* Travelling 1px conic-gradient border beam (only rendered where CSS mask is supported) */
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  .glow-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.65;
+    background: conic-gradient(
+      from var(--beam-angle),
+      transparent 0deg,
+      transparent 290deg,
+      rgba(41, 151, 255, 0.18) 325deg,
+      var(--accent, #2997FF) 356deg,
+      transparent 360deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    transition: opacity 300ms ease;
+  }
+
+  .glow-card.is-in-view::before {
+    animation: borderBeamSpin 6s linear infinite;
+  }
+
+  .glow-card.is-in-view:hover::before {
+    animation-duration: 3s;
+    opacity: 1;
+  }
+}
+
+/* Disable cursor spotlight on touch devices */
+@media (hover: none), (pointer: coarse) {
+  .glow-card::after {
+    display: none;
+  }
+}
+
+/* Static border fallback for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .glow-card,
+  .glow-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .glow-card::before,
+  .glow-card::after {
+    display: none;
+  }
+}

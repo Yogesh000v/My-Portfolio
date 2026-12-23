@@ -152,7 +152,7 @@
         if (!p.live && !p.github) actions.push('<span class="btn btn--secondary btn--sm" aria-disabled="true">Coming Soon</span>');
 
         return `
-          <article class="card project-card">
+          <article class="card project-card glow-card">
             <div class="project-frame">${media}</div>
             <div class="project-body">
               <p class="meta-label mono">${esc(p.tag)}</p>
@@ -174,7 +174,7 @@
     el.innerHTML = PROFILE.certificates
       .map(
         (c) => `
-        <article class="card cert-card">
+        <article class="card cert-card glow-card">
           <button type="button" class="cert-preview-btn" data-open-cert="${esc(c.id)}" aria-label="Preview ${esc(c.title)}">
             <img src="${esc(c.image)}" alt="${esc(c.issuer)} — ${esc(c.title)}" loading="lazy" decoding="async">
           </button>
@@ -379,7 +379,7 @@
   /* Service Worker */
   if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=127').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=128').catch(() => {});
     });
   }
 

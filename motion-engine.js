@@ -146,10 +146,41 @@
     setTimeout(update, 180);
   }
 
+  /* 4. Reusable .glow-card: IntersectionObserver for border beam + cursor spotlight */
+  function initGlowCards() {
+    const cards = Array.from(document.querySelectorAll('.glow-card'));
+    if (!cards.length) return;
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            entry.target.classList.toggle('is-in-view', entry.isIntersecting);
+          });
+        },
+        { threshold: 0.05 }
+      );
+      cards.forEach((c) => io.observe(c));
+    } else {
+      cards.forEach((c) => c.classList.add('is-in-view'));
+    }
+
+    if (FINE_POINTER) {
+      cards.forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
+          card.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
+        }, { passive: true });
+      });
+    }
+  }
+
   function start() {
     initCleanParticles();
     initAppleReveals();
     initProjectParallax();
+    initGlowCards();
   }
 
   if (document.readyState === 'loading') {
