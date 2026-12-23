@@ -769,11 +769,27 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   overflow-x: clip;
 }
 .stone-word {
+  position: relative;
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: flex-end;
   white-space: nowrap;
   gap: 0.015em;
+  transform-origin: left center;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.stone-word:hover {
+  transform: scale(1.08);
+  z-index: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stone-word {
+    transition: none;
+  }
+  .stone-word:hover {
+    transform: none;
+  }
 }
 .stone-letter {
   display: inline-block;
