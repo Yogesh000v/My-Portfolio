@@ -451,6 +451,9 @@ function initResumePresenter() {
   if (hasSpeech && typeof window.speechSynthesis.addEventListener === 'function') {
     window.speechSynthesis.addEventListener('voiceschanged', () => {
       cachedVoices = window.speechSynthesis.getVoices() || [];
+      if (inView && soundOn && !userMuted && !paused && !speechUnlocked && !window.speechSynthesis.speaking) {
+        speakSlide(slideIdx);
+      }
     });
   }
 
@@ -491,7 +494,7 @@ function initResumePresenter() {
     const active = soundOn && !userMuted;
     soundBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
     soundBtn.classList.toggle('is-sound-on', active);
-    soundBtn.textContent = active ? (speechPendingGesture ? 'Tap for Sound' : 'Sound On') : 'Sound Off';
+    soundBtn.textContent = active ? 'Sound On' : 'Sound Off';
   }
 
   function speakSlide(idx) {
@@ -612,6 +615,7 @@ function initResumePresenter() {
     }
   };
   document.addEventListener('pointerdown', unlockSpeech, { passive: true });
+  document.addEventListener('touchstart', unlockSpeech, { passive: true });
   document.addEventListener('keydown', unlockSpeech, { passive: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopSpeech();
