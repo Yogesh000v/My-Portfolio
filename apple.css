@@ -760,6 +760,19 @@ header, main, footer {
   .card:hover, .btn:hover, .stat-tile:hover, .social-pill:hover { transform: none; }
 }
 
+/* Soft edge feather on #hero3dStage so the floor glow blends seamlessly with zero horizontal cut-off line */
+.hero-3d-stage {
+  border: 0 !important;
+  background: transparent !important;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+}
+.hero-3d-canvas {
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+}
+
 /* =========================================================================
    REUSABLE .glow-card — ANIMATED BORDER BEAM + 300px CURSOR SPOTLIGHT (v128)
    ========================================================================= */
