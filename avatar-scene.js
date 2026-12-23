@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    • Zero gaming lobby gear — 100% Full-Stack & Data Analytics resume focus
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=100';
+const MODEL_URL = './assets/model.glb?v=101';
 const BASE_CAM_ANGLE = 2.38;
 const MIN_CAM_ANGLE = 1.72;
 const MAX_CAM_ANGLE = 2.74;
@@ -660,6 +660,9 @@ function initResumeWorkstation() {
   const iceRim = new THREE.DirectionalLight(PALETTE.ice, 1.35);
   iceRim.position.set(2.3, 2.0, -0.9);
   scene.add(iceRim);
+  const frontFill = new THREE.DirectionalLight(0xfff7ed, 1.15);
+  frontFill.position.set(1.8, 1.5, -2.4);
+  scene.add(frontFill);
   const monitorLight = new THREE.PointLight(PALETTE.gold, 0.85, 3.2);
   monitorLight.position.set(0, 1.1, 0.62);
   scene.add(monitorLight);
@@ -741,11 +744,13 @@ function initResumeWorkstation() {
 
       isStaticModel = Object.keys(bones).length === 0;
       if (isStaticModel) {
-        // Static unrigged GLB: ground feet on floor and stand cleanly beside the desk
+        // Static unrigged chibi GLB: scale to ~1.0m, ground feet on floor, stand cleanly beside desk (screen-right)
+        const chibiScale = 1.0 / Math.max(0.01, size.y);
+        root.scale.setScalar(chibiScale);
         const sb = new THREE.Box3().setFromObject(root);
         baseRootY = -sb.min.y;
-        root.position.set(0.68, baseRootY, -0.10);
-        root.rotation.y = 2.42;
+        root.position.set(-0.62, baseRootY, -0.18);
+        root.rotation.y = 2.52;
       } else {
         // Seated developer pose
         if (bones.Hips) {
@@ -874,8 +879,8 @@ function initResumeWorkstation() {
     ws.mugGroup.rotation.z = 0.22 * activeSip;
 
     if (root && isStaticModel) {
-      root.position.y = baseRootY + Math.sin(elapsed * 1.7) * 0.014;
-      root.rotation.y = 2.42 + curLook.x * 0.24 + Math.sin(elapsed * 0.7) * 0.04;
+      root.position.y = baseRootY + Math.sin(elapsed * 1.7) * 0.012;
+      root.rotation.y = 2.52 + curLook.x * 0.22 + Math.sin(elapsed * 0.7) * 0.04;
     } else if (root) {
       if (bones.Spine2) bones.Spine2.rotation.x = 0.05 + Math.sin(elapsed * 2.1) * 0.018 - sipW * 0.08;
       const tapL = Math.max(0, Math.sin(elapsed * 13.5)) * 0.020 * typingActive;

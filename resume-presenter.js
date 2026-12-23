@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    Wave, Point at Screen, Explaining (alternating palms), and Thank You nod.
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=100';
+const MODEL_URL = './assets/model.glb?v=101';
 const FADE_SEC = 0.38;
 
 const SLIDES = [
@@ -348,6 +348,9 @@ function initResumePresenter() {
     const iceRim = new THREE.DirectionalLight(0x9AA3AD, 0.9);
     iceRim.position.set(2.0, 1.8, -0.8);
     scene.add(iceRim);
+    const frontFill = new THREE.DirectionalLight(0xfff7ed, 1.05);
+    frontFill.position.set(0.8, 1.4, 2.8);
+    scene.add(frontFill);
 
     // Subtle grounded stage shadow disc
     const discC = document.createElement('canvas');
@@ -386,7 +389,7 @@ function initResumePresenter() {
         root = gltf.scene;
         const box = new THREE.Box3().setFromObject(root);
         const size = box.getSize(new THREE.Vector3());
-        const scale = 1.66 / Math.max(0.01, size.y);
+        const scale = 1.50 / Math.max(0.01, size.y);
         root.scale.setScalar(scale);
         const sb = new THREE.Box3().setFromObject(root);
         const baseRootY = -sb.min.y;
