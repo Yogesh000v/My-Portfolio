@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    Wave, Point at Screen, Explaining (alternating palms), and Thank You nod.
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=105';
+const MODEL_URL = './assets/model.glb?v=106';
 const FADE_SEC = 0.38;
 
 const SLIDES = [
@@ -349,87 +349,6 @@ function initResumePresenter() {
     iceRim.position.set(2.0, 1.8, -0.8);
     scene.add(iceRim);
 
-    // Overhead natural-white studio SpotLight + soft volumetric beam for standing PPT presenter
-    const OVERHEAD_COLOR = 0xfff6e8;
-    const OVERHEAD_INTENSITY = 2.15;
-    const BEAM_TOP_RADIUS = 0.10;
-    const BEAM_BOTTOM_RADIUS = 0.54;
-    const BEAM_HEIGHT = 1.04;
-    const BEAM_OPACITY = 0.13;
-
-    const overheadSpot = new THREE.SpotLight(0xfffaf2, OVERHEAD_INTENSITY, 3.8, Math.PI / 7.2, 0.88, 1.5);
-    overheadSpot.position.set(0, 2.12, 0.08);
-    overheadSpot.target.position.set(0, 1.38, 0);
-    scene.add(overheadSpot);
-    scene.add(overheadSpot.target);
-
-    const beamMat = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-      uniforms: {
-        uColor: { value: new THREE.Color(OVERHEAD_COLOR) },
-        uOpacity: { value: BEAM_OPACITY }
-      },
-      vertexShader: /* glsl */ `
-        varying vec2 vUv;
-        varying vec3 vNormalW;
-        varying vec3 vViewDirW;
-        void main() {
-          vUv = uv;
-          vec4 worldPos = modelMatrix * vec4(position, 1.0);
-          vNormalW = normalize(mat3(modelMatrix) * normal);
-          vViewDirW = normalize(cameraPosition - worldPos.xyz);
-          gl_Position = projectionMatrix * viewMatrix * worldPos;
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        uniform vec3 uColor;
-        uniform float uOpacity;
-        varying vec2 vUv;
-        varying vec3 vNormalW;
-        varying vec3 vViewDirW;
-        void main() {
-          float fresnel = pow(abs(dot(normalize(vNormalW), normalize(vViewDirW))), 2.15);
-          float topFade = smoothstep(1.0, 0.88, vUv.y);
-          float bottomFade = smoothstep(0.0, 0.72, vUv.y);
-          float grad = topFade * bottomFade * (0.45 + 0.55 * vUv.y);
-          vec3 col = mix(uColor, vec3(1.0), 0.20 * vUv.y);
-          gl_FragColor = vec4(col, grad * fresnel * uOpacity);
-        }
-      `
-    });
-    const beamMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(BEAM_TOP_RADIUS, BEAM_BOTTOM_RADIUS, BEAM_HEIGHT, 36, 1, true),
-      beamMat
-    );
-    beamMesh.position.set(0, 1.76 - BEAM_HEIGHT * 0.5, 0);
-    beamMesh.renderOrder = 2;
-    scene.add(beamMesh);
-
-    const emC = document.createElement('canvas');
-    emC.width = 128; emC.height = 128;
-    const emCtx = emC.getContext('2d');
-    const emGrad = emCtx.createRadialGradient(64, 64, 4, 64, 64, 60);
-    emGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-    emGrad.addColorStop(0.35, 'rgba(255, 246, 230, 0.46)');
-    emGrad.addColorStop(1, 'rgba(255, 246, 230, 0)');
-    emCtx.fillStyle = emGrad;
-    emCtx.fillRect(0, 0, 128, 128);
-    const overheadGlowMat = new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(emC),
-      transparent: true,
-      opacity: 0.60,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide
-    });
-    const overheadGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.36), overheadGlowMat);
-    overheadGlow.rotation.x = Math.PI / 2;
-    overheadGlow.position.set(0, 1.76, 0);
-    scene.add(overheadGlow);
-
     // Subtle grounded stage shadow disc
     const discC = document.createElement('canvas');
     discC.width = 256; discC.height = 256;
@@ -575,12 +494,6 @@ function initResumePresenter() {
           const elapsed = clock.getElapsedTime();
 
           if (!paused && mixer) mixer.update(dt);
-
-          // Gentle pulse matching hero overhead spotlight
-          const beamPulse = 0.90 + Math.sin(elapsed * 1.4) * 0.10;
-          beamMat.uniforms.uOpacity.value = BEAM_OPACITY * beamPulse;
-          overheadGlowMat.opacity = 0.60 * beamPulse;
-          overheadSpot.intensity = OVERHEAD_INTENSITY * (0.94 + Math.sin(elapsed * 1.4) * 0.06);
 
           if (root) {
             root.rotation.y += (targetBodyYaw - root.rotation.y) * 0.06;

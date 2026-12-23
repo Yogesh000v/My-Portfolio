@@ -768,6 +768,64 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   position: relative;
   overflow-x: clip;
 }
+/* Top-right hanging pendant bulbs trio (Incandescent, glowing LED, spiral CFL) */
+.hero-pendant-lights {
+  position: absolute;
+  top: 0;
+  right: clamp(4px, 3vw, 48px);
+  width: clamp(96px, 14vw, 186px);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.96;
+}
+.pendant-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.pendant-item {
+  transform-box: view-box;
+}
+.pendant-item--left {
+  transform-origin: 51.5px 0px;
+  animation: pendantSwayLeft 7.2s ease-in-out infinite;
+}
+.pendant-item--center {
+  transform-origin: 109px 0px;
+  animation: pendantSwayCenter 6.4s ease-in-out infinite;
+}
+.pendant-item--right {
+  transform-origin: 165.5px 0px;
+  animation: pendantSwayRight 7.8s ease-in-out infinite;
+}
+.pendant-led-halo {
+  animation: ledHaloPulse 3.6s ease-in-out infinite;
+}
+@keyframes pendantSwayLeft {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.1deg); }
+}
+@keyframes pendantSwayCenter {
+  0%, 100% { transform: rotate(0.9deg); }
+  50% { transform: rotate(-0.8deg); }
+}
+@keyframes pendantSwayRight {
+  0%, 100% { transform: rotate(-0.8deg); }
+  50% { transform: rotate(1.2deg); }
+}
+@keyframes ledHaloPulse {
+  0%, 100% { opacity: 0.88; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pendant-item--left,
+  .pendant-item--center,
+  .pendant-item--right,
+  .pendant-led-halo {
+    animation: none;
+  }
+}
 .stone-word {
   position: relative;
   display: inline-flex;

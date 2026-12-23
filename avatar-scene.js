@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    • Zero gaming lobby gear — 100% Full-Stack & Data Analytics resume focus
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=105';
+const MODEL_URL = './assets/model.glb?v=106';
 const BASE_CAM_ANGLE = 2.38;
 const MIN_CAM_ANGLE = 1.72;
 const MAX_CAM_ANGLE = 2.74;
@@ -664,101 +664,6 @@ function initResumeWorkstation() {
   monitorLight.position.set(0, 1.1, 0.62);
   scene.add(monitorLight);
 
-  // Overhead studio SpotLight + soft volumetric gradient beam (no shadows / no post-processing)
-  const OVERHEAD_COLOR = 0xfff6e8;          // Natural warm-white studio beam (original light color)
-  const OVERHEAD_KEY_COLOR = 0xfffaf2;      // Neutral warm-white key so skin never looks green
-  const OVERHEAD_INTENSITY = 2.25;          // SpotLight brightness on head & shoulders
-  const BEAM_TOP_RADIUS = 0.10;             // Beam width at top emitter
-  const BEAM_BOTTOM_RADIUS = 0.56;          // Beam width at bottom fade
-  const BEAM_HEIGHT = 1.06;                 // Vertical span (stays inside frame on desktop & mobile)
-  const BEAM_OPACITY = 0.13;                // Subtle beam visibility (never obscures the face)
-
-  const overheadSpot = new THREE.SpotLight(
-    OVERHEAD_KEY_COLOR,
-    OVERHEAD_INTENSITY,
-    3.6,
-    Math.PI / 7.2,
-    0.88,
-    1.5
-  );
-  overheadSpot.position.set(0, 2.02, 0.04);
-  overheadSpot.target.position.set(0, 1.22, 0.02);
-  scene.add(overheadSpot);
-  scene.add(overheadSpot.target);
-
-  // Volumetric cone with soft Fresnel edge falloff + smooth vertical fade
-  const beamMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    uniforms: {
-      uColor: { value: new THREE.Color(OVERHEAD_COLOR) },
-      uOpacity: { value: BEAM_OPACITY }
-    },
-    vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      varying vec3 vNormalW;
-      varying vec3 vViewDirW;
-      void main() {
-        vUv = uv;
-        vec4 worldPos = modelMatrix * vec4(position, 1.0);
-        vNormalW = normalize(mat3(modelMatrix) * normal);
-        vViewDirW = normalize(cameraPosition - worldPos.xyz);
-        gl_Position = projectionMatrix * viewMatrix * worldPos;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uColor;
-      uniform float uOpacity;
-      varying vec2 vUv;
-      varying vec3 vNormalW;
-      varying vec3 vViewDirW;
-      void main() {
-        // Soft edge falloff so silhouette has zero hard edges from any drag angle
-        float fresnel = pow(abs(dot(normalize(vNormalW), normalize(vViewDirW))), 2.15);
-        // Fade softly at top emitter & dissolve cleanly toward bottom
-        float topFade = smoothstep(1.0, 0.88, vUv.y);
-        float bottomFade = smoothstep(0.0, 0.72, vUv.y);
-        float grad = topFade * bottomFade * (0.45 + 0.55 * vUv.y);
-        // Keep core gently lifted toward white while preserving accent tint
-        vec3 col = mix(uColor, vec3(1.0), 0.18 * vUv.y);
-        gl_FragColor = vec4(col, grad * fresnel * uOpacity);
-      }
-    `
-  });
-
-  const beamMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(BEAM_TOP_RADIUS, BEAM_BOTTOM_RADIUS, BEAM_HEIGHT, 36, 1, true),
-    beamMat
-  );
-  beamMesh.position.set(0, 1.86 - BEAM_HEIGHT * 0.5, 0.02);
-  beamMesh.renderOrder = 2;
-  scene.add(beamMesh);
-
-  // Small soft overhead emitter glow disc at the top of the beam
-  const emC = document.createElement('canvas');
-  emC.width = 128; emC.height = 128;
-  const emCtx = emC.getContext('2d');
-  const emGrad = emCtx.createRadialGradient(64, 64, 4, 64, 64, 60);
-  emGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-  emGrad.addColorStop(0.35, 'rgba(255, 246, 230, 0.46)');
-  emGrad.addColorStop(1, 'rgba(255, 246, 230, 0)');
-  emCtx.fillStyle = emGrad;
-  emCtx.fillRect(0, 0, 128, 128);
-  const overheadGlowMat = new THREE.MeshBasicMaterial({
-    map: new THREE.CanvasTexture(emC),
-    transparent: true,
-    opacity: 0.62,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide
-  });
-  const overheadGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.38), overheadGlowMat);
-  overheadGlow.rotation.x = Math.PI / 2;
-  overheadGlow.position.set(0, 1.86, 0.02);
-  scene.add(overheadGlow);
-
   const ws = buildWorkstation();
   scene.add(ws.group);
 
@@ -898,12 +803,6 @@ function initResumeWorkstation() {
 
     if (frameCounter % 3 === 0) ws.codeScreen.redraw();
     if (frameCounter % 4 === 0) ws.analyticsScreen.redraw(elapsed);
-
-    // Very gentle pulse on overhead beam & SpotLight
-    const beamPulse = 0.90 + Math.sin(elapsed * 1.4) * 0.10;
-    beamMat.uniforms.uOpacity.value = BEAM_OPACITY * beamPulse;
-    overheadGlowMat.opacity = 0.62 * beamPulse;
-    overheadSpot.intensity = OVERHEAD_INTENSITY * (0.94 + Math.sin(elapsed * 1.4) * 0.06);
 
     // Smooth 13-second work loop (ALL on camera-facing +X side so every activity is clearly visible!)
     // 0-4.5s: Typing  |  4.5-8.0s: Mouse Use  |  8.0-13.0s: Coffee Sip
