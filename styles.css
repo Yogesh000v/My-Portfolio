@@ -870,32 +870,32 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   pointer-events: none;
   user-select: none;
 }
-/* Monumental carved rock Anton uppercase heading (clean stone fallback before JS) */
+/* Monumental carved granite Bungee uppercase heading (clean granite fallback before JS) */
 #aboutHeading {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   column-gap: 0.24em;
-  row-gap: 0.06em;
+  row-gap: 0.08em;
   cursor: pointer;
-  font-family: 'Anton', Impact, 'Arial Black', sans-serif;
-  font-size: clamp(2.85rem, 6.2vw, 4.9rem);
+  font-family: 'Bungee', Impact, 'Arial Black', sans-serif;
+  font-size: clamp(2.15rem, 4.4vw, 3.55rem);
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  line-height: 0.96;
-  margin-bottom: 4px;
+  line-height: 1.02;
+  margin-bottom: 6px;
 }
 #aboutHeading:not(.is-stone-svg) {
-  background: linear-gradient(170deg, #d6cfc4 0%, #9b958c 38%, #635f59 72%, #3a3734 100%);
+  background: linear-gradient(175deg, #f0f3f7 0%, #c4cbd4 36%, #737b87 72%, #343942 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter:
-    drop-shadow(1px 2px 0 #262422)
-    drop-shadow(2px 4px 0 #191816)
-    drop-shadow(3px 7px 0 #100f0e)
+    drop-shadow(1px 2px 0 #262b33)
+    drop-shadow(2px 4px 0 #181c22)
+    drop-shadow(3px 7px 0 #0e1014)
     drop-shadow(0 12px 18px rgba(0, 0, 0, 0.72));
 }
 /* Smooth light glint sweep across the carved letters after landing */

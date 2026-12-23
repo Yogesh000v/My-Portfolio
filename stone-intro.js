@@ -29,9 +29,9 @@
   h1.setAttribute('aria-label', FULL_TEXT);
   h1.title = 'Click to replay animation';
 
-  const FONT_FAMILY = "'Anton', Impact, 'Arial Black', sans-serif";
-  const SVG_FONT_SIZE = 96;
-  const BASE_Y = 86;
+  const FONT_FAMILY = "'Bungee', Impact, 'Arial Black', sans-serif";
+  const SVG_FONT_SIZE = 90;
+  const BASE_Y = 82;
   const EXTRUDE_LAYERS = 10;
 
   // Subtle carved crack paths normalized in [0..1] of glyph width & [0..1] of height
@@ -139,7 +139,7 @@
       const t = (i - 1) / (EXTRUDE_LAYERS - 1);
       const dx = (i * 0.52).toFixed(2);
       const dy = (i * 0.94).toFixed(2);
-      const shade = lerpColor(0x46413d, 0x121110, t);
+      const shade = lerpColor(0x4b525c, 0x111317, t);
       const layer = svgEl('text', {
         x: dx,
         y: (BASE_Y + parseFloat(dy)).toFixed(2),
@@ -250,9 +250,9 @@
     return letters;
   }
 
-  function waitForAntonFont() {
+  function waitForBungeeFont() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    const loadPromise = document.fonts.load(`400 ${SVG_FONT_SIZE}px Anton`).catch(() => {});
+    const loadPromise = document.fonts.load(`400 ${SVG_FONT_SIZE}px Bungee`).catch(() => {});
     const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 650));
     return Promise.race([loadPromise, timeoutPromise]);
   }
@@ -296,46 +296,50 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas, { passive: true });
 
-    function spawnImpact(letterEl) {
+    function spawnImpact(letterEl, isLast = false) {
       const heroRect = hero.getBoundingClientRect();
       const lr = letterEl.getBoundingClientRect();
       const x = lr.left - heroRect.left + lr.width * 0.5;
       const y = lr.bottom - heroRect.top - 10;
       const mobile = IS_MOBILE();
 
-      const count = mobile ? 8 : 15;
+      // Last letter lands hardest with a noticeably bigger dust cloud & rock chips
+      const baseCount = mobile ? 8 : 14;
+      const count = isLast ? (mobile ? 20 : 34) : baseCount;
+      const chipCut = isLast ? (mobile ? 7 : 12) : (mobile ? 3 : 5);
       for (let i = 0; i < count; i++) {
-        const isChip = i < (mobile ? 3 : 5);
-        const spread = (Math.random() - 0.5) * Math.PI * 0.92;
-        const speed = isChip ? 75 + Math.random() * 115 : 32 + Math.random() * 72;
+        const isChip = i < chipCut;
+        const spread = (Math.random() - 0.5) * Math.PI * (isLast ? 1.15 : 0.92);
+        const speedMul = isLast ? 1.35 : 1.0;
+        const speed = (isChip ? 75 + Math.random() * 115 : 32 + Math.random() * 76) * speedMul;
         particles.push({
-          x: x + (Math.random() - 0.5) * lr.width * 0.65,
+          x: x + (Math.random() - 0.5) * lr.width * (isLast ? 0.95 : 0.65),
           y,
           vx: Math.sin(spread) * speed,
-          vy: -Math.abs(Math.cos(spread)) * speed * (isChip ? 1.05 : 0.62) - 18,
-          size: isChip ? 2.5 + Math.random() * 3.0 : 2.0 + Math.random() * 3.4,
+          vy: -Math.abs(Math.cos(spread)) * speed * (isChip ? 1.05 : 0.62) - (isLast ? 26 : 18),
+          size: (isChip ? 2.5 + Math.random() * 3.0 : 2.2 + Math.random() * 4.0) * (isLast ? 1.25 : 1.0),
           rot: Math.random() * Math.PI * 2,
           vRot: (Math.random() - 0.5) * 10,
-          alpha: isChip ? 0.92 : 0.54,
+          alpha: isChip ? 0.92 : (isLast ? 0.72 : 0.52),
           life: 0,
-          maxLife: isChip ? 0.48 + Math.random() * 0.24 : 0.38 + Math.random() * 0.22,
+          maxLife: (isChip ? 0.48 + Math.random() * 0.24 : 0.42 + Math.random() * 0.24) * (isLast ? 1.25 : 1.0),
           isChip,
-          shade: isChip ? (Math.random() < 0.5 ? '#8e887f' : '#c9c2b8') : '#9a948c'
+          shade: isChip ? (Math.random() < 0.5 ? '#8f96a3' : '#cfd5de') : '#9aa3af'
         });
       }
 
       shockwaves.push({
         x,
         y: y + 2,
-        w: lr.width * 0.55,
-        maxW: lr.width * 1.55,
-        alpha: 0.72,
+        w: lr.width * (isLast ? 0.75 : 0.55),
+        maxW: lr.width * (isLast ? 2.45 : 1.5),
+        alpha: isLast ? 0.92 : 0.68,
         life: 0,
-        maxLife: 0.42
+        maxLife: isLast ? 0.56 : 0.40
       });
 
-      shakeMag = mobile ? 2.0 : 4.2;
-      shakeEnd = performance.now() + 150;
+      shakeMag = isLast ? (mobile ? 4.2 : 8.4) : (mobile ? 1.8 : 3.8);
+      shakeEnd = performance.now() + (isLast ? 220 : 140);
     }
 
     function shuffleIndices(n) {
@@ -370,13 +374,14 @@
       let cursorMs = 0;
       items = new Array(letters.length);
 
-      order.forEach((letterIdx) => {
+      order.forEach((letterIdx, posInOrder) => {
         const el = letters[letterIdx];
+        const isLast = posInOrder === order.length - 1;
         const delay = cursorMs;
-        cursorMs += 62 + Math.random() * 54;
-        const fallDur = 360 + Math.random() * 80;
-        const tilt = Math.random() * 50 - 25;
-        const endMs = delay + fallDur + 560;
+        cursorMs += 92 + Math.random() * 28; // ~1s total stagger across 11 letters (~2s total)
+        const fallDur = isLast ? 440 : (360 + Math.random() * 60);
+        const tilt = Math.random() * 44 - 22;
+        const endMs = delay + fallDur + 330; // fall + squash + 1 small bounce
 
         el.style.transform = `translate3d(0, ${dropStart}px, 0) rotate(${tilt.toFixed(1)}deg)`;
         el.style.opacity = '0';
@@ -387,6 +392,7 @@
           fallDur,
           dropStart,
           tilt,
+          isLast,
           impacted: false,
           endMs
         };
@@ -422,35 +428,31 @@
         } else {
           if (!it.impacted) {
             it.impacted = true;
-            spawnImpact(it.el);
+            spawnImpact(it.el, it.isLast);
           }
           const post = local - it.fallDur;
           it.el.style.opacity = '1';
 
           if (post < 90) {
+            // Squash impact (stronger on final stone)
             allSettled = false;
             const t = post / 90;
-            const sx = 1 + 0.20 * Math.sin(t * Math.PI);
-            const sy = 1 - 0.25 * Math.sin(t * Math.PI);
+            const sqX = it.isLast ? 0.28 : 0.20;
+            const sqY = it.isLast ? 0.32 : 0.25;
+            const sx = 1 + sqX * Math.sin(t * Math.PI);
+            const sy = 1 - sqY * Math.sin(t * Math.PI);
             const r = it.tilt * 0.75 * (1 - t);
             it.el.style.transform = `translate3d(0, 0, 0) rotate(${r.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
           } else if (post < 310) {
+            // One small crisp bounce, then settle cleanly
             allSettled = false;
             const t = (post - 90) / 220;
-            const y = -22 * Math.sin(t * Math.PI);
-            const r = (it.tilt >= 0 ? -4 : 4) * (1 - t);
+            const bh = it.isLast ? -20 : -14;
+            const y = bh * Math.sin(t * Math.PI);
+            const r = (it.tilt >= 0 ? -3.5 : 3.5) * (1 - t);
             it.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(${r.toFixed(1)}deg) scale(1, 1)`;
-          } else if (post < 470) {
-            allSettled = false;
-            const t = (post - 310) / 160;
-            const y = -8 * Math.sin(t * Math.PI);
-            it.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(0deg) scale(1, 1)`;
           } else {
-            // Immediate zero-delay gentle float in carved 3D stone form
-            const floatT = (post - 470) / 1000;
-            const fy = Math.sin(floatT * 2.1 + i * 0.55) * 4.5;
-            const fr = Math.cos(floatT * 1.45 + i * 0.45) * 1.5;
-            it.el.style.transform = `translate3d(0, ${fy.toFixed(2)}px, 0) rotate(${fr.toFixed(2)}deg) scale(1, 1)`;
+            it.el.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1, 1)';
           }
         }
       }
@@ -538,13 +540,10 @@
 
       if (elapsed > maxEndMs + 40 && particles.length === 0 && shockwaves.length === 0) {
         finished = true;
+        running = false;
+        rafId = 0;
         hero.style.transform = '';
         if (ctx) ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-        if (!document.hidden) {
-          rafId = requestAnimationFrame(frame);
-        } else {
-          running = false;
-        }
         return;
       }
 
@@ -569,5 +568,5 @@
     });
   }
 
-  waitForAntonFont().then(init);
+  waitForBungeeFont().then(init);
 })();
