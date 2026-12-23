@@ -55,7 +55,7 @@
   }
   </script>
   <link rel="preload" href="./assets/model.glb?v=113" as="fetch" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=113">
+  <link rel="stylesheet" href="styles.css?v=114">
 </head>
 <body>
   <!-- Shared SVG filters & gradients for carved 3D rock hero heading (evaluated once per static glyph layer) -->
@@ -137,6 +137,7 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- Sticky Single-Line Navbar -->
+  <div class="scroll-progress" id="scrollProgressBar" aria-hidden="true"></div>
   <header class="navbar" id="navbar">
     <nav class="nav-inner" aria-label="Primary navigation">
       <a href="#about" class="nav-brand">Yogesh Kumar</a>
@@ -144,6 +145,8 @@
       <ul class="nav-links" id="navLinks">
         <li><a class="nav-link is-active" href="#about" data-section="about">About</a></li>
         <li><a class="nav-link" href="#work" data-section="work">Work</a></li>
+        <li><a class="nav-link" href="#ai-lab" data-section="ai-lab">AI Lab</a></li>
+        <li><a class="nav-link" href="#github" data-section="github">GitHub</a></li>
         <li><a class="nav-link" href="#skills" data-section="skills">Skills</a></li>
         <li><a class="nav-link" href="#career" data-section="career">Career</a></li>
         <li><a class="nav-link" href="#certificates" data-section="certificates">Certificates</a></li>
@@ -165,6 +168,8 @@
     <div class="mobile-drawer" id="mobileDrawer" hidden>
       <a class="drawer-link" href="#about">About</a>
       <a class="drawer-link" href="#work">Work</a>
+      <a class="drawer-link" href="#ai-lab">AI Lab</a>
+      <a class="drawer-link" href="#github">GitHub</a>
       <a class="drawer-link" href="#skills">Skills</a>
       <a class="drawer-link" href="#career">Career</a>
       <a class="drawer-link" href="#certificates">Certificates</a>
@@ -335,14 +340,20 @@
         <div class="hero-copy">
           <p class="eyebrow mono">Open to Full-Stack Developer Roles · India</p>
           <h1 class="hero-title" id="aboutHeading">Yogesh Kumar</h1>
-          <p class="hero-role">Full-Stack Developer &amp; Data Analytics Enthusiast</p>
+          <p class="hero-role"><span class="typed-role" id="typedRole">Full-Stack Developer</span><span class="typed-caret" aria-hidden="true"></span></p>
           <p class="hero-desc">
-            Motivated B.Tech Computer Science and Engineering student building full-stack web applications, FastAPI REST APIs, and data-driven dashboards while continuously learning modern technologies.
+            Motivated B.Tech Computer Science and Engineering student building full-stack web applications, FastAPI REST APIs, Vision AI pipelines, and SQL analytics dashboards.
           </p>
 
           <div class="hero-actions">
-            <a href="#work" class="btn btn--primary">View Work</a>
-            <a href="Yogesh_Kumar_Resume.pdf?v=113" download="Yogesh_Kumar_Resume.pdf" class="btn btn--secondary">Download PDF</a>
+            <a href="#work" class="btn btn--primary">Explore My Work</a>
+            <a href="Yogesh_Kumar_Resume.pdf?v=113" download="Yogesh_Kumar_Resume.pdf" class="btn btn--secondary">Download Resume</a>
+          </div>
+
+          <div class="hero-socials" aria-label="Social links">
+            <a class="social-pill" href="https://github.com/yogesh000v" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a class="social-pill" href="https://www.linkedin.com/in/yogesh000v" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <button type="button" class="social-pill" data-copy="yogesh000v@gmail.com" data-copy-msg="Email copied">Email</button>
           </div>
 
           <dl class="facts-grid">
@@ -379,9 +390,46 @@
     </section>
 
     <!-- ===============================================================
+         1B. ABOUT ME
+         =============================================================== -->
+    <section class="section reveal" id="about-me" aria-labelledby="aboutMeHeading">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" id="aboutMeHeading">About Me</h2>
+          <p class="section-desc">Focused on building reliable full-stack systems, practical AI workflows, and clear data analytics.</p>
+        </div>
+
+        <div class="about-me-grid">
+          <article class="card">
+            <h3 class="card-title">Engineering Background &amp; Goals</h3>
+            <p class="card-text">
+              I am <strong>Yogesh Kumar</strong>, a B.Tech Computer Science &amp; Engineering student (2023–2027) at Gateway Institute of Engineering and Technology, Sonipat, based in Charkhi Dadri, Haryana, India. I enjoy turning real-world problems into clean web applications — from responsive frontends to structured REST APIs and SQL-backed data dashboards.
+            </p>
+            <p class="card-text">
+              My recent projects explore applied Artificial Intelligence (crop disease diagnosis using vision models), role-based enterprise portals, and relational backend architecture. I completed the <strong>Deloitte Australia Data Analytics Job Simulation</strong> on Forage (Dec 2026) and hold four verified certifications. My goal is to contribute as an entry-level Full-Stack Developer or Data Analytics Engineer in a collaborative engineering team.
+            </p>
+          </article>
+
+          <div class="about-highlights">
+            <article class="card">
+              <p class="meta-label mono">Focus 01</p>
+              <h3 class="card-title">Full-Stack Web Systems</h3>
+              <p class="card-text">Python, FastAPI (50+ REST endpoints), JavaScript, React.js, Node.js, and responsive UI architecture.</p>
+            </article>
+            <article class="card">
+              <p class="meta-label mono">Focus 02</p>
+              <h3 class="card-title">Applied AI &amp; Data</h3>
+              <p class="card-text">Vision model pipelines, OpenRouter AI integration, SQLite/PostgreSQL schemas, Power BI &amp; Tableau analytics.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
          2. WORK (PROJECTS)
          =============================================================== -->
-    <section class="section" id="work" aria-labelledby="workHeading">
+    <section class="section reveal" id="work" aria-labelledby="workHeading">
       <div class="container">
         <div class="section-head">
           <h2 class="section-title" id="workHeading">Work</h2>
@@ -392,18 +440,82 @@
     </section>
 
     <!-- ===============================================================
-         3. SKILLS
+         2B. AI LAB — INTERACTIVE PORTFOLIO ASSISTANT
          =============================================================== -->
-    <section class="section" id="skills" aria-labelledby="skillsHeading">
+    <section class="section reveal" id="ai-lab" aria-labelledby="aiLabHeading">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" id="skillsHeading">Skills</h2>
-          <p class="section-desc">Core technologies, languages, databases, and analytics tools used across my projects.</p>
+          <h2 class="section-title" id="aiLabHeading">AI Lab</h2>
+          <p class="section-desc">Interactive portfolio assistant trained on Yogesh’s verified background, projects, skills, and credentials.</p>
+        </div>
+
+        <div class="card ai-shell">
+          <div class="ai-head">
+            <div>
+              <h3 class="card-title">Ask Yogesh’s Assistant</h3>
+              <p class="meta-label mono" style="margin-bottom:0;">Streaming answers · Conversation history · Zero exposed API keys</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="ai-mode-badge mono" id="aiModeBadge">Local Knowledge Mode</span>
+              <button type="button" class="btn btn--secondary btn--sm" id="aiClearBtn">Clear Chat</button>
+            </div>
+          </div>
+
+          <div class="ai-log" id="aiChatLog" role="log" aria-live="polite"></div>
+
+          <div class="ai-prompts" aria-label="Suggested prompts">
+            <button type="button" class="ai-chip" data-ai-prompt="Tell me about AI Smart Agriculture Assistant">Smart Agriculture project</button>
+            <button type="button" class="ai-chip" data-ai-prompt="What are Yogesh's technical skills?">Technical skills</button>
+            <button type="button" class="ai-chip" data-ai-prompt="Tell me about education and Deloitte simulation">Education &amp; Deloitte</button>
+            <button type="button" class="ai-chip" data-ai-prompt="How can I contact Yogesh?">Contact info</button>
+          </div>
+
+          <form class="ai-input-bar" id="aiChatForm">
+            <input type="text" class="form-input" id="aiChatInput" placeholder="Ask about projects, skills, education, certificates..." autocomplete="off" aria-label="Ask a question about Yogesh">
+            <button type="submit" class="btn btn--primary btn--sm" id="aiSendBtn">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         2C. GITHUB INTEGRATION & DEVELOPER DASHBOARD
+         =============================================================== -->
+    <section class="section reveal" id="github" aria-labelledby="githubHeading">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" id="githubHeading">GitHub &amp; Developer Dashboard</h2>
+          <p class="section-desc">Live public repositories, language breakdown, and profile stats from <strong>github.com/yogesh000v</strong>.</p>
+        </div>
+
+        <div class="gh-stats-grid" id="ghStats"></div>
+
+        <div class="gh-dash-grid">
+          <article class="card">
+            <h3 class="card-title">Language Distribution</h3>
+            <p class="card-text">Computed directly from Yogesh’s public GitHub repositories.</p>
+            <div class="lang-bars" id="ghLangBars"></div>
+            <p class="gh-status mono" id="ghStatus">Loading live GitHub data...</p>
+          </article>
+
+          <div class="gh-repos-grid" id="ghRepos"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         3. SKILLS
+         =============================================================== -->
+    <section class="section reveal" id="skills" aria-labelledby="skillsHeading">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" id="skillsHeading">Technical Skills</h2>
+          <p class="section-desc">Organized honestly by category — tools, languages, and stacks used across real projects.</p>
         </div>
 
         <div class="skills-grid">
           <article class="card">
-            <h3 class="card-title">Frontend</h3>
+            <h3 class="card-title">Frontend Development</h3>
             <p class="card-text">Responsive, accessible interfaces and interactive browser UI.</p>
             <div class="pill-group">
               <span>HTML5</span><span>CSS3</span><span>JavaScript (ES6+)</span><span>React.js</span><span>Responsive UI</span>
@@ -411,32 +523,40 @@
           </article>
 
           <article class="card">
-            <h3 class="card-title">Backend &amp; APIs</h3>
-            <p class="card-text">Structured REST services, authentication, and role-based access control.</p>
+            <h3 class="card-title">Backend Development</h3>
+            <p class="card-text">REST API services, authentication, and role-based access control.</p>
             <div class="pill-group">
-              <span>Python</span><span>FastAPI (50+ APIs)</span><span>Node.js</span><span>Express.js</span><span>Java</span><span>C#</span><span>C++</span><span>.NET</span>
+              <span>FastAPI (50+ APIs)</span><span>Node.js</span><span>Express.js</span><span>.NET</span><span>Auth &amp; RBAC</span>
             </div>
           </article>
 
           <article class="card">
-            <h3 class="card-title">AI &amp; Vision</h3>
-            <p class="card-text">Image-based diagnosis pipelines and simulated sensor telemetry.</p>
+            <h3 class="card-title">Programming Languages</h3>
+            <p class="card-text">Core languages for full-stack apps, scripting, and problem solving.</p>
+            <div class="pill-group">
+              <span>Python</span><span>JavaScript</span><span>Java</span><span>C#</span><span>C++</span><span>SQL</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3 class="card-title">Artificial Intelligence &amp; ML</h3>
+            <p class="card-text">Vision model workflows, crop disease scanning, and AI API integration.</p>
             <div class="pill-group">
               <span>OpenRouter AI</span><span>Vision Models</span><span>Crop Disease Scan</span><span>Open-Meteo API</span>
             </div>
           </article>
 
           <article class="card">
-            <h3 class="card-title">Data &amp; Databases</h3>
-            <p class="card-text">Relational schema design, SQL queries, and analytics dashboards.</p>
+            <h3 class="card-title">Data Analytics &amp; Databases</h3>
+            <p class="card-text">Relational schema design, SQL querying, and BI reporting dashboards.</p>
             <div class="pill-group">
               <span>PostgreSQL</span><span>SQLite</span><span>SQL</span><span>Power BI</span><span>Tableau</span><span>MS Excel</span>
             </div>
           </article>
 
-          <article class="card skills-card--wide">
-            <h3 class="card-title">Tools &amp; Workflow</h3>
-            <p class="card-text">Version control, IDEs, and web deployment tools.</p>
+          <article class="card">
+            <h3 class="card-title">Developer Tools</h3>
+            <p class="card-text">Version control, IDEs, email services, and cloud deployment.</p>
             <div class="pill-group">
               <span>Git</span><span>GitHub</span><span>VS Code</span><span>Visual Studio 2022</span><span>EmailJS</span><span>Render</span>
             </div>
@@ -448,26 +568,33 @@
     <!-- ===============================================================
          4. CAREER (EDUCATION, SIMULATION & 3D PRESENTATION)
          =============================================================== -->
-    <section class="section" id="career" aria-labelledby="careerHeading">
+    <section class="section reveal" id="career" aria-labelledby="careerHeading">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" id="careerHeading">Career</h2>
-          <p class="section-desc">Education, simulation experience, and an interactive 3D walkthrough of my resume.</p>
+          <h2 class="section-title" id="careerHeading">Career &amp; Education</h2>
+          <p class="section-desc">Academic journey, Deloitte simulation, and an interactive 3D walkthrough of my resume.</p>
         </div>
 
-        <div class="career-grid">
-          <article class="card">
-            <p class="meta-label mono">2023 – 2027</p>
+        <div class="timeline">
+          <article class="card timeline-item">
+            <p class="meta-label mono">Dec 2026 · Job Simulation</p>
+            <h3 class="card-title">Data Analytics Job Simulation</h3>
+            <p class="card-sub">Deloitte Australia (Forage)</p>
+            <p class="card-text">Completed practical tasks in data analysis, forensic technology, Tableau dashboards, and Excel business classification.</p>
+          </article>
+
+          <article class="card timeline-item">
+            <p class="meta-label mono">2023 – 2027 · Education</p>
             <h3 class="card-title">B.Tech — Computer Science &amp; Engineering</h3>
             <p class="card-sub">Gateway Institute of Engineering and Technology, Sonipat</p>
             <p class="card-text">CGPA: 6.74 / 10. Focus on Full-Stack Web Development, FastAPI REST APIs, and SQL Analytics.</p>
           </article>
 
-          <article class="card">
-            <p class="meta-label mono">Dec 2026</p>
-            <h3 class="card-title">Data Analytics Job Simulation</h3>
-            <p class="card-sub">Deloitte Australia (Forage)</p>
-            <p class="card-text">Completed practical tasks in data analysis, forensic technology, Tableau dashboards, and Excel classification.</p>
+          <article class="card timeline-item">
+            <p class="meta-label mono">2024 – 2026 · Credentials</p>
+            <h3 class="card-title">Verified Technical Certifications</h3>
+            <p class="card-sub">Deloitte · Simplilearn · Chegg · LinkedIn Learning</p>
+            <p class="card-text">Earned 4 verified credentials across Data Analytics, Full-Stack Java Development, Computer Science authoring, and computing fundamentals.</p>
           </article>
         </div>
 
@@ -553,6 +680,11 @@
             </div>
 
             <div class="form-group">
+              <label class="form-label" for="contactSubject">Subject</label>
+              <input class="form-input" type="text" id="contactSubject" name="subject" placeholder="Full-Stack Role / Project Inquiry">
+            </div>
+
+            <div class="form-group">
               <label class="form-label" for="contactMessage">Message</label>
               <textarea class="form-input form-textarea" id="contactMessage" name="message" rows="4" required placeholder="Tell me about the role or project..." aria-describedby="errMessage"></textarea>
               <span class="form-err" id="errMessage" aria-live="polite"></span>
@@ -606,6 +738,20 @@
     </div>
   </footer>
 
+  <!-- Project Case-Study Details Modal -->
+  <div class="modal-backdrop" id="caseStudyModal" role="dialog" aria-modal="true" aria-labelledby="caseStudyTitle" hidden>
+    <div class="modal-sheet modal-sheet--wide">
+      <div class="modal-head">
+        <div>
+          <p class="meta-label mono" id="caseStudyKicker">Case Study</p>
+          <h3 class="card-title" id="caseStudyTitle">Project Details</h3>
+        </div>
+        <button type="button" class="btn btn--secondary btn--sm" id="caseStudyClose" aria-label="Close case study">Close</button>
+      </div>
+      <div class="modal-body" id="caseStudyBody"></div>
+    </div>
+  </div>
+
   <!-- Certificate Lightbox Modal -->
   <div class="modal-backdrop" id="mediaModal" role="dialog" aria-modal="true" aria-labelledby="mediaModalTitle" hidden>
     <div class="modal-sheet">
@@ -641,7 +787,8 @@
 
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=113" defer></script>
+  <script src="script.js?v=114" defer></script>
+  <script src="portfolio-plus.js?v=114" defer></script>
   <script src="stone-intro.js?v=113" defer></script>
   <script src="pendant-lights.js?v=113" defer></script>
   <script type="module" src="avatar-scene.js?v=113"></script>

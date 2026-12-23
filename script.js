@@ -20,7 +20,7 @@
         note: 'Simulated IoT/sensor data fallback included for demo reliability.',
         live: 'https://yogesh000v.github.io/Ai-smart-Agriculture-Assistant/',
         github: 'https://github.com/yogesh000v/Ai-smart-Agriculture-Assistant',
-        image: 'assets/project-agri.png?v=113',
+        image: 'assets/project-agri.png?v=114',
         imageAlt: 'AI Smart Agriculture Assistant screenshot'
       },
       {
@@ -33,7 +33,7 @@
         note: 'Front-end demo featuring simulated OTP and RBAC workflows.',
         live: 'https://yogesh000v.github.io/staffroom000v/',
         github: 'https://github.com/yogesh000v/staffroom000v',
-        image: 'assets/project-ems.png?v=113',
+        image: 'assets/project-ems.png?v=114',
         imageAlt: 'Staff Room Employee Management System screenshot'
       },
       {
@@ -146,9 +146,10 @@
           : '<div class="stayhub-mock">StayHub · Coming Soon</div>';
         const stack = p.stack.map((s) => `<span>${esc(s)}</span>`).join('');
         const actions = [];
-        if (p.live) actions.push(`<a class="btn btn--primary btn--sm" href="${esc(p.live)}" target="_blank" rel="noopener noreferrer">Live Demo</a>`);
-        if (p.github) actions.push(`<a class="btn btn--secondary btn--sm" href="${esc(p.github)}" target="_blank" rel="noopener noreferrer">Source Code</a>`);
-        if (!actions.length) actions.push('<span class="btn btn--secondary btn--sm" aria-disabled="true">Coming Soon</span>');
+        actions.push(`<button type="button" class="btn btn--secondary btn--sm" data-open-case="${esc(p.id)}">Case Study</button>`);
+        if (p.live) actions.push(`<a class="btn btn--primary btn--sm" href="${esc(p.live)}" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>`);
+        if (p.github) actions.push(`<a class="btn btn--secondary btn--sm" href="${esc(p.github)}" target="_blank" rel="noopener noreferrer">Source Code ↗</a>`);
+        if (!p.live && !p.github) actions.push('<span class="btn btn--secondary btn--sm" aria-disabled="true">Coming Soon</span>');
 
         return `
           <article class="card project-card">
@@ -314,6 +315,7 @@
     const email = getEmail();
     const nameEl = document.getElementById('contactName');
     const emailEl = document.getElementById('contactEmail');
+    const subjectEl = document.getElementById('contactSubject');
     const msgEl = document.getElementById('contactMessage');
     const hp = document.getElementById('contactWebsite');
     const btn = document.getElementById('contactSubmitBtn');
@@ -359,7 +361,8 @@
       }
       btn.disabled = true;
       btn.textContent = 'Preparing email...';
-      const subject = encodeURIComponent(`Portfolio Inquiry from ${nameEl.value.trim()}`);
+      const rawSubject = subjectEl && subjectEl.value.trim() ? subjectEl.value.trim() : `Portfolio Inquiry from ${nameEl.value.trim()}`;
+      const subject = encodeURIComponent(rawSubject);
       const body = encodeURIComponent(`Name: ${nameEl.value.trim()}\nEmail: ${emailEl.value.trim()}\n\n${msgEl.value.trim()}`);
       setTimeout(() => {
         window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
@@ -376,7 +379,7 @@
   /* Service Worker */
   if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=113').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=114').catch(() => {});
     });
   }
 
