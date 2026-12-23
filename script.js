@@ -20,7 +20,9 @@
         note: 'Simulated IoT/sensor data fallback included for demo reliability.',
         live: 'https://yogesh000v.github.io/Ai-smart-Agriculture-Assistant/',
         github: 'https://github.com/yogesh000v/Ai-smart-Agriculture-Assistant',
-        image: 'assets/project-agri.png?v=114',
+        image: 'assets/project-agri.png?v=132',
+        imageWidth: 1024,
+        imageHeight: 640,
         imageAlt: 'AI Smart Agriculture Assistant screenshot'
       },
       {
@@ -33,7 +35,9 @@
         note: 'Front-end demo featuring simulated OTP and RBAC workflows.',
         live: 'https://yogesh000v.github.io/staffroom000v/',
         github: 'https://github.com/yogesh000v/staffroom000v',
-        image: 'assets/project-ems.png?v=114',
+        image: 'assets/project-ems.png?v=132',
+        imageWidth: 1024,
+        imageHeight: 640,
         imageAlt: 'Staff Room Employee Management System screenshot'
       },
       {
@@ -58,6 +62,8 @@
         date: '21 Dec 2026',
         credential: 'ID: 6b1fe2feec54a042802e08e',
         image: 'certificates/deloitte-data-analytics.png',
+        imageWidth: 1118,
+        imageHeight: 794,
         pdf: 'certificates/deloitte-data-analytics.pdf'
       },
       {
@@ -67,6 +73,8 @@
         date: '17 Aug 2026',
         credential: 'Code: 10610714',
         image: 'certificates/simplilearn-fullstack-java.png',
+        imageWidth: 1600,
+        imageHeight: 1131,
         pdf: 'certificates/simplilearn-fullstack-java.pdf'
       },
       {
@@ -76,6 +84,8 @@
         date: '02 Nov 2025',
         credential: 'Serial: CheggIndia18367',
         image: 'certificates/chegg-certified-expert.jpg',
+        imageWidth: 1123,
+        imageHeight: 795,
         pdf: 'certificates/chegg-certified-expert.pdf'
       },
       {
@@ -85,6 +95,8 @@
         date: '05 Nov 2024',
         credential: 'ID: a3f43e...c21eb1a',
         image: 'certificates/linkedin-computers-devices.jpg',
+        imageWidth: 1280,
+        imageHeight: 989,
         pdf: 'certificates/linkedin-computers-devices.pdf'
       }
     ]
@@ -142,7 +154,7 @@
     el.innerHTML = PROFILE.projects
       .map((p) => {
         const media = p.image
-          ? `<img class="project-img" src="${esc(p.image)}" alt="${esc(p.imageAlt)}" loading="lazy" decoding="async">`
+          ? `<img class="project-img" src="${esc(p.image)}" alt="${esc(p.imageAlt)}" width="${p.imageWidth || 1024}" height="${p.imageHeight || 640}" loading="lazy" decoding="async">`
           : '<div class="stayhub-mock">StayHub · Coming Soon</div>';
         const stack = p.stack.map((s) => `<span>${esc(s)}</span>`).join('');
         const actions = [];
@@ -176,7 +188,7 @@
         (c) => `
         <article class="card cert-card glow-card">
           <button type="button" class="cert-preview-btn" data-open-cert="${esc(c.id)}" aria-label="Preview ${esc(c.title)}">
-            <img src="${esc(c.image)}" alt="${esc(c.issuer)} — ${esc(c.title)}" loading="lazy" decoding="async">
+            <img src="${esc(c.image)}" alt="${esc(c.issuer)} — ${esc(c.title)}" width="${c.imageWidth || 1200}" height="${c.imageHeight || 850}" loading="lazy" decoding="async">
           </button>
           <div class="cert-meta mono">
             <span class="cert-issuer">${esc(c.issuer)}</span>
@@ -410,7 +422,7 @@
   /* Service Worker */
   if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=131').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=132').catch(() => {});
     });
   }
 
