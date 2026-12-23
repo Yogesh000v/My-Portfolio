@@ -393,6 +393,7 @@
           if (!res.ok) throw new Error('Submit failed');
           status.textContent = 'Message sent successfully. Thank you!';
           showToast('Message sent');
+          window.dispatchEvent(new CustomEvent('portfolio:contact-sent'));
           form.reset();
           [nameEl, emailEl, msgEl].forEach((el) => el.removeAttribute('aria-invalid'));
         } catch (_) {
@@ -411,6 +412,7 @@
         window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
         status.textContent = `Email draft opened for ${email}.`;
         showToast('Email draft ready');
+        window.dispatchEvent(new CustomEvent('portfolio:contact-sent'));
         form.reset();
         [nameEl, emailEl, msgEl].forEach((el) => el.removeAttribute('aria-invalid'));
         btn.disabled = false;
@@ -422,7 +424,7 @@
   /* Service Worker */
   if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=132').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=133').catch(() => {});
     });
   }
 

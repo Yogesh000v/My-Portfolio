@@ -55,8 +55,8 @@
   }
   </script>
   <link rel="preload" href="./assets/model.glb?v=132" as="fetch" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=132">
-  <link rel="stylesheet" href="apple.css?v=132">
+  <link rel="stylesheet" href="styles.css?v=133">
+  <link rel="stylesheet" href="apple.css?v=133">
 </head>
 <body>
   <!-- Shared SVG filters & gradients for carved 3D rock hero heading (evaluated once per static glyph layer) -->
@@ -389,6 +389,9 @@
             <canvas class="hero-3d-canvas" id="hero3dCanvas" aria-hidden="true"></canvas>
           </div>
           <p class="stage-caption mono" id="hero3dStatus">Live 3D · Drag to orbit</p>
+          <div class="astro-slot astro-slot--hero" id="heroAstronautSlot" aria-hidden="true">
+            <img src="./assets/astronaut-still.svg" alt="" width="160" height="160" class="astro-still" decoding="async">
+          </div>
         </div>
       </div>
     </section>
@@ -669,10 +672,15 @@
          =============================================================== -->
     <section class="section" id="contact" aria-labelledby="contactHeading">
       <div class="container">
-        <div class="section-head">
-          <span class="ed-index">08 / Inquiries</span>
-          <h2 class="section-title" id="contactHeading">Let’s build something <em>lasting</em>.</h2>
-          <p class="section-desc">Open to entry-level Full-Stack Developer &amp; Data Analytics opportunities. Send a message or reach out directly.</p>
+        <div class="contact-head-row">
+          <div class="section-head">
+            <span class="ed-index">08 / Inquiries</span>
+            <h2 class="section-title" id="contactHeading">Let’s build something <em>lasting</em>.</h2>
+            <p class="section-desc">Open to entry-level Full-Stack Developer &amp; Data Analytics opportunities. Send a message or reach out directly.</p>
+          </div>
+          <div class="astro-slot astro-slot--contact" id="contactAstronautSlot" aria-hidden="true">
+            <img src="./assets/astronaut-still.svg" alt="" width="160" height="160" class="astro-still" decoding="async">
+          </div>
         </div>
 
         <div class="contact-grid">
@@ -802,13 +810,14 @@
 
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=132" defer></script>
-  <script src="portfolio-plus.js?v=132" defer></script>
-  <script src="motion-engine.js?v=132" defer></script>
-  <script src="stone-intro.js?v=132" defer></script>
-  <script src="pendant-lights.js?v=132" defer></script>
-  <script type="module" src="avatar-scene.js?v=132"></script>
-  <script type="module" src="resume-presenter.js?v=132"></script>
-  <script src="sky.js?v=132" defer></script>
+  <script src="script.js?v=133" defer></script>
+  <script src="portfolio-plus.js?v=133" defer></script>
+  <script src="motion-engine.js?v=133" defer></script>
+  <script src="stone-intro.js?v=133" defer></script>
+  <script src="pendant-lights.js?v=133" defer></script>
+  <script type="module" src="avatar-scene.js?v=133"></script>
+  <script type="module" src="astronaut-scene.js?v=133"></script>
+  <script type="module" src="resume-presenter.js?v=133"></script>
+  <script src="sky.js?v=133" defer></script>
 </body>
 </html>
