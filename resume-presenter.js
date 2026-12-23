@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 /* =========================================================================
    YOGESH KUMAR — #RESUME 3D PPT PRESENTATION STAGE (v92)
@@ -838,6 +839,7 @@ function initResumePresenter() {
     window.addEventListener('resize', resize, { passive: true });
 
     const gltfLoader = new GLTFLoader();
+    gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 
     gltfLoader.load(
       MODEL_URL,

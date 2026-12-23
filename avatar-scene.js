@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 /* =========================================================================
    YOGESH KUMAR — RESUME-FOCUSED 3D DEVELOPER WORKSTATION (v83)
@@ -724,7 +725,9 @@ function initResumeWorkstation() {
 
   let root = null, bones = {}, blinkRig = null;
 
-  new GLTFLoader().load(
+  const gltfLoader = new GLTFLoader();
+  gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+  gltfLoader.load(
     MODEL_URL,
     (gltf) => {
       root = gltf.scene;
