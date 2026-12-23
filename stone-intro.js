@@ -329,16 +329,36 @@
 
     if (elapsed > maxEndMs + 700 && particles.length === 0 && shockwaves.length === 0) {
       finished = true;
-      running = false;
       hero.style.transform = '';
       if (ctx) ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      startFloatLoop();
       return;
     }
 
     rafId = requestAnimationFrame(frame);
   }
 
+  let floatActive = false;
+  function startFloatLoop() {
+    floatActive = true;
+    const t0 = performance.now();
+    function floatTick(now) {
+      if (!floatActive) return;
+      if (!document.hidden) {
+        const s = (now - t0) / 1000;
+        for (let i = 0; i < letters.length; i++) {
+          const y = Math.sin(s * 2.0 + i * 0.55) * 4.5;
+          const r = Math.cos(s * 1.4 + i * 0.45) * 1.6;
+          letters[i].style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) rotate(${r.toFixed(2)}deg)`;
+        }
+      }
+      rafId = requestAnimationFrame(floatTick);
+    }
+    rafId = requestAnimationFrame(floatTick);
+  }
+
   function play() {
+    floatActive = false;
     if (rafId) cancelAnimationFrame(rafId);
     running = true;
     setupRun();
