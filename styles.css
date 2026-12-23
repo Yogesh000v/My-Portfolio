@@ -761,10 +761,6 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   position: relative;
   overflow-x: clip;
 }
-#aboutHeading {
-  position: relative;
-  cursor: pointer;
-}
 .stone-word {
   display: inline-block;
   white-space: nowrap;
@@ -774,13 +770,24 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   transform-origin: center bottom;
   will-change: transform, opacity;
 }
-/* Subtle carved stone texture while falling */
+/* Heavy chiseled ROCK font & weathered granite 3D texture */
+#aboutHeading {
+  position: relative;
+  cursor: pointer;
+  font-family: 'Rubik Dirt', Impact, 'Arial Black', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  line-height: 1.12;
+}
 #aboutHeading.is-stone-falling .stone-letter {
-  background: linear-gradient(160deg, #e5e8ec 0%, #98a0ab 46%, #5f6670 100%);
+  background: linear-gradient(168deg, #f2f4f7 0%, #b5bcc6 34%, #767e8a 68%, #474d57 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.65));
+  filter:
+    drop-shadow(0 2px 0 #262b33)
+    drop-shadow(0 4px 0 #15181d)
+    drop-shadow(0 9px 14px rgba(0, 0, 0, 0.72));
 }
 /* Smooth light glint sweep across the name after landing */
 #aboutHeading.is-glint::after {
