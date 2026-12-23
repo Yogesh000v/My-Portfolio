@@ -1,0 +1,705 @@
+/* =========================================================================
+   YOGESH KUMAR — AUTHENTIC APPLE PRODUCT SHOWCASE DESIGN SYSTEM (v117)
+   Pure Black (#000000) · Elevated Bento Surfaces (#161617 / #1D1D1F) ·
+   Crisp Hairline Borders · SF Pro / Inter · Subtle Apple Blue (#2997FF)
+   ZERO gold serifs · ZERO particles · ZERO custom cursor rings.
+   Preserves existing 3D Hero character (#hero3dStage) & all 3D scripts 100%.
+   ========================================================================= */
+
+:root {
+  --bg: #000000;
+  --bg-elev: #1D1D1F;
+  --card: #161617;
+  --text: #F5F5F7;
+  --muted: #86868B;
+  --accent: #2997FF;
+  --accent-hover: #0077ED;
+  --border: 1px solid rgba(255, 255, 255, 0.10);
+  --border-hover: rgba(255, 255, 255, 0.22);
+  --radius: 24px;
+  --radius-sm: 14px;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --apple-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --max-w: 1120px;
+  --pad-x: 20px;
+  --section-py: 84px;
+  --nav-h: 52px;
+}
+
+@media (min-width: 768px) {
+  :root { --section-py: 112px; }
+}
+
+/* Pure black Apple canvas — no grain, no radial gold/purple fog */
+html, body {
+  background: #000000;
+  color: var(--text);
+  font-family: var(--font-sans);
+  letter-spacing: -0.011em;
+}
+body {
+  background: #000000 !important;
+  overflow-x: clip;
+}
+body::after { display: none !important; }
+
+/* Ultra-subtle top scroll progress bar in Apple Blue */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 1000;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: var(--accent);
+  pointer-events: none;
+}
+
+/* =========================================================================
+   GLASSMORPHIC STICKY NAVBAR (macOS / Apple.com style)
+   ========================================================================= */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.80) !important;
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.nav-inner {
+  height: var(--nav-h);
+}
+.nav-brand {
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.nav-link {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: rgba(245, 245, 247, 0.76);
+  padding: 6px 10px;
+  border-radius: 980px;
+  transition: color 220ms var(--apple-ease);
+}
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--text);
+  background: transparent;
+}
+.nav-link.is-active {
+  color: var(--accent);
+}
+.mobile-drawer {
+  background: rgba(0, 0, 0, 0.94);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: var(--border);
+}
+
+/* =========================================================================
+   TYPOGRAPHY & SECTION HEADERS (Apple tight tracking)
+   ========================================================================= */
+.section {
+  padding-block: var(--section-py);
+  border-top: 0;
+}
+.section-head {
+  max-width: 720px;
+  margin-bottom: 44px;
+}
+.ed-index {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.section-title {
+  font-family: var(--font-sans);
+  font-size: clamp(2.15rem, 4.6vw, 3.35rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.07;
+  color: var(--text);
+}
+.section-title em {
+  font-style: normal;
+  color: var(--muted);
+}
+.section-desc {
+  margin-top: 12px;
+  max-width: 56ch;
+  font-size: 1.06rem;
+  line-height: 1.5;
+  color: var(--muted);
+  letter-spacing: -0.012em;
+}
+
+/* =========================================================================
+   PILL BUTTONS (Apple Filled & Frosted Glass)
+   ========================================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 980px;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: transform 240ms var(--apple-ease), background 240ms var(--apple-ease), border-color 240ms var(--apple-ease), color 240ms var(--apple-ease);
+}
+.btn:hover {
+  transform: scale(1.02);
+  opacity: 1;
+}
+.btn:active { transform: scale(0.99); }
+.btn--sm { min-height: 36px; padding: 0 16px; font-size: 0.82rem; }
+.btn--primary {
+  background: var(--text);
+  color: #000000;
+}
+.btn--primary:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+.btn--secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.btn--secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--border-hover);
+}
+
+/* Pill-shaped tech tags */
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.pill-group span {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  padding: 5px 12px;
+  border-radius: 980px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+/* =========================================================================
+   HERO (3D CHARACTER #hero3dStage, #aboutHeading, .hero-pendant-lights INTACT)
+   ========================================================================= */
+.hero-section {
+  padding-top: 52px;
+  padding-bottom: 72px;
+  border-top: 0;
+}
+@media (min-width: 768px) {
+  .hero-section { padding-top: 76px; padding-bottom: 92px; }
+}
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+}
+.typed-role {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  background: none;
+}
+.typed-caret {
+  background: var(--accent);
+  height: 1.05em;
+}
+.hero-desc {
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  max-width: 48ch;
+}
+.hero-socials {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.social-pill {
+  padding: 6px 14px;
+  border-radius: 980px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  border: var(--border);
+  transition: transform 220ms var(--apple-ease), border-color 220ms var(--apple-ease), color 220ms var(--apple-ease);
+}
+.social-pill:hover {
+  transform: scale(1.02);
+  color: var(--accent);
+  border-color: var(--border-hover);
+}
+.facts-grid {
+  margin-top: 28px;
+  gap: 12px;
+}
+.fact-item {
+  background: var(--card);
+  border: var(--border);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+.fact-item dt {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.fact-item dd {
+  margin-top: 2px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.hero-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.hero-scroll-cue:hover { color: var(--accent); }
+.hero-scroll-line {
+  width: 28px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.24);
+  display: inline-block;
+}
+
+/* =========================================================================
+   ELEVATED APPLE BENTO CARDS
+   ========================================================================= */
+.card {
+  background: var(--card);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  backdrop-filter: none;
+  transition: transform 280ms var(--apple-ease), border-color 280ms var(--apple-ease), background 280ms var(--apple-ease);
+}
+.card:hover {
+  transform: scale(1.012);
+  border-color: var(--border-hover);
+  background: #1a1a1c;
+}
+.card-title {
+  font-family: var(--font-sans);
+  font-size: 1.28rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.card-sub {
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.card-text {
+  color: var(--muted);
+  font-size: 0.96rem;
+  line-height: 1.58;
+}
+.meta-label {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+/* About Bento Grid */
+.about-me-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+@media (min-width: 860px) {
+  .about-me-grid { grid-template-columns: 1.25fr 0.75fr; }
+}
+.ed-lead {
+  font-family: var(--font-sans);
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.28;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+.ed-lead em { font-style: normal; color: var(--accent); }
+.about-highlights { display: grid; gap: 18px; }
+
+/* =========================================================================
+   PROJECTS — FULL-WIDTH SPACIOUS APPLE SHOWCASE CARDS
+   ========================================================================= */
+.projects-list {
+  display: grid;
+  gap: 24px;
+}
+.project-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  padding: 28px;
+  background: var(--card);
+  border: var(--border);
+  border-radius: var(--radius);
+  align-items: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+@media (min-width: 860px) {
+  .project-card {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 40px;
+    padding: 36px;
+  }
+}
+.project-frame {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0a0a0c;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.project-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  will-change: transform;
+  transition: transform 520ms var(--apple-ease);
+}
+.project-card:hover .project-img { transform: scale(1.035); }
+.project-body .card-title {
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.project-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* =========================================================================
+   AI LAB — CLEAN macOS / iMESSAGE FROSTED GLASS PANEL
+   ========================================================================= */
+.ai-shell {
+  padding: 0;
+  overflow: hidden;
+  background: rgba(22, 22, 23, 0.86);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+.ai-head {
+  background: rgba(29, 29, 31, 0.85);
+  border-bottom: var(--border);
+  padding: 18px 24px;
+}
+.ai-mode-badge {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: rgba(41, 151, 255, 0.14);
+  border: 1px solid rgba(41, 151, 255, 0.28);
+  border-radius: 980px;
+  padding: 4px 12px;
+}
+.ai-log {
+  height: 300px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+.ai-msg {
+  max-width: 82%;
+  padding: 11px 16px;
+  border-radius: 20px;
+  font-size: 0.94rem;
+  line-height: 1.48;
+  letter-spacing: -0.008em;
+}
+.ai-msg--assistant {
+  align-self: flex-start;
+  background: #2C2C2E;
+  color: var(--text);
+  border-bottom-left-radius: 6px;
+}
+.ai-msg--user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: #ffffff;
+  border-bottom-right-radius: 6px;
+}
+.ai-prompts {
+  padding: 0 24px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ai-chip {
+  padding: 6px 14px;
+  border-radius: 980px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  border: var(--border);
+  transition: background 200ms var(--apple-ease), border-color 200ms var(--apple-ease);
+}
+.ai-chip:hover {
+  background: rgba(41, 151, 255, 0.16);
+  border-color: rgba(41, 151, 255, 0.42);
+}
+.ai-input-bar {
+  background: rgba(29, 29, 31, 0.85);
+  border-top: var(--border);
+  padding: 14px 20px;
+  display: flex;
+  gap: 10px;
+}
+.ai-input-bar .form-input {
+  border-radius: 980px;
+  padding: 0 18px;
+  min-height: 40px;
+}
+
+/* =========================================================================
+   GITHUB BENTO GRID & LANGUAGE BARS
+   ========================================================================= */
+.gh-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+@media (min-width: 720px) {
+  .gh-stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.stat-tile {
+  background: var(--card);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: transform 240ms var(--apple-ease), border-color 240ms var(--apple-ease);
+}
+.stat-tile:hover { transform: scale(1.02); border-color: var(--border-hover); }
+.stat-value {
+  font-family: var(--font-sans);
+  font-size: 2.3rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.stat-label {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.gh-dash-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+@media (min-width: 860px) {
+  .gh-dash-grid { grid-template-columns: 0.85fr 1.15fr; }
+}
+.gh-repos-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 640px) {
+  .gh-repos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.repo-card {
+  border-radius: var(--radius);
+  padding: 22px;
+}
+.repo-ext { color: var(--accent); }
+
+/* =========================================================================
+   TECHNICAL STACK BENTO GRID
+   ========================================================================= */
+.skills-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+@media (min-width: 720px) {
+  .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .skills-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* =========================================================================
+   EXPERIENCE TIMELINE — ULTRA-THIN SLEEK LINE + APPLE BLUE ACTIVE NODES
+   ========================================================================= */
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  padding-left: 28px;
+  margin-bottom: 28px;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 12px;
+  bottom: 12px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.timeline-item { position: relative; }
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -26px;
+  top: 30px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px rgba(41, 151, 255, 0.18), 0 0 14px rgba(41, 151, 255, 0.45);
+}
+
+/* 3D PPT Stage framed in Apple Bento card */
+.ppt-stage {
+  background: var(--card);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+.ppt-screen {
+  background: #0a0a0c;
+  border: var(--border);
+  border-radius: 18px;
+}
+.ppt-dot.is-active { background: var(--accent); }
+
+/* =========================================================================
+   CERTIFICATES BENTO GRID
+   ========================================================================= */
+.certs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+@media (min-width: 720px) {
+  .certs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.cert-preview-btn {
+  border-radius: 14px;
+  overflow: hidden;
+  border: var(--border);
+}
+.cert-issuer { color: var(--accent); }
+
+/* =========================================================================
+   CONTACT, INPUTS, MODALS & FOOTER
+   ========================================================================= */
+.form-input {
+  background: #1D1D1F;
+  border: var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--text);
+  transition: border-color 200ms var(--apple-ease), background 200ms var(--apple-ease);
+}
+.form-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #232326;
+}
+.channel-row {
+  background: #1D1D1F;
+  border: var(--border);
+  border-radius: 14px;
+  transition: border-color 200ms var(--apple-ease), transform 200ms var(--apple-ease);
+}
+.channel-row:hover {
+  border-color: var(--border-hover);
+  transform: scale(1.01);
+}
+.modal-sheet {
+  background: #161617;
+  border: var(--border);
+  border-radius: var(--radius);
+}
+.toast {
+  background: #1D1D1F;
+  border: 1px solid var(--accent);
+  color: var(--text);
+  border-radius: 980px;
+}
+.footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #000000;
+}
+
+/* Smooth Apple fade-up + gentle scale reveal (0.96 -> 1) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.96);
+  transition: opacity 700ms var(--apple-ease), transform 700ms var(--apple-ease);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .card:hover, .btn:hover, .stat-tile:hover, .social-pill:hover { transform: none; }
+}
