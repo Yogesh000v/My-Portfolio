@@ -435,6 +435,7 @@ function initResumePresenter() {
   let paused = false;
   let soundOn = true;
   let userMuted = false;
+  let speechUnlocked = false;
   let speechPendingGesture = false;
   let loaded = false;
   let inView = false;
@@ -444,105 +445,174 @@ function initResumePresenter() {
   let screenRig = null;
   let currentUtterance = null;
   let speechStartedAt = 0;
+  let speakTimer = 0;
+  let cachedVoices = hasSpeech ? (window.speechSynthesis.getVoices() || []) : [];
+
+  if (hasSpeech && typeof window.speechSynthesis.addEventListener === 'function') {
+    window.speechSynthesis.addEventListener('voiceschanged', () => {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    });
+  }
 
   function pickVoice() {
     if (!hasSpeech) return null;
-    const voices = window.speechSynthesis.getVoices() || [];
+    if (!cachedVoices.length) cachedVoices = window.speechSynthesis.getVoices() || [];
     return (
-      voices.find((v) => /en-IN/i.test(v.lang)) ||
-      voices.find((v) => /en-(US|GB)/i.test(v.lang) && /natural|google|microsoft|neural|david|mark|daniel/i.test(v.name)) ||
-      voices.find((v) => /^en/i.test(v.lang)) ||
+      cachedVoices.find((v) => /en-IN/i.test(v.lang)) ||
+      cachedVoices.find((v) => /en-(US|GB)/i.test(v.lang) && /natural|google|microsoft|neural|aria|guy|jenny|david|mark|daniel/i.test(v.name)) ||
+      cachedVoices.find((v) => /^en/i.test(v.lang)) ||
+      cachedVoices[0] ||
       null
     );
   }
 
   function stopSpeech() {
+    if (speakTimer) {
+      clearTimeout(speakTimer);
+      speakTimer = 0;
+    }
     if (hasSpeech) {
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }
     currentUtterance = null;
+    window.__ykUtterance = null;
     if (lipRig) lipRig.setSpeaking(false);
   }
 
+  function updateSoundButton() {
+    if (!soundBtn) return;
+    if (!hasSpeech) {
+      soundBtn.disabled = true;
+      soundBtn.textContent = 'No Audio';
+      soundBtn.setAttribute('aria-pressed', 'false');
+      soundBtn.classList.remove('is-sound-on');
+      return;
+    }
+    const active = soundOn && !userMuted;
+    soundBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    soundBtn.classList.toggle('is-sound-on', active);
+    soundBtn.textContent = active ? (speechPendingGesture ? 'Tap for Sound' : 'Sound On') : 'Sound Off';
+  }
+
   function speakSlide(idx) {
-    stopSpeech();
-    if (!soundOn || paused || !hasSpeech) return;
+    if (!soundOn || userMuted || paused || !hasSpeech) return;
     const s = SLIDES[idx];
     if (!s || !s.caption) return;
-    try {
-      const utt = new SpeechSynthesisUtterance(s.caption);
-      const voice = pickVoice();
-      if (voice) utt.voice = voice;
-      utt.lang = voice?.lang || 'en-IN';
-      utt.rate = 0.98;
-      utt.pitch = 1.0;
-      utt.onstart = () => {
-        speechPendingGesture = false;
-        speechStartedAt = performance.now();
-        if (lipRig) lipRig.setSpeaking(true);
-      };
-      utt.onboundary = () => { if (lipRig) lipRig.pulseWord(0.85 + Math.random() * 0.35); };
-      utt.onend = () => {
-        if (currentUtterance === utt) {
-          currentUtterance = null;
-          if (lipRig) lipRig.setSpeaking(false);
-          const spokeMs = speechStartedAt ? performance.now() - speechStartedAt : 0;
-          speechStartedAt = 0;
-          // Only use short delay if speech genuinely played; otherwise wait full reading time
-          const waitMs = spokeMs >= 2500 ? AUTO_SLIDE_AFTER_VOICE_MS : AUTO_SLIDE_FALLBACK_MS;
-          if (!paused && inView) scheduleAutoSlide(waitMs);
+
+    const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+    stopSpeech();
+    clearAutoSlide();
+
+    const delay = wasBusy ? 65 : 15;
+    speakTimer = setTimeout(() => {
+      speakTimer = 0;
+      if (!soundOn || userMuted || paused || !inView) return;
+      try {
+        try { window.speechSynthesis.resume(); } catch (_) {}
+        const utt = new SpeechSynthesisUtterance(s.caption);
+        const voice = pickVoice();
+        if (voice) {
+          utt.voice = voice;
+          utt.lang = voice.lang;
+        } else {
+          utt.lang = 'en-US';
         }
-      };
-      utt.onerror = (ev) => {
-        if (currentUtterance === utt) {
-          currentUtterance = null;
-          if (lipRig) lipRig.setSpeaking(false);
-        }
-        if (ev && ev.error === 'not-allowed' && soundOn && !userMuted) {
-          speechPendingGesture = true;
-        }
-        if (!paused && inView) scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
-      };
-      currentUtterance = utt;
-      clearAutoSlide();
-      window.speechSynthesis.speak(utt);
-      // Safety fallback in case a browser never fires onend
-      scheduleAutoSlide(Math.max(AUTO_SLIDE_FALLBACK_MS + 3500, s.caption.length * 85));
-    } catch (_) {
-      speechPendingGesture = true;
-      scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
-    }
+        utt.volume = 1;
+        utt.rate = 0.98;
+        utt.pitch = 1.0;
+
+        utt.onstart = () => {
+          speechUnlocked = true;
+          speechPendingGesture = false;
+          speechStartedAt = performance.now();
+          updateSoundButton();
+          if (lipRig) lipRig.setSpeaking(true);
+        };
+        utt.onboundary = () => { if (lipRig) lipRig.pulseWord(0.85 + Math.random() * 0.35); };
+        utt.onend = () => {
+          if (currentUtterance === utt) {
+            currentUtterance = null;
+            window.__ykUtterance = null;
+            if (lipRig) lipRig.setSpeaking(false);
+            const spokeMs = speechStartedAt ? performance.now() - speechStartedAt : 0;
+            speechStartedAt = 0;
+            const waitMs = spokeMs >= 2500 ? AUTO_SLIDE_AFTER_VOICE_MS : AUTO_SLIDE_FALLBACK_MS;
+            if (!paused && inView) scheduleAutoSlide(waitMs);
+          }
+        };
+        utt.onerror = (ev) => {
+          if (currentUtterance === utt) {
+            currentUtterance = null;
+            window.__ykUtterance = null;
+            if (lipRig) lipRig.setSpeaking(false);
+          }
+          if (ev && (ev.error === 'not-allowed' || ev.error === 'interrupted') && soundOn && !userMuted) {
+            speechPendingGesture = true;
+            updateSoundButton();
+          }
+          if (!paused && inView) scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
+        };
+
+        currentUtterance = utt;
+        window.__ykUtterance = utt;
+        window.speechSynthesis.speak(utt);
+
+        // Detect silent autoplay block if onstart never fires within 450ms
+        setTimeout(() => {
+          if (currentUtterance === utt && !speechUnlocked && !window.speechSynthesis.speaking) {
+            speechPendingGesture = true;
+            updateSoundButton();
+          }
+        }, 450);
+
+        scheduleAutoSlide(Math.max(AUTO_SLIDE_FALLBACK_MS + 3500, s.caption.length * 85));
+      } catch (_) {
+        speechPendingGesture = true;
+        updateSoundButton();
+        scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
+      }
+    }, delay);
   }
 
   function setSound(enabled, fromUser = false) {
     soundOn = !!enabled && hasSpeech;
     if (fromUser) userMuted = !soundOn;
-    if (soundBtn) {
-      soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-      soundBtn.classList.toggle('is-sound-on', soundOn);
-      soundBtn.textContent = !hasSpeech ? 'No Audio' : (soundOn ? 'Sound On' : 'Sound Off');
-    }
+    if (!soundOn) speechPendingGesture = false;
+    updateSoundButton();
     if (soundOn && !paused && inView) speakSlide(slideIdx);
-    else {
-      speechPendingGesture = false;
-      stopSpeech();
-    }
+    else stopSpeech();
   }
 
   if (soundBtn) {
-    if (!hasSpeech) soundBtn.disabled = true;
-    soundBtn.addEventListener('click', () => setSound(!soundOn, true));
+    soundBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      // If autoplay was blocked while visually Sound On, clicking retries speech immediately instead of muting!
+      if (soundOn && !userMuted && speechPendingGesture) {
+        speechPendingGesture = false;
+        updateSoundButton();
+        speakSlide(slideIdx);
+        return;
+      }
+      setSound(!soundOn, true);
+    });
   }
-  setSound(true, false);
+  updateSoundButton();
 
-  // If browser autoplay policy blocked first speech before user interaction, start cleanly on first click/key
+  // Persistent gesture unlock: fires on ANY click/tap/key until speech actually starts playing
   const unlockSpeech = () => {
-    if (soundOn && !userMuted && !paused && inView && (!window.speechSynthesis?.speaking || speechPendingGesture)) {
+    if (speechUnlocked) {
+      document.removeEventListener('pointerdown', unlockSpeech);
+      document.removeEventListener('keydown', unlockSpeech);
+      return;
+    }
+    if (soundOn && !userMuted && !paused && inView && !window.speechSynthesis?.speaking) {
+      speechPendingGesture = false;
+      updateSoundButton();
       speakSlide(slideIdx);
     }
   };
-  document.addEventListener('pointerdown', unlockSpeech, { once: true, passive: true });
-  document.addEventListener('keydown', unlockSpeech, { once: true, passive: true });
+  document.addEventListener('pointerdown', unlockSpeech, { passive: true });
+  document.addEventListener('keydown', unlockSpeech, { passive: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopSpeech();
   });
@@ -967,8 +1037,11 @@ function initResumePresenter() {
     targetBodyYaw = 0.06;
     headLookMode = 'viewer';
     if (stateEl) stateEl.textContent = 'WAVING';
-    if (soundOn && !paused && inView && !userMuted) speakSlide(slideIdx);
-    else if (!paused && inView) scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
+    if (soundOn && !paused && inView && !userMuted && !window.speechSynthesis?.speaking && !speakTimer) {
+      speakSlide(slideIdx);
+    } else if (!paused && inView && !autoSlideTimer) {
+      scheduleAutoSlide(AUTO_SLIDE_FALLBACK_MS);
+    }
     fadeTo('Wave', true, () => {
       if (!paused) playSlideChoreography(slideIdx);
     });
