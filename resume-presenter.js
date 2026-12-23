@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    Wave, Point at Screen, Explaining (alternating palms), and Thank You nod.
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=99';
+const MODEL_URL = './assets/model.glb?v=100';
 const FADE_SEC = 0.38;
 
 const SLIDES = [
@@ -389,7 +389,8 @@ function initResumePresenter() {
         const scale = 1.66 / Math.max(0.01, size.y);
         root.scale.setScalar(scale);
         const sb = new THREE.Box3().setFromObject(root);
-        root.position.y = -sb.min.y;
+        const baseRootY = -sb.min.y;
+        root.position.y = baseRootY;
 
         root.traverse((o) => {
           if (o.isMesh) o.frustumCulled = false;
@@ -399,7 +400,10 @@ function initResumePresenter() {
           }
         });
         scene.add(root);
-        blinkRig = createBlinkRig(bones.Head, sampleAvatarSkinColor(root));
+        const isStaticModel = Object.keys(bones).length === 0;
+        if (!isStaticModel) {
+          blinkRig = createBlinkRig(bones.Head, sampleAvatarSkinColor(root));
+        }
         mixer = new THREE.AnimationMixer(root);
 
         // 1. Embedded Idle clip (clean breathing + slight weight shift)
@@ -495,7 +499,12 @@ function initResumePresenter() {
 
           if (!paused && mixer) mixer.update(dt);
 
-          if (root) {
+          if (root && isStaticModel) {
+            root.rotation.y += (targetBodyYaw - root.rotation.y) * 0.06;
+            if (!paused) {
+              root.position.y = baseRootY + Math.sin(elapsed * 1.9) * 0.012;
+            }
+          } else if (root) {
             root.rotation.y += (targetBodyYaw - root.rotation.y) * 0.06;
             const ry = root.rotation.y;
             const sidePole = new THREE.Vector3(0, 0, 1).applyAxisAngle(UP, ry);

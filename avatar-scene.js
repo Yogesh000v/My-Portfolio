@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    • Zero gaming lobby gear — 100% Full-Stack & Data Analytics resume focus
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=99';
+const MODEL_URL = './assets/model.glb?v=100';
 const BASE_CAM_ANGLE = 2.38;
 const MIN_CAM_ANGLE = 1.72;
 const MAX_CAM_ANGLE = 2.74;
@@ -722,7 +722,7 @@ function initResumeWorkstation() {
     new IntersectionObserver((ents) => { inView = ents[0].isIntersecting; }, { rootMargin: '140px 0px' }).observe(stage);
   }
 
-  let root = null, bones = {}, blinkRig = null;
+  let root = null, bones = {}, blinkRig = null, isStaticModel = false, baseRootY = 0;
 
   new GLTFLoader().load(
     MODEL_URL,
@@ -739,25 +739,35 @@ function initResumeWorkstation() {
       });
       scene.add(root);
 
-      // Seated developer pose
-      if (bones.Hips) {
-        bones.Hips.position.set(0, 0.565 / scale, -0.045 / scale);
-        bones.Hips.rotation.set(0.04, 0, 0);
+      isStaticModel = Object.keys(bones).length === 0;
+      if (isStaticModel) {
+        // Static unrigged GLB: ground feet on floor and stand cleanly beside the desk
+        const sb = new THREE.Box3().setFromObject(root);
+        baseRootY = -sb.min.y;
+        root.position.set(0.68, baseRootY, -0.10);
+        root.rotation.y = 2.42;
+      } else {
+        // Seated developer pose
+        if (bones.Hips) {
+          bones.Hips.position.set(0, 0.565 / scale, -0.045 / scale);
+          bones.Hips.rotation.set(0.04, 0, 0);
+        }
+        if (bones.Spine) bones.Spine.rotation.set(0.06, 0, 0);
+        if (bones.Spine1) bones.Spine1.rotation.set(0.06, 0, 0);
+        if (bones.Spine2) bones.Spine2.rotation.set(0.05, 0, 0);
+
+        root.updateMatrixWorld(true);
+        const legPole = new THREE.Vector3(-1, 0, 0);
+        aimBone(bones.LeftUpLeg, new THREE.Vector3(0.11, 0.535, 0.30), legPole);
+        aimBone(bones.LeftLeg, new THREE.Vector3(0.11, 0.085, 0.34), legPole);
+        aimBone(bones.RightUpLeg, new THREE.Vector3(-0.11, 0.535, 0.30), legPole);
+        aimBone(bones.RightLeg, new THREE.Vector3(-0.11, 0.085, 0.34), legPole);
+
+        blinkRig = createBlinkRig(bones.Head, sampleAvatarSkinColor(root));
       }
-      if (bones.Spine) bones.Spine.rotation.set(0.06, 0, 0);
-      if (bones.Spine1) bones.Spine1.rotation.set(0.06, 0, 0);
-      if (bones.Spine2) bones.Spine2.rotation.set(0.05, 0, 0);
 
-      root.updateMatrixWorld(true);
-      const legPole = new THREE.Vector3(-1, 0, 0);
-      aimBone(bones.LeftUpLeg, new THREE.Vector3(0.11, 0.535, 0.30), legPole);
-      aimBone(bones.LeftLeg, new THREE.Vector3(0.11, 0.085, 0.34), legPole);
-      aimBone(bones.RightUpLeg, new THREE.Vector3(-0.11, 0.535, 0.30), legPole);
-      aimBone(bones.RightLeg, new THREE.Vector3(-0.11, 0.085, 0.34), legPole);
-
-      blinkRig = createBlinkRig(bones.Head, sampleAvatarSkinColor(root));
       stage.classList.add('is-glb-ready');
-      if (statusEl) statusEl.textContent = 'LIVE 3D WORKSTATION · DRAG TO ORBIT';
+      if (statusEl) statusEl.textContent = isStaticModel ? 'LIVE 3D · DRAG TO ORBIT' : 'LIVE 3D WORKSTATION · DRAG TO ORBIT';
     },
     (xhr) => {
       if (xhr.total && statusEl) {
@@ -817,26 +827,30 @@ function initResumeWorkstation() {
     const typingActive = Math.max(0, 1 - mouseW * 0.75 - reachW * 0.85);
 
     if (statusEl && root) {
-      const nextText = sipW > 0.25
-        ? 'COFFEE BREAK ☕ · DRAG TO ORBIT'
-        : mouseW > 0.3
-          ? 'USING MOUSE · DRAG TO ORBIT'
-          : 'CODING LIVE · DRAG TO ORBIT';
+      const nextText = isStaticModel
+        ? 'LIVE 3D · DRAG TO ORBIT'
+        : sipW > 0.25
+          ? 'COFFEE BREAK ☕ · DRAG TO ORBIT'
+          : mouseW > 0.3
+            ? 'USING MOUSE · DRAG TO ORBIT'
+            : 'CODING LIVE · DRAG TO ORBIT';
       if (statusEl.textContent !== nextText) statusEl.textContent = nextText;
     }
 
-    ws.keys.forEach((k, idx) => {
-      const press = typingActive > 0.2 && Math.sin(elapsed * 14 + idx * 1.9) > 0.88 ? 0.006 * typingActive : 0;
-      k.position.y = k.userData.baseY - press;
-    });
+    if (!isStaticModel) {
+      ws.keys.forEach((k, idx) => {
+        const press = typingActive > 0.2 && Math.sin(elapsed * 14 + idx * 1.9) > 0.88 ? 0.006 * typingActive : 0;
+        k.position.y = k.userData.baseY - press;
+      });
+    }
     ws.sprites.forEach((sp) => {
       sp.position.y = sp.userData.baseY + Math.sin(elapsed * 1.5 + sp.userData.phase) * 0.035;
     });
     ws.motes.rotation.y = elapsed * 0.07;
 
     // Move wireless mouse gently when camera-facing Left hand uses it
-    const mMoveX = Math.sin(elapsed * 2.8) * 0.038 * mouseW;
-    const mMoveZ = Math.cos(elapsed * 2.3) * 0.022 * mouseW;
+    const mMoveX = isStaticModel ? 0 : Math.sin(elapsed * 2.8) * 0.038 * mouseW;
+    const mMoveZ = isStaticModel ? 0 : Math.cos(elapsed * 2.3) * 0.022 * mouseW;
     ws.mouseGroup.position.set(0.30 + mMoveX, 0.752, 0.40 + mMoveZ);
 
     // Animate rising coffee steam wisps
@@ -847,18 +861,22 @@ function initResumeWorkstation() {
     }
     stAttr.needsUpdate = true;
 
-    // Lift coffee mug smoothly from front-left desk (0.46) straight up to mouth (camera-facing!)
+    // Lift coffee mug smoothly only when rigged character is seated
     const mugRestX = 0.46, mugRestY = 0.788, mugRestZ = 0.32;
     const mugSipX = 0.08, mugSipY = 1.24, mugSipZ = 0.18;
+    const activeSip = isStaticModel ? 0 : sipW;
     ws.mugGroup.position.set(
-      mugRestX + (mugSipX - mugRestX) * sipW,
-      mugRestY + (mugSipY - mugRestY) * sipW,
-      mugRestZ + (mugSipZ - mugRestZ) * sipW
+      mugRestX + (mugSipX - mugRestX) * activeSip,
+      mugRestY + (mugSipY - mugRestY) * activeSip,
+      mugRestZ + (mugSipZ - mugRestZ) * activeSip
     );
-    ws.mugGroup.rotation.x = -0.56 * sipW;
-    ws.mugGroup.rotation.z = 0.22 * sipW;
+    ws.mugGroup.rotation.x = -0.56 * activeSip;
+    ws.mugGroup.rotation.z = 0.22 * activeSip;
 
-    if (root) {
+    if (root && isStaticModel) {
+      root.position.y = baseRootY + Math.sin(elapsed * 1.7) * 0.014;
+      root.rotation.y = 2.42 + curLook.x * 0.24 + Math.sin(elapsed * 0.7) * 0.04;
+    } else if (root) {
       if (bones.Spine2) bones.Spine2.rotation.x = 0.05 + Math.sin(elapsed * 2.1) * 0.018 - sipW * 0.08;
       const tapL = Math.max(0, Math.sin(elapsed * 13.5)) * 0.020 * typingActive;
       const tapR = Math.max(0, Math.sin(elapsed * 13.5 + Math.PI)) * 0.020 * (1 - reachW * 0.4);
