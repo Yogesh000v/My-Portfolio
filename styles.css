@@ -774,6 +774,7 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
 .hero-pendant-lights {
   position: relative;
   margin: -12px auto -24px;
+  transform: translateX(48px);
   width: clamp(92px, 12vw, 132px);
   pointer-events: none;
   z-index: 6;
@@ -790,11 +791,11 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
 .pendant-desk-cone {
   position: absolute;
   left: 50%;
-  top: 52%;
+  top: 24%;
   transform: translateX(-50%);
-  width: clamp(220px, 34vw, 390px);
-  height: clamp(180px, 26vw, 290px);
-  background: radial-gradient(ellipse 56% 78% at 50% 6%, rgba(255, 224, 166, 0.22), rgba(255, 210, 140, 0.08) 48%, rgba(255, 210, 140, 0) 78%);
+  width: clamp(260px, 38vw, 440px);
+  height: clamp(240px, 32vw, 350px);
+  background: radial-gradient(ellipse 46% 46% at 50% 48%, rgba(255, 224, 166, 0.20) 0%, rgba(255, 210, 140, 0.08) 45%, rgba(255, 210, 140, 0) 72%);
   pointer-events: none;
   z-index: -1;
   opacity: 1;
@@ -820,10 +821,12 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   transform-origin: 50% 0%;
   will-change: transform;
 }
-.pendant-pull-btn:focus-visible {
-  outline: 2px solid #2997ff;
-  outline-offset: 2px;
-  border-radius: 999px;
+.pendant-pull-btn:focus {
+  outline: none;
+}
+.pendant-pull-btn:focus-visible circle {
+  stroke: #ffffff;
+  stroke-width: 2.6;
 }
 .pendant-rope-svg {
   width: 24px;
@@ -835,6 +838,7 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   .hero-pendant-lights {
     width: 96px;
     margin: -6px auto -16px;
+    transform: translateX(24px);
   }
   .pendant-pull-btn {
     right: -30px;
