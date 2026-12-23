@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    Wave, Point at Screen, Explaining (alternating palms), and Thank You nod.
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=107';
+const MODEL_URL = './assets/model.glb?v=108';
 const FADE_SEC = 0.38;
 
 const SLIDES = [
