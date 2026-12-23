@@ -401,33 +401,43 @@
         <div class="section-head">
           <span class="ed-index">01 / Profile</span>
           <h2 class="section-title" id="aboutMeHeading">Engineering with <em>clarity</em> &amp; purpose.</h2>
-          <p class="section-desc">Focused on building reliable full-stack systems, practical AI workflows, and clear data analytics.</p>
+          <p class="section-desc">Interactive 3D introduction — walk through my profile, skills, projects, and education.</p>
         </div>
 
-        <div class="about-me-grid">
-          <article class="card">
-            <p class="ed-lead">
-              A Computer Science undergraduate turning real-world problems into <em>fast, reliable</em> web products.
-            </p>
-            <p class="card-text">
-              I am <strong>Yogesh Kumar</strong>, a B.Tech Computer Science &amp; Engineering student (2023–2027) at Gateway Institute of Engineering and Technology, Sonipat, based in Charkhi Dadri, Haryana, India. I enjoy working across the full stack — from responsive interfaces to structured FastAPI REST APIs and SQL-backed analytics dashboards.
-            </p>
-            <p class="card-text">
-              My recent projects explore applied Artificial Intelligence (crop disease diagnosis using vision models), role-based enterprise portals, and relational backend architecture. I completed the <strong>Deloitte Australia Data Analytics Job Simulation</strong> on Forage (Dec 2026) and hold four verified certifications.
-            </p>
-          </article>
+        <!-- Full-Body 3D PPT Presentation Stage -->
+        <div class="card ppt-stage" id="pptStage" aria-label="Interactive 3D resume presentation">
+          <div class="ppt-grid">
+            <div class="ppt-avatar-col">
+              <div class="ppt-avatar-wrap">
+                <canvas id="pptCanvas" aria-label="3D character presenting resume slides"></canvas>
+              </div>
+              <p class="stage-caption mono" id="pptState">Ready to present</p>
+            </div>
 
-          <div class="about-highlights">
-            <article class="card">
-              <p class="meta-label mono">Focus 01</p>
-              <h3 class="card-title">Full-Stack Web Systems</h3>
-              <p class="card-text">Python, FastAPI (50+ REST endpoints), JavaScript, React.js, Node.js, and responsive UI architecture.</p>
-            </article>
-            <article class="card">
-              <p class="meta-label mono">Focus 02</p>
-              <h3 class="card-title">Applied AI &amp; Data</h3>
-              <p class="card-text">Vision model pipelines, OpenRouter AI integration, SQLite/PostgreSQL schemas, Power BI &amp; Tableau analytics.</p>
-            </article>
+            <div class="ppt-screen-col">
+              <div class="ppt-screen">
+                <div class="ppt-screen-bar">
+                  <span class="meta-label mono" id="pptSlideTag">Slide 01 / 04 · Intro</span>
+                  <div class="ppt-dots" aria-hidden="true">
+                    <button type="button" class="ppt-dot is-active" aria-label="Go to slide 1"></button>
+                    <button type="button" class="ppt-dot" aria-label="Go to slide 2"></button>
+                    <button type="button" class="ppt-dot" aria-label="Go to slide 3"></button>
+                    <button type="button" class="ppt-dot" aria-label="Go to slide 4"></button>
+                  </div>
+                </div>
+                <div class="ppt-slide-body">
+                  <h3 class="ppt-slide-title" id="pptSlideTitle">Yogesh Kumar</h3>
+                  <p class="card-sub" id="pptSlideSub">Full-Stack Developer &amp; Data Analytics Enthusiast</p>
+                  <ul class="ppt-slide-list" id="pptSlideList"></ul>
+                </div>
+                <div class="ppt-controls">
+                  <button type="button" class="btn btn--secondary btn--sm" id="pptPrev" disabled>Previous</button>
+                  <button type="button" class="btn btn--secondary btn--sm" id="pptPause" aria-pressed="false">Pause</button>
+                  <button type="button" class="btn btn--primary btn--sm" id="pptNext">Next</button>
+                </div>
+              </div>
+              <p class="ppt-caption" id="pptCaption" role="status" aria-live="polite"></p>
+            </div>
           </div>
         </div>
       </div>
@@ -584,7 +594,7 @@
         <div class="section-head">
           <span class="ed-index">06 / Timeline</span>
           <h2 class="section-title" id="careerHeading">Experience &amp; <em>Education</em>.</h2>
-          <p class="section-desc">Academic journey, Deloitte simulation, and an interactive 3D walkthrough of my resume.</p>
+          <p class="section-desc">Academic journey, Deloitte simulation, and core engineering focus areas.</p>
         </div>
 
         <div class="timeline">
@@ -610,40 +620,30 @@
           </article>
         </div>
 
-        <!-- Full-Body 3D PPT Presentation Stage -->
-        <div class="card ppt-stage" id="pptStage" aria-label="Interactive 3D resume presentation">
-          <div class="ppt-grid">
-            <div class="ppt-avatar-col">
-              <div class="ppt-avatar-wrap">
-                <canvas id="pptCanvas" aria-label="3D character presenting resume slides"></canvas>
-              </div>
-              <p class="stage-caption mono" id="pptState">Ready to present</p>
-            </div>
+        <div class="about-me-grid">
+          <article class="card">
+            <p class="ed-lead">
+              A Computer Science undergraduate turning real-world problems into <em>fast, reliable</em> web products.
+            </p>
+            <p class="card-text">
+              I am <strong>Yogesh Kumar</strong>, a B.Tech Computer Science &amp; Engineering student (2023–2027) at Gateway Institute of Engineering and Technology, Sonipat, based in Charkhi Dadri, Haryana, India. I enjoy working across the full stack — from responsive interfaces to structured FastAPI REST APIs and SQL-backed analytics dashboards.
+            </p>
+            <p class="card-text">
+              My recent projects explore applied Artificial Intelligence (crop disease diagnosis using vision models), role-based enterprise portals, and relational backend architecture. I completed the <strong>Deloitte Australia Data Analytics Job Simulation</strong> on Forage (Dec 2026) and hold four verified certifications.
+            </p>
+          </article>
 
-            <div class="ppt-screen-col">
-              <div class="ppt-screen">
-                <div class="ppt-screen-bar">
-                  <span class="meta-label mono" id="pptSlideTag">Slide 01 / 04 · Intro</span>
-                  <div class="ppt-dots" aria-hidden="true">
-                    <button type="button" class="ppt-dot is-active" aria-label="Go to slide 1"></button>
-                    <button type="button" class="ppt-dot" aria-label="Go to slide 2"></button>
-                    <button type="button" class="ppt-dot" aria-label="Go to slide 3"></button>
-                    <button type="button" class="ppt-dot" aria-label="Go to slide 4"></button>
-                  </div>
-                </div>
-                <div class="ppt-slide-body">
-                  <h3 class="ppt-slide-title" id="pptSlideTitle">Yogesh Kumar</h3>
-                  <p class="card-sub" id="pptSlideSub">Full-Stack Developer &amp; Data Analytics Enthusiast</p>
-                  <ul class="ppt-slide-list" id="pptSlideList"></ul>
-                </div>
-                <div class="ppt-controls">
-                  <button type="button" class="btn btn--secondary btn--sm" id="pptPrev" disabled>Previous</button>
-                  <button type="button" class="btn btn--secondary btn--sm" id="pptPause" aria-pressed="false">Pause</button>
-                  <button type="button" class="btn btn--primary btn--sm" id="pptNext">Next</button>
-                </div>
-              </div>
-              <p class="ppt-caption" id="pptCaption" role="status" aria-live="polite"></p>
-            </div>
+          <div class="about-highlights">
+            <article class="card">
+              <p class="meta-label mono">Focus 01</p>
+              <h3 class="card-title">Full-Stack Web Systems</h3>
+              <p class="card-text">Python, FastAPI (50+ REST endpoints), JavaScript, React.js, Node.js, and responsive UI architecture.</p>
+            </article>
+            <article class="card">
+              <p class="meta-label mono">Focus 02</p>
+              <h3 class="card-title">Applied AI &amp; Data</h3>
+              <p class="card-text">Vision model pipelines, OpenRouter AI integration, SQLite/PostgreSQL schemas, Power BI &amp; Tableau analytics.</p>
+            </article>
           </div>
         </div>
       </div>

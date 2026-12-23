@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yogesh-clean-ui-v117';
+const CACHE_NAME = 'yogesh-clean-ui-v118';
 const APP_SHELL = [
   './',
   './index.html',
