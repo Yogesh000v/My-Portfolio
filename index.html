@@ -22,7 +22,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2314171C' stroke='%23B8F34A' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23B8F34A' font-family='sans-serif' font-weight='700' font-size='26'%3EYK%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -56,6 +56,7 @@
   </script>
   <link rel="preload" href="./assets/model.glb?v=113" as="fetch" crossorigin>
   <link rel="stylesheet" href="styles.css?v=114">
+  <link rel="stylesheet" href="editorial.css?v=115">
 </head>
 <body>
   <!-- Shared SVG filters & gradients for carved 3D rock hero heading (evaluated once per static glyph layer) -->
@@ -143,13 +144,12 @@
       <a href="#about" class="nav-brand">Yogesh Kumar</a>
 
       <ul class="nav-links" id="navLinks">
-        <li><a class="nav-link is-active" href="#about" data-section="about">About</a></li>
-        <li><a class="nav-link" href="#work" data-section="work">Work</a></li>
-        <li><a class="nav-link" href="#ai-lab" data-section="ai-lab">AI Lab</a></li>
-        <li><a class="nav-link" href="#github" data-section="github">GitHub</a></li>
+        <li><a class="nav-link is-active" href="#about" data-section="about">Home</a></li>
+        <li><a class="nav-link" href="#about-me" data-section="about-me">About</a></li>
+        <li><a class="nav-link" href="#work" data-section="work">Projects</a></li>
         <li><a class="nav-link" href="#skills" data-section="skills">Skills</a></li>
-        <li><a class="nav-link" href="#career" data-section="career">Career</a></li>
-        <li><a class="nav-link" href="#certificates" data-section="certificates">Certificates</a></li>
+        <li><a class="nav-link" href="#career" data-section="career">Experience</a></li>
+        <li><a class="nav-link" href="#ai-lab" data-section="ai-lab">AI Lab</a></li>
         <li><a class="nav-link" href="#contact" data-section="contact">Contact</a></li>
       </ul>
 
@@ -166,13 +166,12 @@
     </nav>
 
     <div class="mobile-drawer" id="mobileDrawer" hidden>
-      <a class="drawer-link" href="#about">About</a>
-      <a class="drawer-link" href="#work">Work</a>
-      <a class="drawer-link" href="#ai-lab">AI Lab</a>
-      <a class="drawer-link" href="#github">GitHub</a>
+      <a class="drawer-link" href="#about">Home</a>
+      <a class="drawer-link" href="#about-me">About</a>
+      <a class="drawer-link" href="#work">Projects</a>
       <a class="drawer-link" href="#skills">Skills</a>
-      <a class="drawer-link" href="#career">Career</a>
-      <a class="drawer-link" href="#certificates">Certificates</a>
+      <a class="drawer-link" href="#career">Experience</a>
+      <a class="drawer-link" href="#ai-lab">AI Lab</a>
       <a class="drawer-link" href="#contact">Contact</a>
       <button type="button" class="btn btn--primary btn--full" data-open-pdf>Resume PDF</button>
     </div>
@@ -346,7 +345,7 @@
           </p>
 
           <div class="hero-actions">
-            <a href="#work" class="btn btn--primary">Explore My Work</a>
+            <a href="#work" class="btn btn--primary">Explore Projects</a>
             <a href="Yogesh_Kumar_Resume.pdf?v=113" download="Yogesh_Kumar_Resume.pdf" class="btn btn--secondary">Download Resume</a>
           </div>
 
@@ -395,18 +394,21 @@
     <section class="section reveal" id="about-me" aria-labelledby="aboutMeHeading">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" id="aboutMeHeading">About Me</h2>
+          <span class="ed-index">01 / Profile</span>
+          <h2 class="section-title" id="aboutMeHeading">Engineering with <em>clarity</em> &amp; purpose.</h2>
           <p class="section-desc">Focused on building reliable full-stack systems, practical AI workflows, and clear data analytics.</p>
         </div>
 
         <div class="about-me-grid">
           <article class="card">
-            <h3 class="card-title">Engineering Background &amp; Goals</h3>
-            <p class="card-text">
-              I am <strong>Yogesh Kumar</strong>, a B.Tech Computer Science &amp; Engineering student (2023–2027) at Gateway Institute of Engineering and Technology, Sonipat, based in Charkhi Dadri, Haryana, India. I enjoy turning real-world problems into clean web applications — from responsive frontends to structured REST APIs and SQL-backed data dashboards.
+            <p class="ed-lead">
+              A Computer Science undergraduate turning real-world problems into <em>fast, reliable</em> web products.
             </p>
             <p class="card-text">
-              My recent projects explore applied Artificial Intelligence (crop disease diagnosis using vision models), role-based enterprise portals, and relational backend architecture. I completed the <strong>Deloitte Australia Data Analytics Job Simulation</strong> on Forage (Dec 2026) and hold four verified certifications. My goal is to contribute as an entry-level Full-Stack Developer or Data Analytics Engineer in a collaborative engineering team.
+              I am <strong>Yogesh Kumar</strong>, a B.Tech Computer Science &amp; Engineering student (2023–2027) at Gateway Institute of Engineering and Technology, Sonipat, based in Charkhi Dadri, Haryana, India. I enjoy working across the full stack — from responsive interfaces to structured FastAPI REST APIs and SQL-backed analytics dashboards.
+            </p>
+            <p class="card-text">
+              My recent projects explore applied Artificial Intelligence (crop disease diagnosis using vision models), role-based enterprise portals, and relational backend architecture. I completed the <strong>Deloitte Australia Data Analytics Job Simulation</strong> on Forage (Dec 2026) and hold four verified certifications.
             </p>
           </article>
 
@@ -432,8 +434,9 @@
     <section class="section reveal" id="work" aria-labelledby="workHeading">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" id="workHeading">Work</h2>
-          <p class="section-desc">Selected projects built across FastAPI backends, vision AI, role-based portals, and SQL databases.</p>
+          <span class="ed-index">02 / Selected Work</span>
+          <h2 class="section-title" id="workHeading">Featured <em>Projects</em>.</h2>
+          <p class="section-desc">Asymmetric showcases built across FastAPI backends, vision AI, role-based portals, and SQL databases.</p>
         </div>
         <div class="projects-list" id="projectsList"></div>
       </div>
@@ -445,7 +448,8 @@
     <section class="section reveal" id="ai-lab" aria-labelledby="aiLabHeading">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" id="aiLabHeading">AI Lab</h2>
+          <span class="ed-index">03 / Interactive</span>
+          <h2 class="section-title" id="aiLabHeading">AI <em>Lab</em>.</h2>
           <p class="section-desc">Interactive portfolio assistant trained on Yogesh’s verified background, projects, skills, and credentials.</p>
         </div>
 
@@ -484,7 +488,8 @@
     <section class="section reveal" id="github" aria-labelledby="githubHeading">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" id="githubHeading">GitHub &amp; Developer Dashboard</h2>
+          <span class="ed-index">04 / Open Source</span>
+          <h2 class="section-title" id="githubHeading">GitHub <em>Activity</em>.</h2>
           <p class="section-desc">Live public repositories, language breakdown, and profile stats from <strong>github.com/yogesh000v</strong>.</p>
         </div>
 
@@ -509,8 +514,9 @@
     <section class="section reveal" id="skills" aria-labelledby="skillsHeading">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" id="skillsHeading">Technical Skills</h2>
-          <p class="section-desc">Organized honestly by category — tools, languages, and stacks used across real projects.</p>
+          <span class="ed-index">05 / Capabilities</span>
+          <h2 class="section-title" id="skillsHeading">Technical <em>Stack</em>.</h2>
+          <p class="section-desc">Organized honestly by discipline — zero fake percentage meters.</p>
         </div>
 
         <div class="skills-grid">
@@ -571,7 +577,8 @@
     <section class="section reveal" id="career" aria-labelledby="careerHeading">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" id="careerHeading">Career &amp; Education</h2>
+          <span class="ed-index">06 / Timeline</span>
+          <h2 class="section-title" id="careerHeading">Experience &amp; <em>Education</em>.</h2>
           <p class="section-desc">Academic journey, Deloitte simulation, and an interactive 3D walkthrough of my resume.</p>
         </div>
 
@@ -643,7 +650,8 @@
     <section class="section" id="certificates" aria-labelledby="certHeading">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" id="certHeading">Certificates</h2>
+          <span class="ed-index">07 / Credentials</span>
+          <h2 class="section-title" id="certHeading">Verified <em>Certificates</em>.</h2>
           <p class="section-desc">Four verified credentials — preview any certificate or download the PDF.</p>
         </div>
         <div class="certs-grid" id="certsGrid"></div>
@@ -656,8 +664,9 @@
     <section class="section" id="contact" aria-labelledby="contactHeading">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" id="contactHeading">Contact</h2>
-          <p class="section-desc">Open to entry-level Full-Stack Developer opportunities. Send a message or reach out directly.</p>
+          <span class="ed-index">08 / Inquiries</span>
+          <h2 class="section-title" id="contactHeading">Let’s build something <em>lasting</em>.</h2>
+          <p class="section-desc">Open to entry-level Full-Stack Developer &amp; Data Analytics opportunities. Send a message or reach out directly.</p>
         </div>
 
         <div class="contact-grid">
