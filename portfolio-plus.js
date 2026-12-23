@@ -373,17 +373,48 @@
       }
     }
 
-    // Try cached data first
+    let staleCache = null;
     try {
       const raw = localStorage.getItem(GH_CACHE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Date.now() - parsed.ts < GH_CACHE_TTL && parsed.user && parsed.repos) {
-          render(parsed.user, parsed.repos, true);
-          return;
+        if (parsed.user && parsed.repos) {
+          staleCache = parsed;
+          if (Date.now() - parsed.ts < GH_CACHE_TTL) {
+            render(parsed.user, parsed.repos, true);
+            return;
+          }
         }
       }
     } catch (_) {}
+
+    const FALLBACK_USER = { public_repos: 4, followers: 0, following: 0 };
+    const FALLBACK_REPOS = [
+      {
+        name: 'Ai-smart-Agriculture-Assistant',
+        html_url: 'https://github.com/yogesh000v/Ai-smart-Agriculture-Assistant',
+        description: 'Full-stack smart farming platform with FastAPI (50+ endpoints), Vision AI & Open-Meteo.',
+        language: 'Python',
+        stargazers_count: 0,
+        forks_count: 0
+      },
+      {
+        name: 'staffroom000v',
+        html_url: 'https://github.com/yogesh000v/staffroom000v',
+        description: 'Staff Room Employee Management System with 3-role RBAC, CRUD & EmailJS OTP.',
+        language: 'JavaScript',
+        stargazers_count: 0,
+        forks_count: 0
+      },
+      {
+        name: 'My-Portfolio',
+        html_url: 'https://github.com/yogesh000v/My-Portfolio',
+        description: 'Interactive 3D developer portfolio built with Three.js, HTML5, CSS3 and vanilla JS.',
+        language: 'JavaScript',
+        stargazers_count: 0,
+        forks_count: 0
+      }
+    ];
 
     try {
       const [uRes, rRes] = await Promise.all([
@@ -398,17 +429,12 @@
       } catch (_) {}
       render(user, repos, false);
     } catch (_) {
-      if (statusEl) statusEl.textContent = 'GitHub API unavailable right now — visit profile directly.';
-      statsEl.innerHTML = `
-        <div class="stat-tile"><span class="stat-value">—</span><span class="stat-label mono">Public Repos</span></div>
-        <div class="stat-tile"><span class="stat-value">—</span><span class="stat-label mono">Followers</span></div>
-        <div class="stat-tile"><span class="stat-value">—</span><span class="stat-label mono">Total Stars</span></div>
-        <div class="stat-tile"><span class="stat-value">—</span><span class="stat-label mono">Following</span></div>`;
-      reposEl.innerHTML = `
-        <a class="card repo-card" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener noreferrer">
-          <div class="repo-head"><h4 class="repo-name">github.com/${GITHUB_USER}</h4><span class="repo-ext mono">↗</span></div>
-          <p class="card-text">Could not load live stats (offline or API rate limit). Click to open Yogesh's GitHub profile directly.</p>
-        </a>`;
+      if (staleCache) {
+        render(staleCache.user, staleCache.repos, true);
+      } else {
+        render(FALLBACK_USER, FALLBACK_REPOS, true);
+      }
+      if (statusEl) statusEl.textContent = 'Showing cached GitHub snapshot (live API rate-limited or offline).';
     }
   }
 
@@ -477,7 +503,7 @@
         return 'Yogesh has 3 featured projects: (1) AI Smart Agriculture Assistant (FastAPI, Vision AI, SQL), (2) Staff Room — Employee Management System (JS, RBAC, CRUD, EmailJS), and (3) StayHub (Node.js + SQL property rental platform). Scroll to Work to open full Case Studies!';
       }
       if (/skill|stack|tech|language|python|react|sql|fastapi|java|power bi|tableau/.test(s)) {
-        return 'Yogesh’s core stack spans Frontend (HTML5, CSS3, JavaScript ES6+, React.js), Backend (Python, FastAPI with 50+ APIs, Node.js, Express.js, Java, C#, C++, .NET), AI/Vision (OpenRouter AI, Vision Models, Open-Meteo API), Data & Databases (PostgreSQL, SQLite, SQL, Power BI, Tableau, MS Excel), and Tools (Git, GitHub, VS Code, Visual Studio 2022, Render).';
+        return 'Yogesh’s core stack spans Frontend (HTML5, CSS3, JavaScript ES6+), Backend (Python, FastAPI with 50+ APIs, Node.js, Express.js, Java, C#, C++), AI/Vision (OpenRouter AI, Vision Models, Open-Meteo API), Data & Databases (PostgreSQL, SQLite, SQL, Power BI, Tableau, MS Excel), and Tools (Git, GitHub, VS Code, Visual Studio 2022, Render).';
       }
       if (/deloitte|forage|simulation|intern|experience|career/.test(s)) {
         return 'Yogesh completed the Deloitte Australia Data Analytics Job Simulation on Forage (Dec 2026), covering data analysis, forensic technology, Tableau dashboards, and Excel business classification.';

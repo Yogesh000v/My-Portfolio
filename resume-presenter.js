@@ -31,12 +31,12 @@ const SLIDES = [
     title: 'Technical Arsenal',
     subtitle: 'Languages, Backend APIs, Data Analytics & Developer Tools',
     bullets: [
-      'Frontend: HTML5, CSS3, JavaScript (ES6+), React.js, Responsive UI.',
-      'Backend: Python, FastAPI (50+ REST APIs), Node.js, Express.js, Java, C#, C++, .NET.',
+      'Frontend: HTML5, CSS3, JavaScript (ES6+), Responsive UI.',
+      'Backend: Python, FastAPI (50+ REST APIs), Node.js, Express.js, Java, C#, C++.',
       'Data & Tools: PostgreSQL, SQLite, SQL, Power BI, Tableau, MS Excel, Git & GitHub.'
     ],
     caption:
-      'Here are my core technical skills — spanning Python and FastAPI backends, JavaScript and React frontends, SQL databases, and Power BI analytics.'
+      'Here are my core technical skills — spanning Python and FastAPI backends, JavaScript frontends, SQL databases, and Power BI and Tableau analytics.'
   },
   {
     index: 2,
@@ -433,8 +433,8 @@ function initResumePresenter() {
   const hasSpeech = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
   let slideIdx = 0;
   let paused = false;
-  let soundOn = true;
-  let userMuted = false;
+  let soundOn = false;
+  let userMuted = true;
   let speechUnlocked = false;
   let speechPendingGesture = false;
   let loaded = false;

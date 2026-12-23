@@ -56,7 +56,7 @@
   </script>
   <link rel="preload" href="./assets/model.glb?v=113" as="fetch" crossorigin>
   <link rel="stylesheet" href="styles.css?v=127">
-  <link rel="stylesheet" href="apple.css?v=129">
+  <link rel="stylesheet" href="apple.css?v=131">
 </head>
 <body>
   <!-- Shared SVG filters & gradients for carved 3D rock hero heading (evaluated once per static glyph layer) -->
@@ -433,12 +433,39 @@
                 <div class="ppt-controls">
                   <button type="button" class="btn btn--secondary btn--sm" id="pptPrev" disabled>Previous</button>
                   <button type="button" class="btn btn--secondary btn--sm" id="pptPause" aria-pressed="false">Pause</button>
-                  <button type="button" class="btn btn--secondary btn--sm is-sound-on" id="pptSoundBtn" aria-pressed="true">Sound On</button>
+                  <button type="button" class="btn btn--secondary btn--sm" id="pptSoundBtn" aria-pressed="false">Sound Off</button>
                   <button type="button" class="btn btn--primary btn--sm" id="pptNext">Next</button>
                 </div>
               </div>
               <p class="ppt-caption" id="pptCaption" role="status" aria-live="polite"></p>
             </div>
+          </div>
+        </div>
+
+        <div class="about-me-grid" style="margin-top:32px;">
+          <article class="card glow-card">
+            <p class="ed-lead">
+              A Computer Science undergraduate turning real-world problems into <em>fast, reliable</em> web products.
+            </p>
+            <p class="card-text">
+              I am <strong>Yogesh Kumar</strong>, a B.Tech Computer Science &amp; Engineering student (2023–2027) at Gateway Institute of Engineering and Technology, Sonipat, based in Charkhi Dadri, Haryana, India. I enjoy working across the full stack — from responsive interfaces to structured FastAPI REST APIs and SQL-backed analytics dashboards.
+            </p>
+            <p class="card-text">
+              My recent projects explore applied Artificial Intelligence (crop disease diagnosis using vision models), role-based enterprise portals, and relational backend architecture. I completed the <strong>Deloitte Australia Data Analytics Job Simulation</strong> on Forage (Dec 2026) and hold four verified certifications.
+            </p>
+          </article>
+
+          <div class="about-highlights">
+            <article class="card glow-card">
+              <p class="meta-label mono">Focus 01</p>
+              <h3 class="card-title">Full-Stack Web Systems</h3>
+              <p class="card-text">Python, FastAPI (50+ REST endpoints), JavaScript, Node.js, and responsive UI architecture.</p>
+            </article>
+            <article class="card glow-card">
+              <p class="meta-label mono">Focus 02</p>
+              <h3 class="card-title">Applied AI &amp; Data</h3>
+              <p class="card-text">Vision model pipelines, OpenRouter AI integration, SQLite/PostgreSQL schemas, Power BI &amp; Tableau analytics.</p>
+            </article>
           </div>
         </div>
       </div>
@@ -459,78 +486,12 @@
     </section>
 
     <!-- ===============================================================
-         2B. AI LAB — INTERACTIVE PORTFOLIO ASSISTANT
-         =============================================================== -->
-    <section class="section reveal" id="ai-lab" aria-labelledby="aiLabHeading">
-      <div class="container">
-        <div class="section-head">
-          <span class="ed-index">03 / Interactive</span>
-          <h2 class="section-title" id="aiLabHeading">AI <em>Lab</em>.</h2>
-          <p class="section-desc">Interactive portfolio assistant trained on Yogesh’s verified background, projects, skills, and credentials.</p>
-        </div>
-
-        <div class="card ai-shell">
-          <div class="ai-head">
-            <div>
-              <h3 class="card-title">Ask Yogesh’s Assistant</h3>
-              <p class="meta-label mono" style="margin-bottom:0;">Streaming answers · Conversation history · Zero exposed API keys</p>
-            </div>
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <span class="ai-mode-badge mono" id="aiModeBadge">Local Knowledge Mode</span>
-              <button type="button" class="btn btn--secondary btn--sm" id="aiClearBtn">Clear Chat</button>
-            </div>
-          </div>
-
-          <div class="ai-log" id="aiChatLog" role="log" aria-live="polite"></div>
-
-          <div class="ai-prompts" aria-label="Suggested prompts">
-            <button type="button" class="ai-chip" data-ai-prompt="Tell me about AI Smart Agriculture Assistant">Smart Agriculture project</button>
-            <button type="button" class="ai-chip" data-ai-prompt="What are Yogesh's technical skills?">Technical skills</button>
-            <button type="button" class="ai-chip" data-ai-prompt="Tell me about education and Deloitte simulation">Education &amp; Deloitte</button>
-            <button type="button" class="ai-chip" data-ai-prompt="How can I contact Yogesh?">Contact info</button>
-          </div>
-
-          <form class="ai-input-bar" id="aiChatForm">
-            <input type="text" class="form-input" id="aiChatInput" placeholder="Ask about projects, skills, education, certificates..." autocomplete="off" aria-label="Ask a question about Yogesh">
-            <button type="submit" class="btn btn--primary btn--sm" id="aiSendBtn">Send</button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===============================================================
-         2C. GITHUB INTEGRATION & DEVELOPER DASHBOARD
-         =============================================================== -->
-    <section class="section reveal" id="github" aria-labelledby="githubHeading">
-      <div class="container">
-        <div class="section-head">
-          <span class="ed-index">04 / Open Source</span>
-          <h2 class="section-title" id="githubHeading">GitHub <em>Activity</em>.</h2>
-          <p class="section-desc">Live public repositories, language breakdown, and profile stats from <strong>github.com/yogesh000v</strong>.</p>
-        </div>
-
-        <div class="gh-stats-grid" id="ghStats"></div>
-
-        <div class="gh-dash-grid">
-          <article class="card">
-            <h3 class="card-title">Language Distribution</h3>
-            <p class="card-text">Computed directly from Yogesh’s public GitHub repositories.</p>
-            <div class="lang-bars" id="ghLangBars"></div>
-            <p class="gh-status mono" id="ghStatus">Loading live GitHub data...</p>
-          </article>
-
-          <div class="gh-repos-grid" id="ghRepos"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===============================================================
          3. SKILLS
          =============================================================== -->
     <section class="section reveal" id="skills" aria-labelledby="skillsHeading">
       <div class="container">
         <div class="section-head">
-          <span class="ed-index">05 / Capabilities</span>
+          <span class="ed-index">03 / Capabilities</span>
           <h2 class="section-title" id="skillsHeading">Technical <em>Stack</em>.</h2>
           <p class="section-desc">Organized honestly by discipline — zero fake percentage meters.</p>
         </div>
@@ -540,7 +501,7 @@
             <h3 class="card-title">Frontend Development</h3>
             <p class="card-text">Responsive, accessible interfaces and interactive browser UI.</p>
             <div class="pill-group">
-              <span>HTML5</span><span>CSS3</span><span>JavaScript (ES6+)</span><span>React.js</span><span>Responsive UI</span>
+              <span>HTML5</span><span>CSS3</span><span>JavaScript (ES6+)</span><span>Responsive UI</span>
             </div>
           </article>
 
@@ -548,7 +509,7 @@
             <h3 class="card-title">Backend Development</h3>
             <p class="card-text">REST API services, authentication, and role-based access control.</p>
             <div class="pill-group">
-              <span>FastAPI (50+ APIs)</span><span>Node.js</span><span>Express.js</span><span>.NET</span><span>Auth &amp; RBAC</span>
+              <span>FastAPI (50+ APIs)</span><span>Node.js</span><span>Express.js</span><span>Auth &amp; RBAC</span>
             </div>
           </article>
 
@@ -588,14 +549,14 @@
     </section>
 
     <!-- ===============================================================
-         4. CAREER (EDUCATION, SIMULATION & 3D PRESENTATION)
+         4. CAREER (EDUCATION & SIMULATION)
          =============================================================== -->
     <section class="section reveal" id="career" aria-labelledby="careerHeading">
       <div class="container">
         <div class="section-head">
-          <span class="ed-index">06 / Timeline</span>
+          <span class="ed-index">04 / Timeline</span>
           <h2 class="section-title" id="careerHeading">Experience &amp; <em>Education</em>.</h2>
-          <p class="section-desc">Academic journey, Deloitte simulation, and core engineering focus areas.</p>
+          <p class="section-desc">Academic journey, Deloitte simulation, and verified credentials.</p>
         </div>
 
         <div class="timeline">
@@ -620,33 +581,6 @@
             <p class="card-text">Earned 4 verified credentials across Data Analytics, Full-Stack Java Development, Computer Science authoring, and computing fundamentals.</p>
           </article>
         </div>
-
-        <div class="about-me-grid">
-          <article class="card">
-            <p class="ed-lead">
-              A Computer Science undergraduate turning real-world problems into <em>fast, reliable</em> web products.
-            </p>
-            <p class="card-text">
-              I am <strong>Yogesh Kumar</strong>, a B.Tech Computer Science &amp; Engineering student (2023–2027) at Gateway Institute of Engineering and Technology, Sonipat, based in Charkhi Dadri, Haryana, India. I enjoy working across the full stack — from responsive interfaces to structured FastAPI REST APIs and SQL-backed analytics dashboards.
-            </p>
-            <p class="card-text">
-              My recent projects explore applied Artificial Intelligence (crop disease diagnosis using vision models), role-based enterprise portals, and relational backend architecture. I completed the <strong>Deloitte Australia Data Analytics Job Simulation</strong> on Forage (Dec 2026) and hold four verified certifications.
-            </p>
-          </article>
-
-          <div class="about-highlights">
-            <article class="card">
-              <p class="meta-label mono">Focus 01</p>
-              <h3 class="card-title">Full-Stack Web Systems</h3>
-              <p class="card-text">Python, FastAPI (50+ REST endpoints), JavaScript, React.js, Node.js, and responsive UI architecture.</p>
-            </article>
-            <article class="card">
-              <p class="meta-label mono">Focus 02</p>
-              <h3 class="card-title">Applied AI &amp; Data</h3>
-              <p class="card-text">Vision model pipelines, OpenRouter AI integration, SQLite/PostgreSQL schemas, Power BI &amp; Tableau analytics.</p>
-            </article>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -656,11 +590,77 @@
     <section class="section" id="certificates" aria-labelledby="certHeading">
       <div class="container">
         <div class="section-head">
-          <span class="ed-index">07 / Credentials</span>
+          <span class="ed-index">05 / Credentials</span>
           <h2 class="section-title" id="certHeading">Verified <em>Certificates</em>.</h2>
           <p class="section-desc">Four verified credentials — preview any certificate or download the PDF.</p>
         </div>
         <div class="certs-grid" id="certsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         6. AI LAB — INTERACTIVE PORTFOLIO ASSISTANT
+         =============================================================== -->
+    <section class="section reveal" id="ai-lab" aria-labelledby="aiLabHeading">
+      <div class="container">
+        <div class="section-head">
+          <span class="ed-index">06 / Interactive</span>
+          <h2 class="section-title" id="aiLabHeading">AI <em>Lab</em>.</h2>
+          <p class="section-desc">Interactive portfolio assistant trained on Yogesh’s verified background, projects, skills, and credentials.</p>
+        </div>
+
+        <div class="card ai-shell">
+          <div class="ai-head">
+            <div>
+              <h3 class="card-title">Ask Yogesh’s Assistant</h3>
+              <p class="meta-label mono" style="margin-bottom:0;">Streaming answers · Conversation history · Zero exposed API keys</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="ai-mode-badge mono" id="aiModeBadge">Local Knowledge Mode</span>
+              <button type="button" class="btn btn--secondary btn--sm" id="aiClearBtn">Clear Chat</button>
+            </div>
+          </div>
+
+          <div class="ai-log" id="aiChatLog" role="log" aria-live="polite"></div>
+
+          <div class="ai-prompts" aria-label="Suggested prompts">
+            <button type="button" class="ai-chip" data-ai-prompt="Tell me about AI Smart Agriculture Assistant">Smart Agriculture project</button>
+            <button type="button" class="ai-chip" data-ai-prompt="What are Yogesh's technical skills?">Technical skills</button>
+            <button type="button" class="ai-chip" data-ai-prompt="Tell me about education and Deloitte simulation">Education &amp; Deloitte</button>
+            <button type="button" class="ai-chip" data-ai-prompt="How can I contact Yogesh?">Contact info</button>
+          </div>
+
+          <form class="ai-input-bar" id="aiChatForm">
+            <input type="text" class="form-input" id="aiChatInput" placeholder="Ask about projects, skills, education, certificates..." autocomplete="off" aria-label="Ask a question about Yogesh">
+            <button type="submit" class="btn btn--primary btn--sm" id="aiSendBtn">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         7. GITHUB INTEGRATION & DEVELOPER DASHBOARD
+         =============================================================== -->
+    <section class="section reveal" id="github" aria-labelledby="githubHeading">
+      <div class="container">
+        <div class="section-head">
+          <span class="ed-index">07 / Open Source</span>
+          <h2 class="section-title" id="githubHeading">GitHub <em>Activity</em>.</h2>
+          <p class="section-desc">Live public repositories, language breakdown, and profile stats from <strong>github.com/yogesh000v</strong>.</p>
+        </div>
+
+        <div class="gh-stats-grid" id="ghStats"></div>
+
+        <div class="gh-dash-grid">
+          <article class="card">
+            <h3 class="card-title">Language Distribution</h3>
+            <p class="card-text">Computed directly from Yogesh’s public GitHub repositories.</p>
+            <div class="lang-bars" id="ghLangBars"></div>
+            <p class="gh-status mono" id="ghStatus">Loading live GitHub data...</p>
+          </article>
+
+          <div class="gh-repos-grid" id="ghRepos"></div>
+        </div>
       </div>
     </section>
 
@@ -802,13 +802,13 @@
 
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=129" defer></script>
-  <script src="portfolio-plus.js?v=114" defer></script>
+  <script src="script.js?v=131" defer></script>
+  <script src="portfolio-plus.js?v=131" defer></script>
   <script src="motion-engine.js?v=128" defer></script>
-  <script src="stone-intro.js?v=127" defer></script>
+  <script src="stone-intro.js?v=131" defer></script>
   <script src="pendant-lights.js?v=113" defer></script>
   <script type="module" src="avatar-scene.js?v=113"></script>
-  <script type="module" src="resume-presenter.js?v=125"></script>
+  <script type="module" src="resume-presenter.js?v=131"></script>
   <script src="sky.js?v=130" defer></script>
 </body>
 </html>

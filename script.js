@@ -149,10 +149,10 @@
         actions.push(`<button type="button" class="btn btn--secondary btn--sm" data-open-case="${esc(p.id)}">Case Study</button>`);
         if (p.live) actions.push(`<a class="btn btn--primary btn--sm" href="${esc(p.live)}" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>`);
         if (p.github) actions.push(`<a class="btn btn--secondary btn--sm" href="${esc(p.github)}" target="_blank" rel="noopener noreferrer">Source Code ↗</a>`);
-        if (!p.live && !p.github) actions.push('<span class="btn btn--secondary btn--sm" aria-disabled="true">Coming Soon</span>');
+        if (!p.live && !p.github) actions.push('<span class="btn btn--secondary btn--sm" aria-disabled="true">In Progress</span>');
 
         return `
-          <article class="card project-card glow-card">
+          <article class="card project-card glow-card${!p.live && !p.github ? ' project-card--wip' : ''}">
             <div class="project-frame">${media}</div>
             <div class="project-body">
               <p class="meta-label mono">${esc(p.tag)}</p>
@@ -348,9 +348,11 @@
 
     [nameEl, emailEl, msgEl].forEach((el) => el?.addEventListener('blur', () => validate(el)));
 
-    form.addEventListener('submit', (e) => {
+    const formLoadedAt = Date.now();
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (hp && hp.value.trim()) return;
+      if (Date.now() - formLoadedAt < 1200) return;
       const v1 = validate(nameEl);
       const v2 = validate(emailEl);
       const v3 = validate(msgEl);
@@ -360,8 +362,37 @@
         return;
       }
       btn.disabled = true;
-      btn.textContent = 'Preparing email...';
+      btn.textContent = 'Sending...';
       const rawSubject = subjectEl && subjectEl.value.trim() ? subjectEl.value.trim() : `Portfolio Inquiry from ${nameEl.value.trim()}`;
+      const formspreeUrl = window.PORTFOLIO_FORMSPREE_URL || '';
+
+      if (formspreeUrl) {
+        try {
+          const res = await fetch(formspreeUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              name: nameEl.value.trim(),
+              email: emailEl.value.trim(),
+              subject: rawSubject,
+              message: msgEl.value.trim()
+            })
+          });
+          if (!res.ok) throw new Error('Submit failed');
+          status.textContent = 'Message sent successfully. Thank you!';
+          showToast('Message sent');
+          form.reset();
+          [nameEl, emailEl, msgEl].forEach((el) => el.removeAttribute('aria-invalid'));
+        } catch (_) {
+          status.textContent = `Could not send via server. You can email ${email} directly.`;
+          showToast('Delivery error — check connection');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Send Message';
+        }
+        return;
+      }
+
       const subject = encodeURIComponent(rawSubject);
       const body = encodeURIComponent(`Name: ${nameEl.value.trim()}\nEmail: ${emailEl.value.trim()}\n\n${msgEl.value.trim()}`);
       setTimeout(() => {
@@ -372,14 +403,14 @@
         [nameEl, emailEl, msgEl].forEach((el) => el.removeAttribute('aria-invalid'));
         btn.disabled = false;
         btn.textContent = 'Send Message';
-      }, 300);
+      }, 280);
     });
   }
 
   /* Service Worker */
   if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=130').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=131').catch(() => {});
     });
   }
 

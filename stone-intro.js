@@ -146,7 +146,8 @@
         'font-family': FONT_FAMILY,
         'font-size': SVG_FONT_SIZE,
         'font-weight': 400,
-        fill: shade
+        fill: shade,
+        'aria-hidden': 'true'
       });
       layer.textContent = char;
       extrudeG.appendChild(layer);
@@ -160,7 +161,8 @@
       'font-family': FONT_FAMILY,
       'font-size': SVG_FONT_SIZE,
       'font-weight': 400,
-      fill: '#181614'
+      fill: '#181614',
+      'aria-hidden': 'true'
     });
     bottomBevel.textContent = char;
     svg.appendChild(bottomBevel);
@@ -172,7 +174,8 @@
       'font-family': FONT_FAMILY,
       'font-size': SVG_FONT_SIZE,
       'font-weight': 400,
-      fill: 'url(#rockBevelLight)'
+      fill: 'url(#rockBevelLight)',
+      'aria-hidden': 'true'
     });
     topBevel.textContent = char;
     svg.appendChild(topBevel);
@@ -185,7 +188,8 @@
       'font-size': SVG_FONT_SIZE,
       'font-weight': 400,
       fill: 'url(#rockFaceGrad)',
-      filter: 'url(#rockCarvedFilter)'
+      filter: 'url(#rockCarvedFilter)',
+      'aria-hidden': 'true'
     });
     face.textContent = char;
     svg.appendChild(face);
@@ -225,6 +229,10 @@
     const words = UPPER_TEXT.split(' ');
     h1.innerHTML = '';
     h1.classList.add('is-stone-svg');
+    const srOnly = document.createElement('span');
+    srOnly.className = 'sr-only';
+    srOnly.textContent = FULL_TEXT;
+    h1.appendChild(srOnly);
 
     let globalIdx = 0;
     words.forEach((word, wIdx) => {

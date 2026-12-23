@@ -773,6 +773,28 @@ header, main, footer {
   background: transparent !important;
 }
 
+.project-card--wip {
+  padding: 20px 26px;
+}
+@media (min-width: 860px) {
+  .project-card--wip {
+    grid-template-columns: 0.42fr 1.58fr;
+    gap: 24px;
+    padding: 22px 28px;
+  }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* =========================================================================
    REUSABLE .glow-card — ANIMATED BORDER BEAM + 300px CURSOR SPOTLIGHT (v128)
    ========================================================================= */
