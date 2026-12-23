@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    • Zero gaming lobby gear — 100% Full-Stack & Data Analytics resume focus
    ========================================================================= */
 
-const MODEL_URL = './assets/model.glb?v=104';
+const MODEL_URL = './assets/model.glb?v=105';
 const BASE_CAM_ANGLE = 2.38;
 const MIN_CAM_ANGLE = 1.72;
 const MAX_CAM_ANGLE = 2.74;
@@ -665,7 +665,7 @@ function initResumeWorkstation() {
   scene.add(monitorLight);
 
   // Overhead studio SpotLight + soft volumetric gradient beam (no shadows / no post-processing)
-  const OVERHEAD_COLOR = PALETTE.gold;      // Beam & emitter accent color
+  const OVERHEAD_COLOR = 0xfff6e8;          // Natural warm-white studio beam (original light color)
   const OVERHEAD_KEY_COLOR = 0xfffaf2;      // Neutral warm-white key so skin never looks green
   const OVERHEAD_INTENSITY = 2.25;          // SpotLight brightness on head & shoulders
   const BEAM_TOP_RADIUS = 0.10;             // Beam width at top emitter
@@ -741,9 +741,9 @@ function initResumeWorkstation() {
   emC.width = 128; emC.height = 128;
   const emCtx = emC.getContext('2d');
   const emGrad = emCtx.createRadialGradient(64, 64, 4, 64, 64, 60);
-  emGrad.addColorStop(0, 'rgba(255, 255, 245, 0.92)');
-  emGrad.addColorStop(0.35, 'rgba(184, 243, 74, 0.48)');
-  emGrad.addColorStop(1, 'rgba(184, 243, 74, 0)');
+  emGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+  emGrad.addColorStop(0.35, 'rgba(255, 246, 230, 0.46)');
+  emGrad.addColorStop(1, 'rgba(255, 246, 230, 0)');
   emCtx.fillStyle = emGrad;
   emCtx.fillRect(0, 0, 128, 128);
   const overheadGlowMat = new THREE.MeshBasicMaterial({
