@@ -54,8 +54,8 @@
     }
   }
   </script>
-  <link rel="preload" href="./assets/model.glb?v=106" as="fetch" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=106">
+  <link rel="preload" href="./assets/model.glb?v=107" as="fetch" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=107">
 </head>
 <body>
   <!-- Shared SVG filters & gradients for carved 3D rock hero heading (evaluated once per static glyph layer) -->
@@ -130,7 +130,7 @@
       <strong>Yogesh Kumar</strong> — Full-Stack Developer &amp; B.Tech CSE '27.
       <a href="https://github.com/yogesh000v" style="color:#B8F34A;margin-left:8px;">GitHub</a>
       <a href="https://www.linkedin.com/in/yogesh000v" style="color:#B8F34A;margin-left:8px;">LinkedIn</a>
-      <a href="Yogesh_Kumar_Resume.pdf?v=106" style="color:#B8F34A;margin-left:8px;">Resume PDF</a>
+      <a href="Yogesh_Kumar_Resume.pdf?v=107" style="color:#B8F34A;margin-left:8px;">Resume PDF</a>
     </div>
   </noscript>
 
@@ -194,10 +194,17 @@
               <stop offset="78%" stop-color="#2c3037"/>
               <stop offset="100%" stop-color="#08090b"/>
             </linearGradient>
-            <radialGradient id="glassBulbGrad" cx="38%" cy="35%" r="65%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
-              <stop offset="48%" stop-color="#a5d8ff" stop-opacity="0.16"/>
-              <stop offset="100%" stop-color="#4dabf7" stop-opacity="0.28"/>
+            <radialGradient id="glassBulbGrad" cx="42%" cy="42%" r="62%">
+              <stop offset="0%" stop-color="#fff9db" stop-opacity="0.92"/>
+              <stop offset="42%" stop-color="#ffd43b" stop-opacity="0.58"/>
+              <stop offset="82%" stop-color="#f59f00" stop-opacity="0.42"/>
+              <stop offset="100%" stop-color="#d9480f" stop-opacity="0.24"/>
+            </radialGradient>
+            <radialGradient id="classicYellowHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffe066" stop-opacity="0.62"/>
+              <stop offset="40%" stop-color="#fcc419" stop-opacity="0.26"/>
+              <stop offset="78%" stop-color="#f59f00" stop-opacity="0.06"/>
+              <stop offset="100%" stop-color="#f59f00" stop-opacity="0"/>
             </radialGradient>
             <linearGradient id="ledNeckGrad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stop-color="#8b9099"/>
@@ -223,21 +230,22 @@
             </linearGradient>
           </defs>
 
-          <!-- 1. Left: Clear glass incandescent bulb (shorter cord) -->
+          <!-- 1. Left: Classic yellow glass incandescent bulb (shorter cord) -->
           <g class="pendant-item pendant-item--left">
+            <circle class="pendant-classic-halo" cx="51.5" cy="99" r="56" fill="url(#classicYellowHalo)" pointer-events="none"/>
             <rect x="49" y="0" width="5" height="44" fill="url(#cordGrad)"/>
             <!-- Socket -->
             <rect x="43" y="42" width="17" height="8" rx="3" fill="url(#socketGrad)"/>
             <path d="M39 50 H64 L66 70 Q51.5 74 37 70 Z" fill="url(#socketGrad)"/>
             <rect x="37" y="68" width="29" height="4" rx="2" fill="#2d3138"/>
-            <!-- Glass bulb -->
+            <!-- Glass bulb (classic warm yellow glow) -->
             <path d="M40 72 C40 83 31 87 31 101 C31 113 40 121 51.5 121 C63 121 72 113 72 101 C72 87 63 83 63 72 Z"
-                  fill="url(#glassBulbGrad)" stroke="rgba(186,225,255,0.45)" stroke-width="1"/>
-            <!-- Filament -->
-            <path d="M48 76 L47 93 L51.5 96 L56 93 L55 76" stroke="rgba(220,235,250,0.65)" stroke-width="0.9" fill="none"/>
-            <path d="M47 93 Q51.5 91 56 93" stroke="rgba(255,255,255,0.75)" stroke-width="1.1" fill="none"/>
+                  fill="url(#glassBulbGrad)" stroke="rgba(255,224,102,0.72)" stroke-width="1"/>
+            <!-- Glowing tungsten filament -->
+            <path d="M48 76 L47 93 L51.5 96 L56 93 L55 76" stroke="#fff3bf" stroke-width="1.05" fill="none"/>
+            <path d="M47 93 Q51.5 89 56 93" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" fill="none"/>
             <!-- Specular glint -->
-            <path d="M37 92 C35 98 37 107 42 112" stroke="rgba(255,255,255,0.48)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+            <path d="M37 92 C35 98 37 107 42 112" stroke="rgba(255,249,219,0.62)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
           </g>
 
           <!-- 2. Right: Spiral CFL bulb (medium cord) -->
@@ -261,7 +269,7 @@
           <!-- 3. Center: Modern glowing LED bulb (longest cord) -->
           <g class="pendant-item pendant-item--center">
             <!-- Soft radial light halo -->
-            <circle class="pendant-led-halo" cx="109" cy="196" r="88" fill="url(#ledHaloGrad)"/>
+            <circle class="pendant-led-halo" cx="109" cy="196" r="82" fill="url(#ledHaloGrad)" pointer-events="none"/>
             <rect x="106" y="0" width="6" height="92" fill="url(#cordGrad)"/>
             <!-- Socket -->
             <rect x="99" y="90" width="20" height="9" rx="3.5" fill="url(#socketGrad)"/>
@@ -294,7 +302,7 @@
 
           <div class="hero-actions">
             <a href="#work" class="btn btn--primary">View Work</a>
-            <a href="Yogesh_Kumar_Resume.pdf?v=106" download="Yogesh_Kumar_Resume.pdf" class="btn btn--secondary">Download PDF</a>
+            <a href="Yogesh_Kumar_Resume.pdf?v=107" download="Yogesh_Kumar_Resume.pdf" class="btn btn--secondary">Download PDF</a>
           </div>
 
           <dl class="facts-grid">
@@ -316,7 +324,7 @@
         <div class="hero-stage-wrap">
           <div class="hero-3d-stage" id="hero3dStage" role="img" aria-label="Interactive 3D character of Yogesh Kumar coding at a dual-monitor workstation">
             <img
-              src="./assets/hero-workstation-fallback.webp?v=106"
+              src="./assets/hero-workstation-fallback.webp?v=107"
               alt="Developer workstation preview"
               class="hero-3d-fallback"
               width="800"
@@ -543,7 +551,7 @@
 
             <div class="channel-actions">
               <a class="btn btn--secondary btn--sm" href="resume.html">Printable Resume</a>
-              <a class="btn btn--secondary btn--sm" href="Yogesh_Kumar_Resume.pdf?v=106" download="Yogesh_Kumar_Resume.pdf">Download PDF</a>
+              <a class="btn btn--secondary btn--sm" href="Yogesh_Kumar_Resume.pdf?v=107" download="Yogesh_Kumar_Resume.pdf">Download PDF</a>
             </div>
           </aside>
         </div>
@@ -581,21 +589,21 @@
           <h3 class="card-title" id="pdfModalTitle">Yogesh Kumar</h3>
         </div>
         <div class="modal-head-actions">
-          <a href="Yogesh_Kumar_Resume.pdf?v=106" download="Yogesh_Kumar_Resume.pdf" class="btn btn--primary btn--sm">Download PDF</a>
+          <a href="Yogesh_Kumar_Resume.pdf?v=107" download="Yogesh_Kumar_Resume.pdf" class="btn btn--primary btn--sm">Download PDF</a>
           <button type="button" class="btn btn--secondary btn--sm" id="pdfModalClose" aria-label="Close PDF viewer">Close</button>
         </div>
       </div>
       <div class="modal-body modal-body--pdf">
-        <iframe src="Yogesh_Kumar_Resume.pdf?v=106#toolbar=1&navpanes=0" title="Yogesh Kumar Resume PDF" class="pdf-iframe"></iframe>
+        <iframe src="Yogesh_Kumar_Resume.pdf?v=107#toolbar=1&navpanes=0" title="Yogesh Kumar Resume PDF" class="pdf-iframe"></iframe>
       </div>
     </div>
   </div>
 
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=106" defer></script>
-  <script src="stone-intro.js?v=106" defer></script>
-  <script type="module" src="avatar-scene.js?v=106"></script>
-  <script type="module" src="resume-presenter.js?v=106"></script>
+  <script src="script.js?v=107" defer></script>
+  <script src="stone-intro.js?v=107" defer></script>
+  <script type="module" src="avatar-scene.js?v=107"></script>
+  <script type="module" src="resume-presenter.js?v=107"></script>
 </body>
 </html>

@@ -768,12 +768,12 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   position: relative;
   overflow-x: clip;
 }
-/* Top-right hanging pendant bulbs trio (Incandescent, glowing LED, spiral CFL) */
+/* Top-right hanging pendant bulbs trio (compact size, swing only the hovered bulb) */
 .hero-pendant-lights {
   position: absolute;
   top: 0;
-  right: clamp(4px, 3vw, 48px);
-  width: clamp(96px, 14vw, 186px);
+  right: clamp(6px, 2.5vw, 38px);
+  width: clamp(72px, 10vw, 126px);
   pointer-events: none;
   z-index: 2;
   opacity: 0.96;
@@ -783,46 +783,47 @@ h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
   width: 100%;
   height: auto;
   overflow: visible;
+  pointer-events: none;
 }
 .pendant-item {
   transform-box: view-box;
+  pointer-events: visiblePainted;
+  cursor: pointer;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .pendant-item--left {
   transform-origin: 51.5px 0px;
-  animation: pendantSwayLeft 7.2s ease-in-out infinite;
 }
 .pendant-item--center {
   transform-origin: 109px 0px;
-  animation: pendantSwayCenter 6.4s ease-in-out infinite;
 }
 .pendant-item--right {
   transform-origin: 165.5px 0px;
-  animation: pendantSwayRight 7.8s ease-in-out infinite;
 }
-.pendant-led-halo {
+/* Move ONLY the specific bulb currently under the cursor */
+.pendant-item:hover {
+  animation: pendantHoverSwing 1.35s ease-in-out infinite;
+}
+.pendant-led-halo,
+.pendant-classic-halo {
   animation: ledHaloPulse 3.6s ease-in-out infinite;
 }
-@keyframes pendantSwayLeft {
-  0%, 100% { transform: rotate(-1.2deg); }
-  50% { transform: rotate(1.1deg); }
-}
-@keyframes pendantSwayCenter {
-  0%, 100% { transform: rotate(0.9deg); }
-  50% { transform: rotate(-0.8deg); }
-}
-@keyframes pendantSwayRight {
-  0%, 100% { transform: rotate(-0.8deg); }
-  50% { transform: rotate(1.2deg); }
+@keyframes pendantHoverSwing {
+  0%   { transform: rotate(0deg); }
+  20%  { transform: rotate(9deg); }
+  45%  { transform: rotate(-7.5deg); }
+  70%  { transform: rotate(5deg); }
+  88%  { transform: rotate(-2.5deg); }
+  100% { transform: rotate(0deg); }
 }
 @keyframes ledHaloPulse {
-  0%, 100% { opacity: 0.88; }
+  0%, 100% { opacity: 0.86; }
   50% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pendant-item--left,
-  .pendant-item--center,
-  .pendant-item--right,
-  .pendant-led-halo {
+  .pendant-item:hover,
+  .pendant-led-halo,
+  .pendant-classic-halo {
     animation: none;
   }
 }
