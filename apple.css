@@ -627,6 +627,17 @@ body::after { display: none !important; }
   border-radius: 18px;
 }
 .ppt-dot.is-active { background: var(--accent); }
+.ppt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#pptSoundBtn.is-sound-on {
+  background: rgba(41, 151, 255, 0.16);
+  border-color: var(--accent);
+  color: var(--accent);
+}
 
 /* =========================================================================
    CERTIFICATES BENTO GRID

@@ -66,6 +66,72 @@ const SLIDES = [
   }
 ];
 
+function createLipSyncRig(headBone, skinHex = '#9a6852') {
+  if (!headBone) return { updateMouth: () => {}, pulseWord: () => {}, setSpeaking: () => {} };
+
+  const mouthGroup = new THREE.Group();
+  // Positioned right between chin and nose matching createBlinkRig eye coordinates
+  mouthGroup.position.set(0, -0.022, 0.056);
+
+  const cavityMat = new THREE.MeshBasicMaterial({
+    color: 0x261212,
+    transparent: true,
+    opacity: 0.92
+  });
+  const cavity = new THREE.Mesh(new THREE.CircleGeometry(0.0115, 16), cavityMat);
+  cavity.scale.set(1.25, 0.08, 1);
+  mouthGroup.add(cavity);
+
+  const teethMat = new THREE.MeshBasicMaterial({
+    color: 0xf4f1ec,
+    transparent: true,
+    opacity: 0.85
+  });
+  const teeth = new THREE.Mesh(new THREE.PlaneGeometry(0.017, 0.0045), teethMat);
+  teeth.position.set(0, 0.0032, 0.0005);
+  teeth.visible = false;
+  mouthGroup.add(teeth);
+
+  const lipMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(skinHex).multiplyScalar(0.84),
+    roughness: 0.55
+  });
+  const lowerLip = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.0042, 0.005), lipMat);
+  lowerLip.position.set(0, -0.004, 0.0006);
+  mouthGroup.add(lowerLip);
+
+  mouthGroup.visible = false;
+  headBone.add(mouthGroup);
+
+  let speakingFlag = false;
+  let wordBurst = 0;
+  let openAmt = 0;
+
+  return {
+    setSpeaking(active) { speakingFlag = !!active; },
+    pulseWord(strength = 1.0) { wordBurst = Math.max(wordBurst, Math.min(1.2, strength)); },
+    updateMouth(elapsed, dt, isExplaining) {
+      const talkActive = speakingFlag || isExplaining;
+      let target = 0;
+      if (talkActive) {
+        const syl = Math.max(0, Math.sin(elapsed * 13.2)) * 0.65 +
+                    Math.max(0, Math.sin(elapsed * 7.8 + 1.1)) * 0.35;
+        const env = speakingFlag ? (0.35 + wordBurst * 0.72) : 0.62;
+        target = Math.min(1.12, syl * env);
+      }
+      wordBurst = Math.max(0, wordBurst - dt * 4.2);
+      openAmt += (target - openAmt) * Math.min(1, dt * 18);
+
+      const visible = openAmt > 0.06;
+      mouthGroup.visible = visible;
+      if (!visible) return;
+      cavity.scale.set(1.15 + openAmt * 0.18, 0.08 + openAmt * 0.78, 1);
+      teeth.visible = openAmt > 0.36;
+      lowerLip.position.y = -0.003 - openAmt * 0.0062;
+    }
+  };
+}
+
 function createBlinkRig(headBone, skinHex = '#9a6852') {
   if (!headBone) return { updateBlink: () => {} };
   const lidMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(skinHex), roughness: 0.62 });
@@ -218,17 +284,91 @@ function initResumePresenter() {
   const prevBtn = document.getElementById('pptPrev');
   const nextBtn = document.getElementById('pptNext');
   const pauseBtn = document.getElementById('pptPause');
+  const soundBtn = document.getElementById('pptSoundBtn');
   const dots = Array.from(document.querySelectorAll('.ppt-dot'));
 
   if (!section || !canvas) return;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasSpeech = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
   let slideIdx = 0;
   let paused = false;
+  let soundOn = false;
   let loaded = false;
   let inView = false;
   let started = false;
   let headLookMode = 'viewer'; // 'viewer' | 'screen'
+  let lipRig = null;
+  let currentUtterance = null;
+
+  function pickVoice() {
+    if (!hasSpeech) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    return (
+      voices.find((v) => /en-IN/i.test(v.lang)) ||
+      voices.find((v) => /en-(US|GB)/i.test(v.lang) && /natural|google|microsoft|neural|david|mark|daniel/i.test(v.name)) ||
+      voices.find((v) => /^en/i.test(v.lang)) ||
+      null
+    );
+  }
+
+  function stopSpeech() {
+    if (hasSpeech) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    currentUtterance = null;
+    if (lipRig) lipRig.setSpeaking(false);
+  }
+
+  function speakSlide(idx) {
+    stopSpeech();
+    if (!soundOn || paused || !hasSpeech) return;
+    const s = SLIDES[idx];
+    if (!s || !s.caption) return;
+    try {
+      const utt = new SpeechSynthesisUtterance(s.caption);
+      const voice = pickVoice();
+      if (voice) utt.voice = voice;
+      utt.lang = voice?.lang || 'en-IN';
+      utt.rate = 0.98;
+      utt.pitch = 1.0;
+      utt.onstart = () => { if (lipRig) lipRig.setSpeaking(true); };
+      utt.onboundary = () => { if (lipRig) lipRig.pulseWord(0.85 + Math.random() * 0.35); };
+      utt.onend = () => {
+        if (currentUtterance === utt) {
+          currentUtterance = null;
+          if (lipRig) lipRig.setSpeaking(false);
+        }
+      };
+      utt.onerror = () => {
+        if (currentUtterance === utt) {
+          currentUtterance = null;
+          if (lipRig) lipRig.setSpeaking(false);
+        }
+      };
+      currentUtterance = utt;
+      window.speechSynthesis.speak(utt);
+    } catch (_) {}
+  }
+
+  function setSound(enabled) {
+    soundOn = !!enabled && hasSpeech;
+    if (soundBtn) {
+      soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+      soundBtn.classList.toggle('is-sound-on', soundOn);
+      soundBtn.textContent = !hasSpeech ? 'No Audio' : (soundOn ? 'Sound On' : 'Sound Off');
+    }
+    if (soundOn && !paused && inView) speakSlide(slideIdx);
+    else stopSpeech();
+  }
+
+  if (soundBtn) {
+    if (!hasSpeech) soundBtn.disabled = true;
+    soundBtn.addEventListener('click', () => setSound(!soundOn));
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopSpeech();
+  });
 
   function renderSlideContent(idx) {
     const s = SLIDES[idx];
@@ -399,7 +539,9 @@ function initResumePresenter() {
           }
         });
         scene.add(root);
-        blinkRig = createBlinkRig(bones.Head, sampleAvatarSkinColor(root));
+        const skinHex = sampleAvatarSkinColor(root);
+        blinkRig = createBlinkRig(bones.Head, skinHex);
+        lipRig = createLipSyncRig(bones.Head, skinHex);
         mixer = new THREE.AnimationMixer(root);
 
         // 1. Embedded Idle clip (clean breathing + slight weight shift)
@@ -550,6 +692,7 @@ function initResumePresenter() {
               bones.Head.rotation.x = curName === 'THANK YOU' ? 0.16 : Math.sin(elapsed * 1.4) * 0.025;
             }
             if (blinkRig) blinkRig.updateBlink(elapsed, dt);
+            if (lipRig) lipRig.updateMouth(elapsed, dt, !paused && curName === 'EXPLAINING');
           }
 
           renderer.render(scene, camera);
@@ -578,6 +721,7 @@ function initResumePresenter() {
       (entries) => {
         inView = entries[0].isIntersecting;
         if (inView) loadScene();
+        else stopSpeech();
       },
       { rootMargin: '220px 0px', threshold: 0.05 }
     ).observe(section);
@@ -589,28 +733,42 @@ function initResumePresenter() {
   prevBtn.addEventListener('click', () => {
     slideIdx = Math.max(0, slideIdx - 1);
     renderSlideContent(slideIdx);
-    if (!paused) playSlideChoreography(slideIdx);
+    if (!paused) {
+      playSlideChoreography(slideIdx);
+      if (soundOn) speakSlide(slideIdx);
+    }
   });
 
   nextBtn.addEventListener('click', () => {
     slideIdx = Math.min(SLIDES.length - 1, slideIdx + 1);
     renderSlideContent(slideIdx);
-    if (!paused) playSlideChoreography(slideIdx);
+    if (!paused) {
+      playSlideChoreography(slideIdx);
+      if (soundOn) speakSlide(slideIdx);
+    }
   });
 
   dots.forEach((dot, i) => {
     dot.addEventListener('click', () => {
       slideIdx = i;
       renderSlideContent(slideIdx);
-      if (!paused) playSlideChoreography(slideIdx);
+      if (!paused) {
+        playSlideChoreography(slideIdx);
+        if (soundOn) speakSlide(slideIdx);
+      }
     });
   });
 
   pauseBtn.addEventListener('click', () => {
     paused = !paused;
     pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-    pauseBtn.textContent = paused ? '▶ Play' : '⏸ Pause';
-    if (paused && seqTimer) clearTimeout(seqTimer);
+    pauseBtn.textContent = paused ? 'Play' : 'Pause';
+    if (paused) {
+      if (seqTimer) clearTimeout(seqTimer);
+      stopSpeech();
+    } else if (soundOn) {
+      speakSlide(slideIdx);
+    }
     if (stateEl) stateEl.textContent = paused ? 'PAUSED' : 'EXPLAINING';
     if (!paused && actions.Talking) fadeTo('Talking', false);
   });
