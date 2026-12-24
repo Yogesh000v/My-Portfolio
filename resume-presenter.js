@@ -170,7 +170,7 @@ function createBackdropScreen() {
       depthWrite: false
     })
   );
-  glowMesh.position.set(0, 0, 0.022);
+  glowMesh.position.set(0, 0, 0.028);
   group.add(glowMesh);
 
   const wrapLines = (text, maxW) => {
@@ -408,7 +408,7 @@ function createBackdropScreen() {
     createRoundedRectGeo(2.24, 1.24, 0.068),
     new THREE.MeshBasicMaterial({ map: tex })
   );
-  screenMesh.position.set(0, 0, 0.025);
+  screenMesh.position.set(0, 0, 0.031);
   group.add(screenMesh);
 
   return { group, draw, update };
