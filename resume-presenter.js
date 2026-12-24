@@ -167,7 +167,8 @@ function createBackdropScreen() {
       map: glowTex,
       transparent: true,
       blending: THREE.AdditiveBlending,
-      depthWrite: false
+      depthWrite: false,
+      side: THREE.DoubleSide
     })
   );
   glowMesh.position.set(0, 0, 0.028);
@@ -406,7 +407,7 @@ function createBackdropScreen() {
 
   const screenMesh = new THREE.Mesh(
     createRoundedRectGeo(2.24, 1.24, 0.068),
-    new THREE.MeshBasicMaterial({ map: tex })
+    new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })
   );
   screenMesh.position.set(0, 0, 0.031);
   group.add(screenMesh);
