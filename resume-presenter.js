@@ -67,42 +67,111 @@ const SLIDES = [
   }
 ];
 
+function createRoundedRectGeo(w, h, r) {
+  const hw = w * 0.5;
+  const hh = h * 0.5;
+  const cr = Math.min(r, hw * 0.45, hh * 0.45);
+  const shape = new THREE.Shape();
+  shape.moveTo(-hw + cr, -hh);
+  shape.lineTo(hw - cr, -hh);
+  shape.quadraticCurveTo(hw, -hh, hw, -hh + cr);
+  shape.lineTo(hw, hh - cr);
+  shape.quadraticCurveTo(hw, hh, hw - cr, hh);
+  shape.lineTo(-hw + cr, hh);
+  shape.quadraticCurveTo(-hw, hh, -hw, hh - cr);
+  shape.lineTo(-hw, -hh + cr);
+  shape.quadraticCurveTo(-hw, -hh, -hw + cr, -hh);
+
+  const geo = new THREE.ShapeGeometry(shape, 16);
+  const pos = geo.attributes.position;
+  const uvs = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    uvs[i * 2] = (pos.getX(i) + hw) / w;
+    uvs[i * 2 + 1] = (pos.getY(i) + hh) / h;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  return geo;
+}
+
 function createBackdropScreen() {
   const group = new THREE.Group();
   // Positioned right behind & slightly to the side so character stands cleanly in front without hiding text
   group.position.set(0.24, 1.24, -0.58);
   group.rotation.y = -0.08;
 
-  const bezelMat = new THREE.MeshStandardMaterial({ color: 0x161618, roughness: 0.35, metalness: 0.65 });
-  const accentMat = new THREE.MeshBasicMaterial({ color: 0x2997ff, transparent: true, opacity: 0.85 });
-  const legMat = new THREE.MeshStandardMaterial({ color: 0x0e0e10, roughness: 0.4, metalness: 0.8 });
+  const bezelMat = new THREE.MeshStandardMaterial({ color: 0x0f131d, roughness: 0.32, metalness: 0.72 });
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x0c0f17, roughness: 0.4, metalness: 0.8 });
 
-  // Screen frame bezel
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.36, 1.32, 0.045), bezelMat);
+  // Slim rounded smart-display bezel (extruded rounded rectangle)
+  const bw = 2.34, bh = 1.32, br = 0.085;
+  const bhw = bw * 0.5, bhh = bh * 0.5;
+  const bezelShape = new THREE.Shape();
+  bezelShape.moveTo(-bhw + br, -bhh);
+  bezelShape.lineTo(bhw - br, -bhh);
+  bezelShape.quadraticCurveTo(bhw, -bhh, bhw, -bhh + br);
+  bezelShape.lineTo(bhw, bhh - br);
+  bezelShape.quadraticCurveTo(bhw, bhh, bhw - br, bhh);
+  bezelShape.lineTo(-bhw + br, bhh);
+  bezelShape.quadraticCurveTo(-bhw, bhh, -bhw, bhh - br);
+  bezelShape.lineTo(-bhw, -bhh + br);
+  bezelShape.quadraticCurveTo(-bhw, -bhh, -bhw + br, -bhh);
+
+  const frameGeo = new THREE.ExtrudeGeometry(bezelShape, {
+    depth: 0.036,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.008,
+    bevelSegments: 3,
+    curveSegments: 14
+  });
+  frameGeo.center();
+  const frame = new THREE.Mesh(frameGeo, bezelMat);
   group.add(frame);
 
-  // Slim Apple Blue rim strip along bottom edge
-  const rim = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.014, 0.052), accentMat);
-  rim.position.set(0, -0.665, 0.004);
-  group.add(rim);
-
   // Slim floor stand legs
-  [-0.78, 0.78].forEach((lx) => {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.60, 12), legMat);
+  [-0.76, 0.76].forEach((lx) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.026, 0.60, 12), legMat);
     leg.position.set(lx, -0.96, 0);
     group.add(leg);
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.024, 0.16), legMat);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.022, 0.16), legMat);
     foot.position.set(lx, -1.24, 0.04);
     group.add(foot);
   });
 
-  // High-res CanvasTexture for Yogesh's live intro slide on the 3D screen
+  // High-res (up to 2x crisp) CanvasTexture for Yogesh's smart display
+  const CW = 1536;
+  const CH = 864;
   const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 576;
+  c.width = CW;
+  c.height = CH;
   const ctx = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 4;
+
+  // Rounded neon border + soft outer glow CanvasTexture (6s loop)
+  const GW = 1024;
+  const GH = 576;
+  const gc = document.createElement('canvas');
+  gc.width = GW;
+  gc.height = GH;
+  const gctx = gc.getContext('2d');
+  const glowTex = new THREE.CanvasTexture(gc);
+  glowTex.colorSpace = THREE.SRGBColorSpace;
+
+  const glowMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.58, 1.50),
+    new THREE.MeshBasicMaterial({
+      map: glowTex,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  glowMesh.position.set(0, 0, 0.022);
+  group.add(glowMesh);
 
   const wrapLines = (text, maxW) => {
     const words = String(text || '').split(' ');
@@ -121,90 +190,228 @@ function createBackdropScreen() {
     return lines;
   };
 
-  const draw = (idx) => {
+  let currentIdx = 0;
+  let slideStartMs = performance.now();
+  let flashBoost = 0;
+  let animDone = true;
+
+  const drawContent = (idx, nowMs) => {
     const s = SLIDES[idx] || SLIDES[0];
-    // Dark Apple presentation backdrop
-    const bg = ctx.createLinearGradient(0, 0, 1024, 576);
-    bg.addColorStop(0, '#0a0b0e');
-    bg.addColorStop(1, '#14161c');
+    const age = Math.max(0, nowMs - slideStartMs);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const headerP = reduced ? 1 : Math.min(1, age / 340);
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+    const hEase = easeOut(headerP);
+
+    ctx.clearRect(0, 0, CW, CH);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(0, 0, CW, CH, 42);
+    ctx.clip();
+
+    // Deep navy glass background with soft gradient
+    const bg = ctx.createLinearGradient(0, 0, CW, CH);
+    bg.addColorStop(0, '#050915');
+    bg.addColorStop(0.55, '#0b152b');
+    bg.addColorStop(1, '#070f22');
     ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 1024, 576);
+    ctx.fillRect(0, 0, CW, CH);
 
-    // Soft Apple Blue top-right ambient glow
-    const glow = ctx.createRadialGradient(840, 110, 10, 840, 110, 390);
-    glow.addColorStop(0, 'rgba(41, 151, 255, 0.24)');
-    glow.addColorStop(1, 'rgba(41, 151, 255, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 1024, 576);
+    // Top-right soft cyan-blue ambient glow
+    const rad = ctx.createRadialGradient(CW * 0.82, CH * 0.18, 20, CW * 0.82, CH * 0.18, 560);
+    rad.addColorStop(0, 'rgba(41, 151, 255, 0.22)');
+    rad.addColorStop(1, 'rgba(41, 151, 255, 0)');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, CW, CH);
 
-    // Top bar
-    ctx.fillStyle = 'rgba(255,255,255,0.04)';
-    ctx.fillRect(0, 0, 1024, 62);
-    ctx.fillStyle = '#ff5f57'; ctx.beginPath(); ctx.arc(36, 31, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#febc2e'; ctx.beginPath(); ctx.arc(64, 31, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#28c840'; ctx.beginPath(); ctx.arc(92, 31, 8, 0, Math.PI * 2); ctx.fill();
+    // Faint diagonal glass reflection
+    const refl = ctx.createLinearGradient(0, 0, CW * 0.72, CH * 0.72);
+    refl.addColorStop(0, 'rgba(220, 238, 255, 0.08)');
+    refl.addColorStop(0.38, 'rgba(220, 238, 255, 0.02)');
+    refl.addColorStop(0.52, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = refl;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(CW * 0.64, 0);
+    ctx.lineTo(CW * 0.18, CH);
+    ctx.lineTo(0, CH);
+    ctx.closePath();
+    ctx.fill();
 
-    ctx.fillStyle = '#2997ff';
-    ctx.font = '600 22px system-ui, -apple-system, sans-serif';
-    ctx.fillText(s.tag, 128, 39);
+    // Slim top header bar
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+    ctx.fillRect(0, 0, CW, 88);
 
-    // Slide dots
+    ctx.fillStyle = '#5cb8ff';
+    ctx.font = '600 28px system-ui, -apple-system, sans-serif';
+    ctx.fillText(s.tag, 62, 54);
+
+    // Slide indicator dots at top right, with active dot glowing
     for (let i = 0; i < SLIDES.length; i++) {
-      ctx.fillStyle = i === idx ? '#2997ff' : 'rgba(255,255,255,0.22)';
-      ctx.beginPath();
-      ctx.roundRect(880 + i * 28, 25, i === idx ? 20 : 12, 12, 6);
-      ctx.fill();
+      const dx = CW - 210 + i * 42;
+      const dy = 44;
+      const active = i === idx;
+      if (active) {
+        ctx.save();
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.roundRect(dx - 8, dy - 8, 28, 16, 8);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.fillStyle = 'rgba(220, 231, 255, 0.24)';
+        ctx.beginPath();
+        ctx.arc(dx + 4, dy, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
-    // Offset content slightly right so standing character on left never covers key text
-    const startX = 270;
-    const maxTextW = 700;
+    // Offset content cleanly right of standing character so nothing overlaps text
+    const startX = 415;
+    const maxTextW = 1040;
 
-    ctx.fillStyle = '#f5f5f7';
-    ctx.font = '700 62px system-ui, -apple-system, sans-serif';
-    ctx.fillText(s.title, startX, 168);
+    // Title + Blue Subtitle (keep "CSE '27" together on one line)
+    ctx.save();
+    ctx.globalAlpha = hEase;
+    const slideOffset = (1 - hEase) * 24;
 
-    ctx.fillStyle = '#2997ff';
-    ctx.font = '600 25px system-ui, -apple-system, sans-serif';
-    const subLines = wrapLines(s.subtitle, maxTextW);
-    let y = 216;
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 84px system-ui, -apple-system, sans-serif';
+    ctx.fillText(s.title, startX, 215 + slideOffset);
+
+    ctx.fillStyle = '#4da6ff';
+    ctx.font = '600 35px system-ui, -apple-system, sans-serif';
+    const subSafe = String(s.subtitle || '').replace(/CSE\s+'27/g, "CSE\u00A0'27");
+    const subLines = wrapLines(subSafe, maxTextW);
+    let y = 278 + slideOffset;
     subLines.slice(0, 2).forEach((ln) => {
       ctx.fillText(ln, startX, y);
-      y += 32;
+      y += 46;
     });
+    ctx.restore();
 
-    y += 18;
-    ctx.font = '400 23px system-ui, -apple-system, sans-serif';
-    (s.bullets || []).forEach((b) => {
-      ctx.fillStyle = '#2997ff';
+    // Bullets appearing one by one with glowing dots & generous spacing
+    y += 28;
+    ctx.font = '400 33px system-ui, -apple-system, sans-serif';
+    const bullets = s.bullets || [];
+    bullets.forEach((b, bi) => {
+      const bAge = Math.max(0, age - (180 + bi * 210));
+      const bP = reduced ? 1 : Math.min(1, bAge / 300);
+      const bEase = easeOut(bP);
+      const bShift = (1 - bEase) * 20;
+
+      ctx.save();
+      ctx.globalAlpha = bEase;
+
+      // Glowing bullet dot
+      ctx.save();
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#60c8ff';
       ctx.beginPath();
-      ctx.arc(startX + 6, y - 7, 5, 0, Math.PI * 2);
+      ctx.arc(startX + 10, y - 10 + bShift, 7, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#d1d5db';
-      const lines = wrapLines(b, maxTextW - 30);
+      ctx.restore();
+
+      ctx.fillStyle = '#e2e8f0';
+      const lines = wrapLines(b, maxTextW - 44);
       lines.slice(0, 2).forEach((ln) => {
-        ctx.fillText(ln, startX + 24, y);
-        y += 31;
+        ctx.fillText(ln, startX + 36, y + bShift);
+        y += 44;
       });
-      y += 14;
+      ctx.restore();
+      y += 22;
     });
 
-    ctx.fillStyle = 'rgba(255,255,255,0.45)';
-    ctx.font = '500 18px monospace';
-    ctx.fillText('yogesh000v.github.io/My-Portfolio', startX, 538);
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.45)';
+    ctx.font = '500 24px monospace';
+    ctx.fillText('yogesh000v.github.io/My-Portfolio', startX, CH - 48);
 
+    ctx.restore();
     tex.needsUpdate = true;
+    animDone = reduced || age >= 1150;
   };
+
+  // Draw rounded neon shooting-star border + opposite fainter beam
+  const drawBorderGlow = (elapsed, hovered) => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    gctx.clearRect(0, 0, GW, GH);
+
+    const pad = 42;
+    const rw = GW - pad * 2;
+    const rh = GH - pad * 2;
+    const rr = 34;
+
+    const brightness = (hovered ? 1.38 : 1.0) + flashBoost * 0.65;
+    if (flashBoost > 0.005) flashBoost *= 0.93;
+    else flashBoost = 0;
+
+    gctx.save();
+    gctx.beginPath();
+    gctx.roundRect(pad, pad, rw, rh, rr);
+
+    if (reduced) {
+      gctx.shadowColor = 'rgba(41, 151, 255, 0.75)';
+      gctx.shadowBlur = 18;
+      gctx.strokeStyle = 'rgba(96, 165, 250, 0.75)';
+      gctx.lineWidth = 5;
+      gctx.stroke();
+    } else {
+      const ang = ((elapsed % 6) / 6) * Math.PI * 2;
+      const cx = GW * 0.5;
+      const cy = GH * 0.5;
+      const grad = gctx.createConicGradient(ang, cx, cy);
+      // Primary neon beam (blue -> cyan -> white tip) + opposite fainter beam
+      grad.addColorStop(0.00, 'rgba(37, 99, 235, 0)');
+      grad.addColorStop(0.28, 'rgba(37, 99, 235, 0)');
+      grad.addColorStop(0.36, `rgba(37, 99, 235, ${Math.min(1, 0.42 * brightness)})`);
+      grad.addColorStop(0.44, `rgba(34, 211, 238, ${Math.min(1, 0.85 * brightness)})`);
+      grad.addColorStop(0.48, `rgba(255, 255, 255, ${Math.min(1, 1.0 * brightness)})`);
+      grad.addColorStop(0.50, 'rgba(255, 255, 255, 0)');
+
+      grad.addColorStop(0.84, 'rgba(37, 99, 235, 0)');
+      grad.addColorStop(0.91, `rgba(37, 99, 235, ${Math.min(1, 0.24 * brightness)})`);
+      grad.addColorStop(0.96, `rgba(56, 189, 248, ${Math.min(1, 0.46 * brightness)})`);
+      grad.addColorStop(0.985, `rgba(224, 242, 254, ${Math.min(1, 0.55 * brightness)})`);
+      grad.addColorStop(1.00, 'rgba(255, 255, 255, 0)');
+
+      // Soft outer glow following rounded corners
+      gctx.shadowColor = hovered ? 'rgba(56, 189, 248, 0.95)' : 'rgba(41, 151, 255, 0.78)';
+      gctx.shadowBlur = hovered ? 26 : 18;
+      gctx.strokeStyle = grad;
+      gctx.lineWidth = hovered ? 7 : 5.5;
+      gctx.stroke();
+    }
+    gctx.restore();
+    glowTex.needsUpdate = true;
+  };
+
+  const draw = (idx) => {
+    currentIdx = idx;
+    slideStartMs = performance.now();
+    flashBoost = 1.0;
+    animDone = false;
+    drawContent(idx, slideStartMs);
+  };
+
+  const update = (nowMs, elapsed, hovered) => {
+    if (!animDone) drawContent(currentIdx, nowMs);
+    drawBorderGlow(elapsed, hovered);
+  };
+
   draw(0);
+  drawBorderGlow(0, false);
 
   const screenMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.26, 1.24),
+    createRoundedRectGeo(2.24, 1.24, 0.068),
     new THREE.MeshBasicMaterial({ map: tex })
   );
   screenMesh.position.set(0, 0, 0.025);
   group.add(screenMesh);
 
-  return { group, draw };
+  return { group, draw, update };
 }
 
 function createLipSyncRig(headBone, skinHex = '#9a6852') {
@@ -808,23 +1015,30 @@ function initResumePresenter() {
     const iceRim = new THREE.DirectionalLight(0x9AA3AD, 0.9);
     iceRim.position.set(2.0, 1.8, -0.8);
     scene.add(iceRim);
+    const screenBounce = new THREE.PointLight(0x38bdf8, 0.8, 3.0);
+    screenBounce.position.set(0.32, 1.22, -0.22);
+    scene.add(screenBounce);
 
-    // Subtle grounded stage shadow disc
+    let screenHovered = false;
+    canvas.addEventListener('pointerenter', () => { screenHovered = true; }, { passive: true });
+    canvas.addEventListener('pointerleave', () => { screenHovered = false; }, { passive: true });
+
+    // Subtle grounded stage shadow disc + faint blue screen reflection on the floor
     const discC = document.createElement('canvas');
     discC.width = 256; discC.height = 256;
     const dCtx = discC.getContext('2d');
     const rg = dCtx.createRadialGradient(128, 128, 12, 128, 128, 120);
-    rg.addColorStop(0, 'rgba(255, 183, 3, 0.28)');
-    rg.addColorStop(0.55, 'rgba(56, 189, 248, 0.08)');
+    rg.addColorStop(0, 'rgba(41, 151, 255, 0.24)');
+    rg.addColorStop(0.5, 'rgba(56, 189, 248, 0.11)');
     rg.addColorStop(1, 'rgba(10, 11, 16, 0)');
     dCtx.fillStyle = rg;
     dCtx.fillRect(0, 0, 256, 256);
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.9, 1.9),
+      new THREE.PlaneGeometry(2.3, 2.1),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(discC), transparent: true, depthWrite: false })
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = 0.005;
+    floor.position.set(0.12, 0.005, -0.18);
     scene.add(floor);
 
     const resize = () => {
@@ -957,6 +1171,10 @@ function initResumePresenter() {
           const elapsed = clock.getElapsedTime();
 
           if (!paused && mixer) mixer.update(dt);
+          if (screenRig && screenRig.update) {
+            screenRig.update(performance.now(), elapsed, screenHovered);
+          }
+          screenBounce.intensity = screenHovered ? 1.15 : 0.8;
 
           // Gently drift ambient 3D particles around the stage
           const attr = stageParticles.geometry.attributes.position;

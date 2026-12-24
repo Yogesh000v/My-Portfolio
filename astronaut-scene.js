@@ -168,7 +168,21 @@ function initRobot() {
     // Stay ~80px away from the cursor so we never cover what the user points at
     const offsetX = cx > window.innerWidth * 0.72 ? -slotW - 22 : 42;
     const offsetY = cy < 210 ? 34 : -slotH + 12;
-    return clampPosition(cx + offsetX, cy + offsetY);
+    let pos = clampPosition(cx + offsetX, cy + offsetY);
+
+    // Keep floating robot clear of the Profile 3D presentation screen text
+    const ppt = document.getElementById('pptCanvas');
+    if (ppt) {
+      const r = ppt.getBoundingClientRect();
+      if (r.width > 0 && r.bottom > 0 && r.top < window.innerHeight) {
+        const overlapX = pos.x + slotW > r.left && pos.x < r.right;
+        const overlapY = pos.y + slotH > r.top && pos.y < r.bottom;
+        if (overlapX && overlapY) {
+          pos = clampPosition(Math.max(10, r.left - slotW - 14), pos.y);
+        }
+      }
+    }
+    return pos;
   }
 
   function wakeIfSleeping() {
